@@ -12,6 +12,21 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  sir:
+    # sırların yerinde ve doğru olduğunu başta söyler; değerleri asla yazmaz
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      A: ${{ secrets.DBS_KEYSTORE_BASE64 }}
+      P: ${{ secrets.DBS_KEYSTORE_PASSWORD }}
+    steps:
+      - run: |
+          [ -n "$A" ] && echo 'DBS_KEYSTORE_BASE64: var' || echo '::warning::DBS_KEYSTORE_BASE64 yok'
+          [ -n "$P" ] && echo 'DBS_KEYSTORE_PASSWORD: var' || echo '::warning::DBS_KEYSTORE_PASSWORD yok'
+          [ -n "$A" ] && [ -n "$P" ] || exit 0
+          printf %s "$A" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/k.p12" || { echo '::warning::Anahtar metni eksik ya da bozuk'; exit 0; }
+          keytool -list -keystore "$RUNNER_TEMP/k.p12" -storepass:env P -alias drabornsurvival > /dev/null 2>&1 && echo 'Anahtar ve parola doğru' || echo '::warning::Anahtar açılamadı: parola ya da metin yanlış'
+          rm -f "$RUNNER_TEMP/k.p12"
   dene:
     runs-on: ubuntu-latest
     timeout-minutes: 25
