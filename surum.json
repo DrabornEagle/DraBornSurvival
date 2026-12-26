@@ -1,12 +1,48 @@
 {
-  "version": "0.3.0",
-  "code": 3,
+  "version": "0.4.0",
+  "code": 4,
   "notes": [
-    "Kahramanlar baştan yontuldu, zırhları katman katman",
-    "Devler ve canavarlar destansı yeni bedenlerinde",
-    "Oburgök blok yutup beş evrede büyür, seni de çeker",
-    "Çapa kollarını kır: düşer, kusar, bir evre küçülür",
-    "Bütün silahlar ve kalkanlar yeniden dövüldü",
-    "1. şahısta kolunu ve silahını görürsün"
+    "Launcher yeni destansı ana temayla açılır, dev savaşlarının müziği yenilendi",
+    "Her kahramanın kendi yüzü var: farklı yüz hatları ve yeni saç kesimleri",
+    "Uçarken kılıç, çekiç, mızrak ve asayla saldır: yukarı da aşağı da vurursun",
+    "1. şahıs görünümü baştan yapıldı, eldeki eşya ve bloklar düzgün durur",
+    "Bloklar gerçekten çatlayıp parça parça kırılır",
+    "Yetenek düğmeleri açılıp kapanır, görüş açısı 57 ile başlar",
+    "Eğlence: yeni eşya ve sınıf ekranı, Çevreyi temizle devi de gönderir"
+  ],
+  "gecmis": [
+    {
+      "version": "0.3.0",
+      "notes": [
+        "Kahramanlar baştan yontuldu, zırhları katman katman",
+        "Devler ve canavarlar destansı yeni bedenlerinde",
+        "Oburgök blok yutup beş evrede büyür, seni de çeker",
+        "Çapa kollarını kır: düşer, kusar, bir evre küçülür",
+        "Bütün silahlar ve kalkanlar yeniden dövüldü",
+        "1. şahısta kolunu ve silahını görürsün"
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "notes": [
+        "Çok daha net görüntü, dünya sen ilerledikçe yüklenir, telefonda daha akıcı",
+        "3B harita: dağlar, köyler ve dostların kabartma arazide",
+        "Yuvarlak mini harita ve dost işaretleri: birbirinizi kolayca bulun",
+        "Dişli Ay artık çağrılıyor: gökten iner, ısırır, seni içine çeker",
+        "1. şahıs kamera, görüş açısı ayarı ve dikey uçuş",
+        "Yeni 3B düğmeler, isimler, hasar sayıları ve görev işaretleri"
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "notes": [
+        "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
+        "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
+        "Beş kadim dev: Oburgök gökyüzünden seni ve dünyayı içine çeker",
+        "Dişli Ay her gece yaklaşır, kızıl gözlü Vorlun ava çıkar",
+        "Dostunun dünyasına tek dokunuşla katıl",
+        "Eğlence modunda her eşya açık, istediğin devi çağır"
+      ]
+    }
   ]
 }

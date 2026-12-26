@@ -1,7 +1,8 @@
 // Ayarlar formu (ana menü ve oyun içi aynı form)
 import type { App } from '../main'; import { h, seg, range, btn } from './dom'; import { lget, lset } from '../core/store'; import { QUALITY } from '../render/engine';
-export interface Set { q: string; view: number; sfx: number; mus: number; sens: number; inv: boolean; fov: number; ui: number; fps: boolean; vib: boolean; kare: number; kam: number }
-export const loadSet = (): Set => ({ q: 'oto', view: 0, sfx: .8, mus: .5, sens: 1, inv: false, fov: 72, ui: 1, fps: false, vib: true, kare: 60, kam: 0, ...lget<any>('ayar', {}) }); export const saveSet = (s: Set) => lset('ayar', s);
+export interface Set { q: string; view: number; sfx: number; mus: number; sens: number; inv: boolean; fov: number; ui: number; fps: boolean; vib: boolean; kare: number; kam: number; yet: boolean }
+/* 0.4.0: varsayılan görüş açısı 57 oldu; eski varsayılanda (72) kalanlar da bir kez buna geçer */
+export const loadSet = (): Set => { const e = lget<any>('ayar', {}); if (!e.fv) { if (e.fov === 72) delete e.fov; e.fv = 1; } return { q: 'oto', view: 0, sfx: .8, mus: .5, sens: 1, inv: false, fov: 57, ui: 1, fps: false, vib: true, kare: 60, kam: 0, yet: false, ...e }; }; export const saveSet = (s: Set) => lset('ayar', s);
 /** cihaza göre başlangıç kalitesi */
 export function autoQ(gl: WebGL2RenderingContext): string { const x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase(), mem = (navigator as any).deviceMemory || 4, cpu = navigator.hardwareConcurrency || 4, t = matchMedia('(pointer: coarse)').matches; if (/swiftshader|llvmpipe|software|basic render/.test(n)) return 'dusuk'; if (t) { if (/adreno.*(7[3-9]\d|8\d\d)|mali-g7[1-9]\d|mali-g9|immortalis|apple|xclipse/.test(n) && mem >= 6) return 'yuksek'; return mem <= 3 || cpu <= 4 || /adreno.*[3-5]\d\d|mali-(4|t|g3|g5[12])|powervr/.test(n) ? 'dusuk' : 'orta'; } return /intel.*(hd|uhd)|mali|adreno/.test(n) || cpu <= 4 ? 'orta' : /rtx|rx [6-9]\d{3}|apple m[2-9]/.test(n) ? 'ultra' : 'yuksek'; }
 export function settings(a: App) {

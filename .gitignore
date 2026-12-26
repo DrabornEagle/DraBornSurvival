@@ -19,3 +19,4 @@ anahtar.properties
 !apk/*.apk
 deneme-apk/
 .pisir*.mjs
+__pycache__/

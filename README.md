@@ -100,7 +100,7 @@ Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen 
 | `Boşluk` | Zıpla, havadayken süzül | Zıpla düğmesi |
 | `Sol tık` | Vur, kaz, ağaç kes | Kılıç düğmesi |
 | `Q`, `Ctrl` | Yuvarlan, kalkanla koru | Yuvarlan ve kalkan düğmeleri |
-| `Z X C V` | Dört yetenek | Yetenek düğmeleri |
+| `Z X C V` | Dört yetenek | Yetenek düğmesi açar, dört düğme çıkar |
 | `E`, `F` | Etkileş, hızlı iksir | El ve kalp düğmeleri |
 | `I K J P M O` | Çanta, üretim, görev, karakter, harita, dostlar | Üstteki simgeler |
 
@@ -153,5 +153,5 @@ npm test         # sunucu, oyun verisi ve dünya testleri
 
 ---
 
-<p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), FluidR3 GM ses bankası (MIT). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
+<p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), MuseScore General ve FluidR3 GM ses bankaları (MIT). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
 <p align="center"><b>DrabornEagle</b> · <a href="https://www.draborneagle.com">draborneagle.com</a></p>
