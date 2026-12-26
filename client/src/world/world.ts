@@ -54,7 +54,7 @@ export class World {
   under = false;
   drop(c: Chunk) { this.birak(c); this.sirali = false; this.chunks.delete(c.k); if (c.mver) { this.maskAt(c, 0); this.meshed--; } if (c.models.length) this.modelsDirty = true; }
   update(px: number, py: number, pz: number, dt: number) {
-    this.frame++; const cx = Math.floor(px / 16), cz = Math.floor(pz / 16), moved = cx !== this.pcx || cz !== this.pcz; const g = this.chunks.get(ck(cx, cz)); const un = g ? py < g.top[(Math.floor(pz) & 15) << 4 | (Math.floor(px) & 15)] - 5 : false; this.under = un;
+    this.frame++; const cx = Math.floor(px / 16), cz = Math.floor(pz / 16), moved = cx !== this.pcx || cz !== this.pcz; const g = this.chunks.get(ck(cx, cz)); const un = g ? py < g.top[(Math.floor(pz) & 15) << 4 | (Math.floor(px) & 15)] - 5 && /* ağaç gölgesi yer altı sayılmaz */ this.light(px, py + 1.2, pz)[0] < .4 : false; this.under = un;
     const vx = px - this.lp[0], vz = pz - this.lp[1], vl = Math.hypot(vx, vz); this.lp = [px, pz]; if (vl > .02 && vl < 6) { this.dir[0] += (vx / vl - this.dir[0]) * .06; this.dir[1] += (vz / vl - this.dir[1]) * .06; }
     if (moved) { this.pcx = cx; this.pcz = cz; for (const c of [...this.chunks.values()]) { c.d = Math.hypot(c.cx - cx, c.cz - cz); if (c.d > this.view + 2.6) this.drop(c); } this.sirali = false; for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) { const c = this.chunks.get(ck(cx + x, cz + z)); if (c) this.topIn(c); } this.modelsDirty = true; this.farVis(px, pz); }
     if (this.hazir) this.flush(); for (const k of this.urgent) { const c = this.chunks.get(k); if (!c) { this.urgent.delete(k); continue; } if (!c.busy && this.nb(c)) { this.urgent.delete(k); this.reqMesh(c); } }

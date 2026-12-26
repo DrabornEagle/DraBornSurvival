@@ -11,7 +11,7 @@ vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(
  if(uPull.w>.01){vec3 d=uPull.xyz-w;float l=length(d);o+=d/l*k*min(uPull.w*.06,2.)*smoothstep(120.,10.,l)*(.7+.3*sin(uTime*9.+ph));}return o;}
 `;
 /** yağmur sonrası güneşin karşısında beliren gökkuşağı */
-export const GOKK = 'vec3 gokk(vec3 d){float t=(dot(d,-uSunDir)-.735)/.038;if(t<0.||t>1.)return vec3(0.);vec3 c=clamp(vec3(1.25-abs(t-.12)*3.6,1.1-abs(t-.46)*3.9,1.2-abs(t-.82)*3.6),0.,1.);return c*smoothstep(0.,.16,t)*smoothstep(1.,.84,t)*smoothstep(.0,.1,d.y)*.24;}';
+export const GOKK = 'vec3 gokk(vec3 d){vec3 g=-uSunDir;g.y=max(g.y,-.3*length(g.xz));float t=(dot(d,normalize(g))-.735)/.038;if(t<0.||t>1.)return vec3(0.);vec3 c=clamp(vec3(1.25-abs(t-.12)*3.6,1.1-abs(t-.46)*3.9,1.2-abs(t-.82)*3.6),0.,1.);return c*smoothstep(0.,.16,t)*smoothstep(1.,.84,t)*smoothstep(.0,.1,d.y)*.34;}';
 export const LIGHT = /*glsl*/`
 uniform sampler2DShadow uSh0,uSh1; uniform mat4 uShM0,uShM1; uniform sampler2D uNoise;
 vec3 skyBase(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,1.-exp(-h*3.4));float s=max(dot(d,uSunDir),0.);c+=uGlow*(pow(s,5.)*.32*(1.-h*.6)+pow(s,40.)*.5);return c+uFlashSky*vec3(.6,.7,1.);}
