@@ -1,12 +1,12 @@
 {
-  "version": "0.1.0",
-  "code": 1,
+  "version": "0.2.0",
+  "code": 2,
   "notes": [
-    "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
-    "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
-    "Beş kadim dev: Oburgök gökyüzünden seni ve dünyayı içine çeker",
-    "Dişli Ay her gece yaklaşır, kızıl gözlü Vorlun ava çıkar",
-    "Dostunun dünyasına tek dokunuşla katıl",
-    "Eğlence modunda her eşya açık, istediğin devi çağır"
+    "Çok daha net görüntü, dünya sen ilerledikçe yüklenir, telefonda daha akıcı",
+    "3B harita: dağlar, köyler ve dostların kabartma arazide",
+    "Yuvarlak mini harita ve dost işaretleri: birbirinizi kolayca bulun",
+    "Dişli Ay artık çağrılıyor: gökten iner, ısırır, seni içine çeker",
+    "1. şahıs kamera, görüş açısı ayarı ve dikey uçuş",
+    "Yeni 3B düğmeler, isimler, hasar sayıları ve görev işaretleri"
   ]
 }

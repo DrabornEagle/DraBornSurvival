@@ -13,6 +13,8 @@ const ix: Record<string, number> = {}; IC.names.forEach((n, i) => ix[n] = i); co
 const icss = (k: string) => { const i = ix[k] ?? 0; return `background-position:${(i % IC.cols) / (IC.cols - 1) * 100}% ${Math.floor(i / IC.cols) / (R0 - 1) * 100}%`; };
 export const icon = (k: string) => h('i.ic', { css: icss(k) }); export const setIcon = (e: HTMLElement, k: string) => { e.style.cssText = icss(k); };
 export const face = (k: string) => { const i = (IC.portre as any)[k] ?? 0; return h('i.pt', { css: `background-position:${(i % IC.pc) / (IC.pc - 1) * 100}% ${Math.floor(i / IC.pc) / (PR - 1) * 100}%` }); };
+/** portre atlasından tuvale çizim için bölge */
+export const portreR = (k: string, w: number): number[] | null => { const i = (IC.portre as any)[k]; if (i === undefined || !w) return null; const c = w / IC.pc; return [(i % IC.pc) * c, Math.floor(i / IC.pc) * c, c, c]; };
 export const nf = (n: number) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' Mn' : n >= 1e4 ? Math.floor(n / 1e3) + ' B' : String(Math.floor(n));
 export const fmt = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 /** eşya yuvası */
