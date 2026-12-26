@@ -28,7 +28,7 @@ export const YUZ = /*glsl*/`
 void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,highp vec3 p){if(em>.2)return;float te=me>.01&&me<.055?.3:1.;
  mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35),b=texture(uNoise,vec2(p.z*.83-p.x*.52,p.y+p.x*.41)*5.3);
  float d=a.r*.62+b.g*.38;c*=mix(1.,mix(.62,1.3,d),te);c=mix(c*vec3(.5,.42,.4),c,smoothstep(.36,.92,ao));
- N=normalize(N+(vec3(b.b,a.b,b.a)-.5)*mix(.85,.3,me)*te);if(me>.055&&me<.1){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}
+ N=normalize(N+(vec3(b.b,a.b,b.a)-.5)*mix(.85,.3,me)*te);if(me>.055&&me<.078){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}else if(me>.078&&me<.1){float t=texture(uNoise,vec2((p.x+p.z)*1.15,p.y*.17)).g*.6+texture(uNoise,vec2((p.x-p.z)*2.9+.3,p.y*.4)).g*.4;t=smoothstep(.3,.7,t);c*=mix(.58,1.2,t);N=normalize(N+vec3(.7,0.,.7)*(t-.5)*.5);}
  ro=clamp(ro+(a.g-.5)*.42+(b.r-.5)*.2,.1,1.);}
 `;
 export const FS = COM('mediump') + OUT + /*glsl*/`
@@ -102,7 +102,7 @@ export const farF = FS + /*glsl*/`in mediump vec3 vC;in mediump vec4 vF;in highp
 export const entV = (inst: boolean, bones: number) => VS + /*glsl*/`
 in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform highp mat4 uB[${bones}]; uniform highp vec4 uLit,uFlash;`}
 out mediump vec3 vN,vC,vA; out mediump vec4 vM,vF,vV; out highp vec4 vS; out highp vec3 vO; ${inst ? '' : 'out highp vec3 vD;'}
-void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.35,1.,aC.a);vN=N;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,ao);vO=position;
+void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.35,1.,aC.a);vN=N;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,ao);vO=position*length(m[0].xyz);
  vA=ambL(N,lit.x,lit.y,1.,w);vV=vec4(normalize(uEye-w),smoothstep(.12,.7,lit.x));vS=shP(w,N);vF=fogL(w);${inst ? 'vM.x*=1.+aP.z;' : 'vD=w-uEye;vM.x*=uLit.z;'}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 export const entF = (inst: boolean) => FS + YUZ + /*glsl*/`in mediump vec3 vN,vC,vA;in mediump vec4 vM,vF,vV;in highp vec4 vS;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
 void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<uDis)discard;}'}

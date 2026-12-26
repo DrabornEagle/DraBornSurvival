@@ -92,10 +92,10 @@ export const farWaterMat = () => mk({ lv: LT.watV(true), lf: LT.watF(true), tran
 export const farMat = () => mk({ lv: LT.farV, lf: LT.farF, vertexShader: COMMON + `in vec3 position,normal,aCol;out vec3 vW,vN,vC;uniform sampler2D uMask;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vC=aCol*aCol;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: COMMON + LIGHT + `in vec3 vW,vN,vC;out vec4 o;uniform sampler2D uMask;void main(){if(texture(uMask,vW.xz/2048.+.5).r>.5)discard;vec3 N=normalize(vN);float n=texture(uNoise,vW.xz*.021).r,m=texture(uNoise,vW.xz*.09).g;vec3 c=vC*(.72+.35*n+.22*m);N=normalize(N+vec3(m-.5,0,n-.5)*.9);float nl=max(dot(N,uSunDir),0.);vec3 r=c*(uSunCol*nl+mix(uAmbG,uAmbS,N.y*.5+.5));o=vec4(fogIt(r,vW),1.);}` });
 // voxel heykel (karakter, canavar, eşya, model blok)
-export const BONES = 26;
+export const BONES = 32;
 const EV = (inst: boolean) => COMMON + /*glsl*/`
 in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform mat4 uB[${BONES}];`} out vec3 vW,vN,vC,vO; out vec4 vM; ${inst ? 'out vec4 vP;' : ''}
-void main(){${inst ? 'mat4 m=aI;vP=aP;' : 'mat4 m=uB[int(aM.w*255.+.5)];'}vec4 w=${inst ? 'modelMatrix*' : ''}m*vec4(position,1.);vN=normalize(mat3(m)*normal);vW=w.xyz;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,aC.a);vO=position;gl_Position=projectionMatrix*viewMatrix*w;}`;
+void main(){${inst ? 'mat4 m=aI;vP=aP;' : 'mat4 m=uB[int(aM.w*255.+.5)];'}vec4 w=${inst ? 'modelMatrix*' : ''}m*vec4(position,1.);vN=normalize(mat3(m)*normal);vW=w.xyz;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,aC.a);vO=position*length(m[0].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const EF = (inst: boolean) => COMMON + LIGHT + LT.YUZ + /*glsl*/`in vec3 vW,vN,vC,vO;in vec4 vM;${inst ? 'in vec4 vP;' : ''}out vec4 o;uniform vec4 uLit;uniform vec4 uFlash;uniform float uDis;uniform vec3 uRim,uDisC;
 void main(){float dn=h13(floor(vO*18.));float D=uDis;${inst ? 'vec2 lit=vP.xy;vec4 fl=vec4(1,1,1,0);float eg=1.+vP.z;' : 'vec2 lit=uLit.xy;vec4 fl=uFlash;float eg=uLit.z;'}if(dn<D)discard;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);
  vec3 c=vC;float ao=mix(.35,1.,vM.a),ro=vM.y;yuzD(c,N,ro,vM.z,vM.x,ao,vO);vec3 r=shade(c,N,vW,ro,vM.z,lit.x,lit.y,ao,.12);r+=c*vM.x*eg*2.6;float rim=pow(1.-max(dot(N,V),0.),3.);r+=uRim*rim;r=mix(r,fl.rgb*2.2,fl.a);if(D>0.)r+=uDisC*smoothstep(.12,0.,dn-D)*6.;vec3 fg=fogIt(r,vW);o=vec4(${inst ? 'fg' : 'uLit.w>0.?mix(fg,r+skyBase(normalize(vW-uEye))*(.35+.65*(1.-uLit.w)),uLit.w):fg'},1.);}`;
