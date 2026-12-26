@@ -1,4 +1,4 @@
-"""DraBornSurvival müzikleri (0.5.0): köy, keşif ve boss savaşları. Özgün besteler; nota olarak burada yazılıdır, sesleri tools/orkestra.py çalar.
+"""DraBornSurvival müzikleri: köy ve keşif (0.5.0), ana tema ve boss savaşları (0.6.0). Özgün besteler; nota olarak burada yazılıdır, sesleri tools/orkestra.py çalar.
 Kullanım: VSCO=<açılmış örnek klasörü> python3 tools/besteler.py [menu ocak day night desert cave win dev firtina ay kaiju]"""
 import sys
 from multiprocessing import Pool
@@ -59,125 +59,144 @@ KB = {'dav': dict(db=-17.5, sal=.35, hp=36), 'dav2': dict(db=-22, sal=.4, pan=.3
     'trbk': dict(db=-21, sal=.4, pan=.25), 'tubk': dict(db=-22, sal=.35, pan=.1), 'kork': dict(db=-23, sal=.5, pan=-.2), 'trpk': dict(db=-24, sal=.45, pan=.15), 'trb': dict(db=-22, sal=.5, pan=.25), 'tub': dict(db=-23.5, sal=.4, pan=.1), 'kor': dict(db=-18.5, sal=.6, pan=-.2), 'trp': dict(db=-20.5, sal=.5, pan=.12), 'kem': dict(db=-19.5, sal=.5, pan=-.25), 'viy': dict(db=-23, sal=.5, pan=.1), 'cel': dict(db=-20.5, sal=.4, pan=.25), 'kemt': dict(db=-26, sal=.5, pan=-.2), 'viyt': dict(db=-27, sal=.5, pan=.15), 'insan': dict(db=-21, sal=.65, gen=1.3), 'insano': dict(db=-23, sal=.7, gen=1.3),
     'can': dict(db=-25, sal=.7, pan=-.2), 'org': dict(db=-25, sal=.6), 'orgp': dict(db=-23, sal=.5), 'arp': dict(db=-26, sal=.6, pan=-.3), 'solo': dict(db=-20, sal=.6, pan=-.1), 'pno': dict(db=-24, sal=.4, pan=-.2, tiz=2), 'cln': dict(db=-31, sal=.7, pan=.3), 'pik': dict(db=-29, sal=.5, pan=-.2), 'flt': dict(db=-26, sal=.5, pan=-.1), 'obo': dict(db=-25, sal=.5, pan=.1), 'kla': dict(db=-27, sal=.5, pan=.2), 'timp': dict(db=-22, sal=.4)}
 def kanal(**k): r = {a: dict(b) for a, b in KB.items()}; [r.setdefault(a, {}).update(b) for a, b in k.items()]; return r
+# ── modern katman (0.6.0): çan, örs ve gong yok; synth bas, geniş pedler, sinema davulları gerçek orkestrayla birlikte çalar ──
+SB = {'r': 0, 'o': 12, 'q': 7, 's': 1, 't': 3, 'd': 5, 'y': 10}
+def bas(s, c, tx, r, b, v, adim=.25, uz=.9):
+    """onaltılık bas satırı: r kök, o oktav, q beşli, s yarım ses üstü, t minör üçlü, d dörtlü, y yedili, büyük harf vurgulu"""
+    for i, h in enumerate(tx.replace(' ', '')):
+        if h != '.': s.nota(c, r + SB[h.lower()], s.t(b, i * adim), adim * s.b * uz, v + (14 if h.isupper() else 0))
+def rif(s, cs, tx, b, ok, v, kat=()): [s.ezgi(c, tx, b, ok, v, .82, kat) for c in cs.split()]
+def ritim(s, b, kik, snr, v=1.): s.rit(kik, b, lambda t, q: s.nota('kik', 36, t, .3, 96 * q * v)); s.rit(snr, b, lambda t, q: (s.nota('snr', 38, t, .3, 92 * q * v), s.per(38, t, 84 * q * v, 'trm')))
+def taiko(s, b, tx, v=1., f=0, k=3, c='dav'): s.rit(tx, b, lambda t, q: s.davul(t, q * v, f, k, c))
+def dolgu(s, b, v=.8, bas=2): [s.davul(s.t(b, bas + k * .25), v * (.55 + .06 * k), 6 - k % 4 * 2, 3) for k in range(int((s.v - bas) * 4))]
+def patla(s, b, v=100): s.nota('drb', 36, s.t(b), 1, v); s.per(49, s.t(b), v, 'zil')
+def yuksel(s, b, d, p, v=90): s.nota('yks', p, s.t(b) - d * s.b, d * s.b, v)
+def arpej(s, c, b, v, des=(0, 2, 4, 2, 5, 2, 4, 2), ok=3, adim=.25, ac=(1, 1)):
+    a = akor(c, ok)[:3]; a = a + [q + 12 for q in a]; n = round(s.v / adim)
+    for i in range(n): s.nota('sye', a[des[i % len(des)]], s.t(b, i * adim), adim * s.b, v * (ac[0] + (ac[1] - ac[0]) * i / n) + (10 if i % 4 == 0 else 0))
+def alcak(c, ust=36): r = kok(c, 2); return r - 12 if r > ust else r
+KB.update(syb=dict(db=-20.5, sal=.08, yan=.3), ree=dict(db=-21.5, sal=.12, yan=.45), alt=dict(db=-22, sal=.02, yan=.5, hp=30), sye=dict(db=-26, sal=.35, yan=.35), syp=dict(db=-26.5, sal=.4, yan=.5), syl=dict(db=-23.5, sal=.45), brm=dict(db=-18.5, sal=.45), drb=dict(db=-19, sal=.5, hp=28), yks=dict(db=-27, sal=.4), kik=dict(db=-18, sal=.06, hp=30), snr=dict(db=-21, sal=.5))
 def dev():
-    """Devlerin gazabı: mi minör, 144 vuruş; koşan yaylar, bakır çığlıkları, koro"""
-    s = Eser(144, 56); A = ['Em', 'C', 'Am', 'B', 'Em', 'G', 'C', 'B']; B = ['C', 'D', 'Em', 'G', 'Am', 'Em', 'F', 'B']
-    m1 = 'E4:3 B4:1 | C5:1.5 B4:.5 G4:2 | A4:1.5 B4:.5 C5:1 A4:1 | B4:3 F#4:1 | G4:3 E5:1 | D5:1.5 B4:.5 G4:2 | E4:1 G4:1 C5:1 E5:1 | D#5:4'
-    m2 = 'G4:1.5 E4:.5 G4:1 C5:1 | D5:2 A4:2 | B4:1.5 G4:.5 B4:1 E5:1 | D5:2 B4:2 | C5:1.5 A4:.5 C5:1 E5:1 | G5:2 E5:1 B4:1 | A4:1 C5:1 F5:1 E5:1 | D#5:2 F#5:2'
-    k2 = 'E4:4 | F#4:4 | G4:4 | G4:4 | E4:4 | G4:4 | F4:4 | F#4:2 D#4:2'
-    def zemin(o, ak, g, vk=1):
-        for i, c in enumerate(ak):
-            b = o + i; r = kok(c, 2); r = r if r < 44 else r - 12; s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 0] if g < 2 else [0, 0, 3, 0, 2, 0, 1, 2], c, b, 2 if kok(c, 2) >= 40 else 3, 86 + g * 6, .5 if g < 1 else .25, .9)
-            if g: s.ost('viyk', [0, 2, 1, 2, 3, 2, 1, 2], c, b, 3, 80 + g * 6, .5 if g < 2 else .25, .9)
-            if g > 1: s.ost('kemk', [3, 2, 1, 2, 4, 3, 2, 3], c, b, 4, 76 + g * 6, .5, .9)
-            s.rit('X.x.x.x.X.x.x.x.' if g else 'X.......X.....x.', b, lambda t, v: s.nota('konk', r, t, .2, 96 * v))
-            if vk:
-                for x in ([0, 1.5, 3] if i % 2 == 0 else [0, 1.5, 2.5, 3, 3.5]): [s.nota('trbk', p, s.t(b, x), .25, 92 + g * 6) for p in (r + 12, r + 19)]; s.nota('tubk', r, s.t(b, x), .25, 94 + g * 5); (g > 1 and [s.nota('kork', p, s.t(b, x), .25, 90 + g * 5) for p in akor(c, 3)])
-            vurmali(s, b, i, g); s.nota('tim', nt('E2') if c not in ('B', 'D', 'G') else nt('B2'), s.t(b), 1.4, 90 + g * 6)
-            if g > 1: s.tut('insan', c, b, 1, 4, 74 + g * 7); s.nota('kon', r, s.t(b), s.v * s.b, 84)
-    s.per(46, 0, 90, 'gong'); zemin(0, ['Em', 'Em', 'F', 'F', 'Em', 'Em', 'C', 'B'], 0); [s.nota('trb', nt(p), s.t(b), s.b * 7.6, 88) for b, p in ((0, 'E2'), (0, 'B2'), (2, 'F2'), (2, 'C3'), (4, 'E2'), (4, 'B2'))]; s.tut('kemt', 'Em', 4, 2, 4, 66); s.tut('kemt', 'C', 6, 1, 4, 74); s.tut('kemt', 'B', 7, 1, 4, 82); s.per(48, s.t(6, 1), 96, 'zil')
-    s.per(49, s.t(8), 96, 'zil'); zemin(8, A, 1); s.ezgi('kor', m1, 8, -1, 100, 1, (12,)); s.per(47, s.t(15, 1.5), 90, 'zil')
-    s.per(49, s.t(16), 100, 'zil'); zemin(16, A, 2); s.ezgi('kem', m1, 16, 1, 96); s.ezgi('kem', m1, 16, 0, 84); s.ezgi('trp', m1, 16, 0, 92); s.ezgi('cel', 'E3:4 | E3:4 | A3:4 | F#3:4 | G3:4 | B3:4 | C4:4 | B3:4', 16, 0, 88)
-    s.per(49, s.t(24), 104, 'zil'); s.per(46, s.t(24), 80, 'gong'); zemin(24, B, 3); s.ezgi('kor', m2, 24, 0, 104); s.ezgi('trp', m2, 24, 0, 98); s.ezgi('kem', m2, 24, 1, 96); s.ezgi('viy', k2, 24, 0, 88)
-    # nefes: solo keman ve koro, davullar geride
-    for i, c in enumerate(['Em', 'C', 'G', 'D', 'Am', 'Em', 'F', 'B']):
-        b = 32 + i; s.tut('insano', c, b, 1, 4, 62 + i * 3); s.tut('viyt', c, b, 1, 3, 58 + i * 4); s.nota('kon', kok(c, 2) - (12 if kok(c, 2) > 43 else 0), s.t(b), s.v * s.b, 72); s.rit('X.....x.........' if i < 4 else 'X.....x...x.x.xx', b, lambda t, v: s.davul(t, v * (.5 + i * .06), 0)); (i > 3 and s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 0], c, b, 3, 60 + i * 5, .5, .9))
-    s.ezgi('solo', 'B4:2 E5:2 | E5:1.5 D5:.5 C5:2 | D5:1.5 C5:.5 B4:1 G4:1 | A4:4 | C5:2 A4:1 C5:1 | B4:2 G4:1 E4:1 | F4:1 A4:1 C5:1 F5:1 | F#5:4', 32, 0, 88); s.per(50, s.t(37, 2), 100, 'zil'); [s.davul(s.t(39, 2 + k * .25), .5 + k * .07, 5) for k in range(8)]
-    s.per(49, s.t(40), 112, 'zil'); s.per(46, s.t(40), 100, 'gong'); zemin(40, A, 3); s.ezgi('kor', m1, 40, 0, 108); s.ezgi('trp', m1, 40, 0, 104, 1, (12,)); s.ezgi('kem', m1, 40, 1, 104, 1, (12,)); s.ezgi('insan', m1, 40, 0, 92)
-    s.per(49, s.t(48), 104, 'zil'); zemin(48, ['Em', 'F', 'Em', 'F', 'Am', 'C', 'B', 'B'], 2); s.ezgi('trp', 'E5:1.5 D5:.5 B4:2 | C5:1.5 B4:.5 A4:2 | E5:1.5 D5:.5 B4:2 | F5:1.5 E5:.5 C5:2 | A4:1 B4:1 C5:1 E5:1 | G5:2 E5:2 | F#5:2 D#5:2 | B4:4', 48, 0, 96); s.ezgi('kor', 'E4:4 | F4:4 | G4:4 | A4:4 | C4:4 | E4:4 | D#4:4 | F#4:4', 48, 0, 92)
-    return s.cal('boss_dev', kanal(), 2.0, -15.5, .42)
+    """Devlerin gazabı: mi minör, 150; gitar gibi vuran bas rifi, kırık davul, bakır ve testere ezgi"""
+    s = Eser(150, 56); A = ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'F', 'B']; B = ['C', 'D', 'Em', 'G', 'Am', 'C', 'D', 'B']
+    R = ['E2:.5 E2:.25 G2:.5 E2:.25 A2:.5 Bb2:.5 A2:.25 G2:.25 E2:.5 D2:.5', 'E2:.5 E2:.25 G2:.5 E2:.25 B2:.5 Bb2:.5 A2:.25 G2:.25 A2:.5 G2:.5', 'C2:.5 C2:.25 E2:.5 C2:.25 G2:.5 G2:.5 E2:.25 C2:.25 E2:.5 C2:.5', 'D2:.5 D2:.25 F#2:.5 D2:.25 A2:.5 A2:.5 F#2:.25 D2:.25 F#2:.5 D2:.5', None, None, 'F2:.5 F2:.25 A2:.5 F2:.25 C3:.5 B2:.5 A2:.25 F2:.25 A2:.5 F2:.5', 'B2:.5 B2:.25 D#3:.5 B2:.25 F#3:.5 F#3:.5 D#3:.25 B2:.25 A2:.5 F#2:.5']; R[4] = R[0]; R[5] = R[1]
+    mA = 'E4:2 G4:1.5 F#4:.5 | E4:1 D4:1 B3:2 | C4:1.5 D4:.5 E4:1 G4:1 | F#4:3 D4:1 | E4:2 B4:1.5 A4:.5 | G4:1 F#4:1 E4:2 | F4:1 A4:1 C5:1 A4:1 | B4:2 D#5:2'
+    mB = 'E5:1.5 D5:.5 C5:1 G4:1 | F#5:1.5 E5:.5 D5:2 | G5:1.5 F#5:.5 E5:1 B4:1 | D5:2 G5:2 | A5:1.5 G5:.5 E5:1 C5:1 | E5:1 G5:1 C6:2 | B5:1 A5:1 F#5:1 D5:1 | D#5:2 F#5:2'
+    kB = 'G4:4 | A4:4 | B4:4 | B4:4 | C5:4 | C5:2 E5:2 | D5:4 | F#5:2 B4:2'
+    def davul(b, i, g): ritim(s, b, ['X.........X.....', 'X..x..X...X.....', 'X..X..X...X..X..', 'X..X..X.X.X..X.x'][g], ['........X.......', '....X.......X...', '....X.......X...', '....X.......X..o'][g], .8 + g * .07); taiko(s, b, ['X.....x.....x...', 'X..x..x...x..x..', 'X..x..X.x.X..x.x', 'X.xX.xX.xXX.xXxx'][g], .62 + g * .11); (i % 4 == 3 and dolgu(s, b, .7 + g * .1, 3 if i % 8 < 7 else 2))
+    def rifli(o, g):
+        for i, c in enumerate(A):
+            b = o + i; rif(s, 'syb celk', R[i], b, 0 if g else 0, 88 + g * 5); rif(s, 'konk', R[i], b, 0, 90); s.nota('alt', alcak(c), s.t(b), 3.6 * s.b, 84); davul(b, i, g)
+            if g: rif(s, 'trbk', R[i], b, 1, 86 + g * 5); s.tut('syp', c, b, 1, 3, 64 + g * 8); s.ost('viyk', [0, 2, 3, 2], c, b, 3, 72 + g * 6, .25, .9)
+            if g > 1: s.tut('insan', c, b, 1, 4, 80 + g * 5); s.ost('kemk', [3, 2, 1, 2, 4, 3, 2, 3], c, b, 4, 76 + g * 5, .25, .9)
+    def kosan(o, g, B=B):
+        for i, c in enumerate(B):
+            b = o + i; r = alcak(c, 38); bas(s, 'syb', 'RrrRrrRrRrrRrrOr', r, b, 86); bas(s, 'konk', 'R..r..R.R..r..R.', r, b, 90); s.nota('alt', r if r > 27 else r + 12, s.t(b), 3.7 * s.b, 86); s.tut('syp', c, b, 1, 4, 76 + g * 5); s.tut('insan', c, b, 1, 4, 82 + g * 5); s.ost('celk', [0, 0, 3, 0, 2, 0, 3, 2], c, b, 3 if r < 34 else 2, 86, .25, .9); s.ost('kemk', [3, 4, 5, 4], c, b, 4, 78, .25, .9)
+            for x in (0, 1.5, 3): [s.nota('trbk', p, s.t(b, x), .3, 100) for p in (kok(c, 2), kok(c, 2) + 7)]; s.nota('tubk', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b, x), .3, 98)
+            davul(b, i, g); arpej(s, c, b, 70 + g * 4)
+    for i in range(4): bas(s, 'syb', 'RrrRrrRrRrrRrrRr' if i < 3 else 'RrrRrrRrSssSssSs', 28, i, 70 + i * 6); s.nota('brm', 28 if i < 3 else 29, s.t(i), 3 * s.b, 96) if i % 2 == 0 else None; s.tut('kemt', 'Em' if i < 3 else 'F', i, 1, 4, 54 + i * 8); taiko(s, i, 'X.....x...x.....' if i < 3 else 'X..x..X.x.X.xXXX', .7 + i * .08)
+    patla(s, 0, 96); yuksel(s, 4, 4, 64); patla(s, 4, 104); rifli(4, 1); s.ezgi('kor', mA, 4, -1, 92, 1, (12,)); yuksel(s, 12, 4, 64)
+    patla(s, 12, 110); rifli(12, 2); s.ezgi('kor', mA, 12, 0, 100); s.ezgi('trp', mA, 12, 0, 92); s.ezgi('kem', mA, 12, 1, 92); s.ezgi('syl', mA, 12, 1, 72); yuksel(s, 20, 4, 64, 96)
+    patla(s, 20, 116); s.nota('brm', 24, s.t(20), 3.5 * s.b, 104); kosan(20, 3); s.ezgi('kor', mB, 20, -1, 106); s.ezgi('trp', mB, 20, -1, 98, 1, (12,)); s.ezgi('kem', mB, 20, 0, 100, 1, (12,)); s.ezgi('syl', mB, 20, 0, 88); s.ezgi('cel', kB, 20, -1, 88)
+    # nefes: nabız, koro ve solo keman
+    for i, c in enumerate(['Em', 'C', 'G', 'D', 'Am', 'C', 'D', 'B']):
+        b = 28 + i; s.tut('syp', c, b, 1, 4, 62 + i * 4); s.tut('insano', c, b, 1, 4, 64 + i * 3); s.nota('ree', alcak(c, 38), s.t(b), 3.8 * s.b, 78 + i * 3); arpej(s, c, b, 54 + i * 6); ritim(s, b, 'X.....X.........' if i < 4 else 'X...X...X...X.X.', '................' if i < 6 else '........X.......' if i < 7 else 'x.x.x.x.xxxxXXXX', .7 + i * .04); (i > 3 and s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 0], c, b, 2 if kok(c, 2) > 40 else 3, 62 + i * 5, .25, .9))
+    s.ezgi('solo', 'B4:2 E5:2 | G5:1.5 F#5:.5 E5:2 | D5:1.5 C5:.5 B4:1 G4:1 | A4:4 | C5:2 E5:1 A5:1 | G5:2 E5:1 C5:1 | D5:1 F#5:1 A5:2 | B5:4', 28, 0, 90); yuksel(s, 36, 8, 64, 104)
+    patla(s, 36, 118); rifli(36, 3); s.nota('brm', 28, s.t(36), 3.5 * s.b, 104); s.ezgi('kor', mA, 36, 0, 106); s.ezgi('trp', mA, 36, 0, 100, 1, (12,)); s.ezgi('kem', mA, 36, 1, 100, 1, (12,)); s.ezgi('syl', mA, 36, 1, 84); yuksel(s, 44, 2, 64, 96)
+    patla(s, 44, 118); s.nota('brm', 24, s.t(44), 3.5 * s.b, 108); kosan(44, 3); s.ezgi('kor', mB, 44, -1, 110, 1, (12,)); s.ezgi('trp', mB, 44, -1, 104, 1, (12,)); s.ezgi('kem', mB, 44, 0, 106, 1, (12,)); s.ezgi('syl', mB, 44, 0, 92); s.ezgi('insan', mB, 44, 0, 90); s.ezgi('trb', kB, 44, -1, 96)
+    patla(s, 52, 104)
+    for i, c in enumerate(['Em', 'Em', 'F', 'B']): rif(s, 'syb celk konk', [R[0], R[1], R[6], R[7]][i], 52 + i, 0, 90 - i * 3); rif(s, 'trbk', [R[0], R[1], R[6], R[7]][i], 52 + i, 1, 92); davul(52 + i, i, 1); s.tut('syp', c, 52 + i, 1, 3, 66)
+    return s.cal('boss_dev', kanal(celk=dict(db=-21), kemk=dict(db=-25), dav=dict(db=-19.5)), 2.0, -15.5, .4)
 def firtina():
-    """Fırtına yutan: do minör, 12/8 girdap; dönen kemanlar, org, koro"""
-    s = Eser(132, 60, 3); A = ['Cm', 'Cm', 'Ab', 'Ab', 'Fm', 'Fm', 'G', 'G']; B = ['Ab', 'Bb', 'Cm', 'Cm', 'Fm', 'Eb', 'Dd', 'G']
-    # her 'ölçü' 3 vuruş; vuruşlar 4'e bölünür: girdap
-    m1 = 'C4:2 Eb4:1 | G4:3 | Ab4:2 G4:1 | Eb4:3 | F4:2 Ab4:1 | C5:2 Ab4:1 | G4:2 B4:1 | D5:3'
-    m2 = 'C5:2 Ab4:1 | Bb4:2 D5:1 | Eb5:2 D5:1 | C5:3 | Ab4:1 C5:1 F5:1 | Eb5:2 Bb4:1 | Ab4:1 D5:1 F5:1 | G5:3'
-    def zemin(o, ak, g):
+    """Fırtına yutan: do minör, 132, üçlemeli girdap; dönen synth, kesik koro, yükselen bakırlar"""
+    s = Eser(132, 48); U = 1 / 3; A = ['Cm', 'Ab', 'Fm', 'G', 'Cm', 'Eb', 'Db', 'G']; B = ['Ab', 'Bb', 'Cm', 'Eb', 'Fm', 'Cm', 'Db', 'G']
+    mA = 'G4:3 F4:.5 Eb4:.5 | Eb4:2 C4:2 | F4:2 Ab4:1 G4:1 | D4:3 B3:1 | C4:1 Eb4:1 G4:1 C5:1 | Bb4:2 G4:2 | Ab4:1 F4:1 Db5:2 | B4:2 D5:2'
+    mB = 'C5:2 Eb5:2 | D5:1 F5:1 Bb4:2 | Eb5:2 G5:2 | G5:1 F5:1 Eb5:1 Bb4:1 | Ab5:2 G5:1 F5:1 | Eb5:2 C5:2 | F5:1 Ab5:1 Db6:2 | D6:2 B5:2'
+    def uc(tx, b, f): [f(s.t(b, i * U), {'X': 1.12, 'o': .5}.get(h, .8)) for i, h in enumerate(tx.replace(' ', '')) if h != '.']
+    def zemin(o, ak, g, kes=1):
         for i, c in enumerate(ak):
-            b = o + i; r = kok(c, 2); r = r if r < 44 else r - 12; s.ost('kemk' if g else 'viyk', [3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6] if i % 2 else [6, 5, 4, 3, 4, 5, 4, 3, 2, 3, 4, 5], c, b, 4 if g else 3, 72 + g * 7, .25, 1)
-            if g: s.ost('viyk', [0, 2, 1, 2], c, b, 3, 70 + g * 6, .25, 1)
-            s.ost('celk', [0, 0, 3, 0, 2, 0], c, b, 3 if kok(c, 2) < 40 else 2, 80 + g * 7, .5, .95); s.nota('kon', r, s.t(b), s.v * s.b, 78 + g * 6)
-            s.rit(['X.......x...', 'X.....x.x...', 'X..x..X.x.x.', 'X.xx..X.xxxx'][g] if i % 2 == 0 else ['X...........', 'X...x...x.x.', 'X..x..X..xxx', 'X.xxX.xxXXXX'][g], b, lambda t, v: s.davul(t, v * (.7 + g * .1), 0)); g and s.rit('....x...x.o.', b, lambda t, v: s.davul(t, v * .7, 9, 2, 'dav2')); g > 1 and s.rit('o...X.o.X.oo', b, lambda t, v: s.per(38, t, 84 * v, 'trm'))
-            s.nota('tim', nt('C2') if c not in ('G', 'Bb', 'Dd') else nt('G2'), s.t(b), 1.3, 88 + g * 6)
-            if g > 1: s.tut('insan', c, b, 1, 4, 76 + g * 6); [s.nota('trbk', p, s.t(b, x), .3, 96 + g * 4) for x in (0, 2) for p in (r + 12, r + 19)]; s.nota('tubk', r, s.t(b), .3, 100)
-            if g > 2: s.tut('org', c, b, 1, 4, 80); s.nota('orgp', r + (12 if r < 36 else 0), s.t(b), s.v * s.b, 90)
-    s.per(46, 0, 84, 'gong'); s.tut('org', 'Cm', 0, 4, 3, 66); s.tut('insano', 'Cm', 2, 2, 4, 58); zemin(0, ['Cm', 'Cm', 'Cm', 'Cm'], 0); s.per(50, s.t(1, 1), 96, 'zil')
-    s.per(49, s.t(4), 90, 'zil'); zemin(4, A, 1); s.ezgi('kor', m1, 4, 0, 96); s.ezgi('cel', m1, 4, -1, 84)
-    s.per(49, s.t(12), 96, 'zil'); zemin(12, A, 2); s.ezgi('trp', m1, 12, 0, 92); s.ezgi('kor', m1, 12, 0, 96); s.ezgi('kem', m1, 12, 1, 92); s.per(47, s.t(19, .5), 96, 'zil')
-    s.per(49, s.t(20), 108, 'zil'); s.per(46, s.t(20), 90, 'gong'); zemin(20, B, 3); s.ezgi('kem', m2, 20, 0, 98, 1, (12,)); s.ezgi('kor', m2, 20, -1, 100); s.ezgi('trp', m2, 20, 0, 94); s.ezgi('insan', m2, 20, 0, 88)
-    for i, c in enumerate(['Cm', 'Ab', 'Eb', 'Bb', 'Fm', 'Cm', 'Dd', 'G']):  # girdabın gözü
-        b = 28 + i; s.tut('kemt', c, b, 1, 5, 54 + i * 4); s.tut('insano', c, b, 1, 4, 62 + i * 3); s.ost('arp', [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], c, b, 3, 66, .25, 3); s.nota('kon', kok(c, 2) - (12 if kok(c, 2) > 43 else 0), s.t(b), s.v * s.b, 72); s.davul(s.t(b), .5 + i * .05, 0); (i > 3 and s.rit('X...x...x.x.', b, lambda t, v: s.davul(t, v * (.3 + i * .06), 0)))
-    s.ezgi('solo', 'G4:2 C5:1 | Eb5:2 C5:1 | Bb4:2 G4:1 | F4:3 | Ab4:1 C5:1 F5:1 | Eb5:2 C5:1 | D5:2 F5:1 | G5:3', 28, 0, 86); s.ezgi('can', 'C5:3 | Ab4:3 | Bb4:3 | F4:3 | F4:3 | C5:3 | D5:3 | G4:3', 28, 0, 66); s.per(50, s.t(33), 104, 'zil')
-    s.per(49, s.t(36), 112, 'zil'); s.per(46, s.t(36), 100, 'gong'); zemin(36, A, 3); s.ezgi('kor', m1, 36, 0, 106); s.ezgi('trp', m1, 36, 0, 100, 1, (12,)); s.ezgi('kem', m1, 36, 1, 100, 1, (12,)); s.ezgi('insan', m1, 36, 1, 84)
-    s.per(49, s.t(44), 108, 'zil'); zemin(44, B, 3); s.ezgi('kem', m2, 44, 1, 100); s.ezgi('trp', m2, 44, 0, 100); s.ezgi('kor', m2, 44, 0, 104)
-    zemin(52, ['Cm', 'Db', 'Cm', 'Db', 'Fm', 'Ab', 'G', 'G'], 2); s.ezgi('trb', 'C3:3 | Db3:3 | C3:3 | Db3:2 F3:1 | F3:3 | Ab3:3 | G3:3 | B2:3', 52, 0, 98, 1, (12,)); s.ezgi('kem', 'G5:2 Eb5:1 | F5:3 | G5:2 C5:1 | Ab5:3 | F5:2 C5:1 | Eb5:3 | D5:3 | B4:3', 52, 0, 88)
-    return s.cal('boss_storm', kanal(kemk=dict(db=-21), viyk=dict(db=-23), org=dict(db=-26)), 2.8, -15.5, .5)
+            b = o + i; r = alcak(c, 38); arpej(s, c, b, 58 + g * 9, (0, 2, 4, 5, 4, 2) if i % 2 else (5, 4, 2, 0, 2, 4), 3, U, (.85, 1.1)); s.nota('alt', r if r > 27 else r + 12, s.t(b), 3.7 * s.b, 78 + g * 4); bas(s, 'syb', 'R.rR.rR.rRrr' if g else 'R..r..R..r..', r, b, 80 + g * 5, U); bas(s, 'konk', 'R..r..R..r.r', r, b, 84 + g * 5, U); s.tut('syp', c, b, 1, 4 if g > 1 else 3, 60 + g * 9)
+            uc(['X.........x.', 'X.....X...x.', 'X..x..X..x.x', 'X..X.xX..X.x'][g], b, lambda t, v: s.nota('kik', 36, t, .3, 92 * v)); g and uc('...X.....X..' if g > 1 else '......X.....', b, lambda t, v: (s.nota('snr', 38, t, .3, 90 * v), s.per(38, t, 80 * v, 'trm'))); uc(['X.....x.....', 'X..x..X..x..', 'X.xx.xX.xx.x', 'X.xX.xXxxXxx'][g] if i % 4 < 3 else ['X.....x.x.xx', 'X..x..X.xxxx', 'X.xx.xXxxXXX', 'X.xXxxXXXXXX'][g], b, lambda t, v: s.davul(t, v * (.6 + g * .12), 0))
+            if g: s.ost('viyk', [0, 2, 3, 2, 1, 2], c, b, 3, 74 + g * 6, U, .9); s.ost('celk', [0, 0, 3, 0, 0, 2], c, b, 2 if kok(c, 2) > 39 else 3, 80 + g * 6, U, .9)
+            if g > 1: s.ost('kemk', [6, 5, 4, 3, 4, 5] if i % 2 else [3, 4, 5, 6, 5, 4], c, b, 4, 74 + g * 6, U, .9); [s.nota('insan', p, s.t(b, x), .22 * s.b, 96 + g * 4) for x in (0, 2 * U, 1, 2, 2 + 2 * U, 3) for p in akor(c, 4)] if kes else s.tut('insan', c, b, 1, 4, 92); [s.nota('trbk', p, s.t(b, x), .3, 96 + g * 4) for x in (0, 2 * U, 2) for p in (kok(c, 2) + 12 * (kok(c, 2) < 40), kok(c, 2) + 7 + 12 * (kok(c, 2) < 40))]; s.nota('tubk', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b), .3, 100)
+    patla(s, 0, 92); zemin(0, ['Cm', 'Cm', 'Ab', 'G'], 0); s.nota('brm', 24, s.t(0), 3.4 * s.b, 96); s.nota('brm', 32, s.t(2), 3.4 * s.b, 92); [s.tut('kemt', c, i, 1, 4, 52 + i * 9) for i, c in enumerate(['Cm', 'Cm', 'Ab', 'G'])]; yuksel(s, 4, 4, 60)
+    patla(s, 4, 104); zemin(4, A, 1); s.ezgi('kor', mA, 4, 0, 96); s.ezgi('cel', mA, 4, -1, 86); yuksel(s, 12, 4, 60)
+    patla(s, 12, 110); zemin(12, A, 2); s.ezgi('kor', mA, 12, 0, 100); s.ezgi('trp', mA, 12, 0, 94); s.ezgi('kem', mA, 12, 1, 96); s.ezgi('syl', mA, 12, 1, 76); yuksel(s, 20, 4, 60, 98)
+    patla(s, 20, 118); s.nota('brm', 32, s.t(20), 3.5 * s.b, 106); zemin(20, B, 3, 0); s.ezgi('kem', mB, 20, 0, 102); s.ezgi('viy', mB, 20, -1, 92); s.ezgi('kor', mB, 20, -1, 106); s.ezgi('trp', mB, 20, -1, 102); s.ezgi('syl', mB, 20, 0, 90); s.ezgi('trb', 'C4:4 | D4:4 | Eb4:4 | Eb4:4 | F4:4 | G4:4 | Ab4:4 | G4:4', 20, -1, 94)
+    for i, c in enumerate(['Cm', 'Ab', 'Eb', 'Bb', 'Fm', 'Ab', 'Db', 'G']):  # girdabın gözü
+        b = 28 + i; s.tut('syp', c, b, 1, 4, 60 + i * 4); s.tut('insano', c, b, 1, 4, 64 + i * 3); s.nota('ree', alcak(c, 38), s.t(b), 3.8 * s.b, 76 + i * 3); arpej(s, c, b, 44 + i * 7, (0, 2, 4, 5, 4, 2), 3, U); uc('X...........' if i < 4 else 'X.....X.....' if i < 6 else 'X..X..X..X..' if i < 7 else 'X.XX.XXXXXXX', b, lambda t, v: s.davul(t, v * (.5 + i * .07), 0)); (i > 3 and s.tut('viyt', c, b, 1, 3, 48 + i * 7))
+    s.ezgi('solo', 'G4:2 C5:2 | Eb5:1.5 D5:.5 C5:2 | Bb4:2 G5:2 | F5:4 | Ab4:1 C5:1 F5:2 | Eb5:2 C5:2 | Db5:1 F5:1 Ab5:2 | G5:4', 28, 0, 90); yuksel(s, 36, 8, 60, 106)
+    patla(s, 36, 118); s.nota('brm', 32, s.t(36), 3.5 * s.b, 110); zemin(36, B, 3); s.ezgi('kem', mB, 36, 0, 108); s.ezgi('viy', mB, 36, -1, 98); s.ezgi('kor', mB, 36, -1, 110, 1, (12,)); s.ezgi('trp', mB, 36, -1, 108); s.ezgi('syl', mB, 36, 0, 96); s.ezgi('trb', 'C4:4 | D4:4 | Eb4:4 | Eb4:4 | F4:4 | G4:4 | Ab4:4 | G4:4', 36, -1, 98)
+    patla(s, 44, 108); zemin(44, ['Cm', 'Ab', 'Fm', 'G'], 1); s.ezgi('kor', 'G4:3 F4:.5 Eb4:.5 | Eb4:2 C4:2 | F4:2 Ab4:1 G4:1 | D4:4', 44, 0, 94); s.nota('brm', 24, s.t(44), 3.4 * s.b, 96)
+    return s.cal('boss_storm', kanal(sye=dict(db=-23.5), dav=dict(db=-19.5), kemk=dict(db=-25), insan=dict(db=-20.5)), 2.5, -15.5, .45)
 def ay():
-    """Dişli Ay: re minör ağıt marşı; çanlar, fısıldayan koro, sonra kıyamet"""
-    s = Eser(108, 48); A = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'F', 'Eb', 'A']; B = ['Bb', 'C', 'Dm', 'Dm', 'Gm', 'Bb', 'Eb', 'A']
-    m1 = 'D4:2 A4:1.5 Bb4:.5 | A4:1 F4:1 D4:2 | Bb3:1 D4:1 G4:1 F4:1 | E4:3 C#4:1 | D4:2 A4:1.5 C5:.5 | C5:1 A4:1 F4:2 | G4:1 Bb4:1 Eb5:1 D5:1 | C#5:4'
-    m2 = 'D5:3 Bb4:1 | E5:3 C5:1 | F5:2 E5:1 D5:1 | A4:4 | Bb4:1.5 C5:.5 D5:1 G5:1 | F5:2 D5:2 | Eb5:1.5 D5:.5 Bb4:1 G4:1 | A4:2 C#5:2'
+    """Dişli Ay: re minör, 112, yarım tempo; karanlık dönen bas, koro ezgisi, dev trampet"""
+    s = Eser(112, 48); A = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A']; B = ['Gm', 'Dm', 'Bb', 'F', 'Gm', 'Bb', 'Eb', 'A']
+    mA = 'D4:1.5 E4:.5 F4:2 | F4:1 E4:.5 D4:.5 Bb3:2 | A3:1 C4:1 F4:1.5 G4:.5 | E4:4 | A4:1.5 G4:.5 F4:1 E4:1 | D4:2 Bb4:2 | Bb4:1 A4:1 G4:1 D4:1 | E4:2 C#4:2'
+    mB = 'D5:2 Bb4:1 G4:1 | A4:3 F4:1 | D5:1.5 C5:.5 Bb4:1 F4:1 | C5:2 A4:2 | G4:1 Bb4:1 D5:1 G5:1 | F5:2 D5:2 | G5:1.5 F5:.5 Eb5:1 Bb4:1 | A4:2 E5:2'
     def zemin(o, ak, g):
         for i, c in enumerate(ak):
-            b = o + i; r = kok(c, 2); r = r if r < 44 else r - 12; s.nota('kon', r, s.t(b), s.v * s.b, 78 + g * 6); s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 1], c, b, 3 if kok(c, 2) < 41 else 2, 80 + g * 7, .5 if g < 2 else .25, .95)
-            if g: s.ost('pno', [0, None, 3, None, 2, None, 4, 3], c, b, 3, 72 + g * 5, .5, 1.2); s.ost('viyk', [0, 2, 3, 2], c, b, 3, 72 + g * 7, .5 if g < 2 else .25, .95)
-            if g > 1: s.ost('kemk', [5, 4, 3, 4, 5, 6, 5, 4], c, b, 4, 74 + g * 5, .25, .95); s.tut('insan', c, b, 1, 4, 78 + g * 6); [s.nota('trbk', p, s.t(b, x), .3, 94 + g * 5) for x in (0, 1.5, 2, 3.5) for p in (r + 12, r + 19)]; [s.nota('tubk', r, s.t(b, x), .3, 98) for x in (0, 2)]
-            if g > 2: s.tut('org', c, b, 1, 3, 80); s.nota('orgp', r + (12 if r < 36 else 0), s.t(b), s.v * s.b, 92)
-            vurmali(s, b, i, g); s.nota('tim', nt('D2') if c not in ('A', 'C', 'F') else nt('A2'), s.t(b), 1.5, 90 + g * 6); s.nota('tim', nt('A2'), s.t(b, 3), 1, 70 + g * 6)
-    s.per(46, 0, 96, 'gong'); s.ezgi('can', 'D5:4 | A4:4 | Bb4:4 | A4:4', 0, 0, 84)
-    for i, c in enumerate(['Dm', 'Dm', 'Bb', 'A']): s.tut('insano', c, i, 1, 3, 62 + i * 5); s.tut('viyt', c, i, 1, 3, 56 + i * 7); s.nota('kon', kok(c, 1) if kok(c, 1) > 27 else kok(c, 2), s.t(i), s.v * s.b, 72); s.rit('X...........x...', i, lambda t, v: s.davul(t, v * .8, 0))
-    s.per(50, s.t(1, 2), 104, 'zil'); s.per(49, s.t(4), 96, 'zil'); zemin(4, A, 1); s.ezgi('cel', m1, 4, -1, 94); s.ezgi('kor', m1, 4, 0, 88); s.ezgi('can', 'D5:4 | -:4 | -:4 | A4:4 | D5:4 | -:4 | -:4 | A4:4', 4, 0, 74)
-    s.per(49, s.t(12), 104, 'zil'); zemin(12, A, 2); s.ezgi('kem', m1, 12, 1, 96); s.ezgi('kem', m1, 12, 0, 80); s.ezgi('trp', m1, 12, 0, 92)
-    s.per(49, s.t(20), 110, 'zil'); s.per(46, s.t(20), 96, 'gong'); zemin(20, B, 3); s.ezgi('kor', m2, 20, -1, 104, 1, (12,)); s.ezgi('trp', m2, 20, 0, 98); s.ezgi('kem', m2, 20, 1, 96); s.ezgi('insan', m2, 20, 0, 90)
-    for i, c in enumerate(['Dm', 'Eb', 'Dm', 'Gm', 'Bb', 'Gm', 'Eb', 'A']):  # ay iner: sessizlik ve nabız
-        b = 28 + i; s.tut('kemt', c, b, 1, 5, 52 + i * 5); s.tut('insano', c, b, 1, 4, 60 + i * 4); s.ost('arp', [0, 2, 4, 5, 4, 2, 1, 2], c, b, 3, 62, .5, 3); s.nota('kon', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b), s.v * s.b, 74); s.rit('X..o............' if i < 4 else 'X..oX..oX.x.xxxx', b, lambda t, v: s.davul(t, v * (.55 + i * .05), 0))
-    s.ezgi('solo', 'A4:2 D5:2 | Eb5:1.5 D5:.5 Bb4:2 | A4:3 F4:1 | G4:4 | D5:2 F5:1 D5:1 | Bb4:2 D5:1 G5:1 | G5:2 Eb5:2 | E5:4', 28, 0, 90); s.ezgi('cln', 'D6:4 | Eb6:4 | D6:4 | Bb5:4 | F6:4 | D6:4 | Eb6:4 | C#6:4', 28, 0, 56); s.per(50, s.t(34), 110, 'zil')
-    s.per(49, s.t(36), 114, 'zil'); s.per(46, s.t(36), 104, 'gong'); zemin(36, A, 3); s.ezgi('kor', m1, 36, 0, 106); s.ezgi('trp', m1, 36, 0, 102, 1, (12,)); s.ezgi('kem', m1, 36, 1, 104, 1, (12,)); s.ezgi('insan', m1, 36, 1, 84); s.ezgi('can', 'D5:4 | Bb4:4 | G4:4 | A4:4 | D5:4 | F4:4 | Eb5:4 | A4:4', 36, 0, 92)
-    zemin(44, ['Dm', 'Eb', 'Dm', 'A'], 2); s.ezgi('trb', 'D3:4 | Eb3:4 | D3:4 | C#3:4', 44, 0, 100, 1, (12,)); s.ezgi('kem', 'F5:2 D5:2 | G5:2 Eb5:2 | F5:2 A5:2 | E5:4', 44, 0, 92)
-    return s.cal('boss_moon', kanal(pno=dict(db=-25)), 3.0, -15.5, .5)
+            b = o + i; r = alcak(c, 38); s.nota('ree', r, s.t(b), 3.85 * s.b, 84 + g * 4); s.nota('alt', r if r > 27 else r + 12, s.t(b), 3.7 * s.b, 82 + g * 4); arpej(s, c, b, 52 + g * 9, (0, 4, 2, 5, 1, 4, 2, 5), 3); s.tut('syp', c, b, 1, 4 if g > 1 else 3, 62 + g * 8)
+            ritim(s, b, ['X.............x.', 'X.....x...X.....', 'X..x..X...X...x.', 'X..X..X..xX..Xx.'][g], ['................', '........X.......', '........X.......', '........X......x'][g], .85 + g * .06); taiko(s, b, ['X...............', 'X.....x.....x...', 'X..x..x.X..x..x.', 'X..x.xX.X.xx.xXx'][g], .62 + g * .11); (i % 4 == 3 and g and dolgu(s, b, .66 + g * .1, 3 if i % 8 < 7 else 2))
+            if g: s.ost('celk', [0, 0, 3, 0, 2, 0, 3, 2], c, b, 2 if kok(c, 2) > 40 else 3, 76 + g * 7, .25, .9); bas(s, 'konk', 'R..r..R...R..r..', r if r > 27 else r + 12, b, 84 + g * 5)
+            if g > 1: s.ost('viyk', [0, 2, 3, 2, 1, 2, 3, 2], c, b, 3, 76 + g * 6, .25, .9); s.ost('kemk', [3, 4, 5, 4, 6, 5, 4, 5], c, b, 4, 72 + g * 6, .25, .9); s.tut('trb', c, b, 1, 3, 84 + g * 6, .95); s.nota('tub', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b), 3.6 * s.b, 90)
+    for i, c in enumerate(['Dm', 'Bb', 'Gm', 'A']): s.tut('insano', c, i, 1, 3, 66 + i * 5); s.nota('ree', alcak(c, 38), s.t(i), 3.8 * s.b, 78 + i * 3); arpej(s, c, i, 40 + i * 9, (0, 4, 2, 5, 1, 4, 2, 5), 3); s.tut('viyt', c, i, 1, 3, 50 + i * 8); taiko(s, i, 'X.........x.....', .7)
+    patla(s, 0, 100); s.nota('brm', 26, 0, 3 * s.b, 98); s.nota('brm', 31, s.t(2), 3 * s.b, 94); yuksel(s, 4, 4, 62)
+    patla(s, 4, 104); zemin(4, A, 1); s.ezgi('insan', mA, 4, 0, 96); s.ezgi('viy', mA, 4, 0, 78); s.ezgi('cel', mA, 4, -1, 84); yuksel(s, 12, 4, 62)
+    patla(s, 12, 112); zemin(12, A, 2); s.ezgi('kor', mA, 12, 0, 104); s.ezgi('kem', mA, 12, 1, 98); s.ezgi('insan', mA, 12, 1, 84); s.ezgi('syl', mA, 12, 1, 74); yuksel(s, 20, 4, 62, 98)
+    patla(s, 20, 118); s.nota('brm', 31, s.t(20), 3.5 * s.b, 108); zemin(20, B, 3); s.ezgi('insan', mB, 20, 0, 102, 1, (-12,)); s.ezgi('trp', mB, 20, 0, 98); s.ezgi('kor', mB, 20, -1, 106); s.ezgi('kem', mB, 20, 0, 98, 1, (12,)); s.ezgi('syl', mB, 20, 0, 90)
+    for i, c in enumerate(['Dm', 'Eb', 'Dm', 'Gm', 'Bb', 'Gm', 'Eb', 'A']):  # ay iner: nabız ve yalnız keman
+        b = 28 + i; s.tut('syp', c, b, 1, 4, 58 + i * 5); s.tut('insano', c, b, 1, 4, 62 + i * 4); s.nota('ree', alcak(c, 38), s.t(b), 3.8 * s.b, 78 + i * 3); arpej(s, c, b, 40 + i * 7, (0, 4, 2, 5, 1, 4, 2, 5)); ritim(s, b, 'X..o............' if i < 4 else 'X..oX..oX..oX..o', '................' if i < 6 else '........X.......' if i < 7 else 'x...x...x.x.xXXX', .75 + i * .03); (i > 3 and taiko(s, b, 'X...x...X...x.xx', .5 + i * .05))
+    s.ezgi('solo', 'A4:2 D5:2 | Eb5:1.5 D5:.5 Bb4:2 | A4:3 F4:1 | G4:2 D5:2 | F5:2 D5:1 F5:1 | G5:2 D5:1 Bb4:1 | G5:2 Eb5:2 | E5:2 A5:2', 28, 0, 92); yuksel(s, 36, 8, 62, 106)
+    patla(s, 36, 120); s.nota('brm', 31, s.t(36), 3.5 * s.b, 112); zemin(36, B, 3); s.ezgi('insan', mB, 36, 0, 108, 1, (-12,)); s.ezgi('trp', mB, 36, 0, 106); s.ezgi('kor', mB, 36, -1, 112, 1, (12,)); s.ezgi('kem', mB, 36, 0, 106, 1, (12,)); s.ezgi('syl', mB, 36, 0, 96); s.ezgi('cel', 'G3:4 | F3:4 | F3:4 | A3:4 | Bb3:4 | D4:4 | Bb3:4 | C#4:4', 36, 0, 94)
+    patla(s, 44, 108); zemin(44, ['Dm', 'Bb', 'Gm', 'A'], 1); s.nota('brm', 26, s.t(44), 3.4 * s.b, 98); s.ezgi('kor', 'D4:1.5 E4:.5 F4:2 | F4:1 E4:.5 D4:.5 Bb3:2 | D4:1 G4:1 Bb4:1 A4:1 | E4:4', 44, 0, 94)
+    return s.cal('boss_moon', kanal(insan=dict(db=-19), sye=dict(db=-25), dav=dict(db=-19.5), kemk=dict(db=-25.5), snr=dict(db=-19.5, sal=.65)), 2.8, -15.5, .48)
 def kaiju():
-    """Derinlerden gelen dev: do frigyen, 88 vuruş; her adımda yer sarsılır. Alçak bakırlar, örs, gong, yükselen küçük dokuzlu motifi"""
-    s = Eser(88, 40); A = ['Cm', 'Db', 'Cm', 'Bbm', 'Cm', 'Ab', 'Db', 'G']; B = ['Fm', 'Db', 'Ab', 'Eb', 'Fm', 'Gb', 'Db', 'G']
-    m1 = 'C3:1 G3:.5 C4:.5 Db4:2 | F3:1 Ab3:.5 Db4:.5 Eb4:1 Db4:1 | C4:1.5 Bb3:.5 G3:2 | F3:1 Gb3:.5 F3:.5 Db3:2 | C3:1 G3:.5 C4:.5 Eb4:2 | Ab3:1 C4:.5 Eb4:.5 Ab4:1 G4:1 | F4:1.5 Eb4:.5 Db4:1 F4:1 | G4:4'
-    m2 = 'C5:3 Ab4:1 | F5:2 Eb5:1 Db5:1 | Eb5:3 C5:1 | Bb4:4 | C5:2 F5:1 Ab5:1 | Gb5:2 F5:1 Db5:1 | F5:1.5 Eb5:.5 Db5:1 Ab4:1 | B4:2 D5:2'
-    def adim(b, v=1): s.davul(s.t(b), 1.05 * v, -7, 4, 'dev'); s.davul(s.t(b, 2), .95 * v, -5, 4, 'dev'); s.per(68, s.t(b), 104 * v, 'ors'); s.per(67, s.t(b, 2), 92 * v, 'ors')
-    def zemin(o, ak, g):
+    """Derinlerden gelen dev: do frigyen, 84; her adımda yer sarsılır. Dev boru sesleri, ağır rif, ağır bakır ezgi"""
+    s = Eser(84, 36); A = ['Cm', 'Fm', 'Db', 'G', 'Cm', 'Db', 'Gb', 'G']; B = ['Ab', 'Eb', 'Fm', 'Db', 'Ab', 'Eb', 'Db', 'G']
+    mA = 'C3:2 Db3:.5 C3:.5 G3:1 | Ab3:1.5 G3:.5 F3:2 | Db4:2 C4:1 Bb3:1 | G3:4 | C4:1.5 Db4:.5 Eb4:1 Db4:1 | Ab3:2 F4:2 | Gb4:1.5 F4:.5 Db4:1 Ab3:1 | G3:2 B3:2'
+    mB = 'Eb5:2 C5:1 Ab4:1 | Bb4:3 G4:1 | Ab4:1 C5:1 F5:2 | F5:1.5 Eb5:.5 Db5:2 | Eb5:1 Ab5:2 G5:1 | G5:1.5 F5:.5 Eb5:2 | F5:1 Ab5:1 Db5:1 F5:1 | D5:2 B4:2'
+    def rf(c): r = kok(c, 2); r = r - 12 if r > 38 else r; return r
+    def agir(b, c, v):  # ağır rif: çalkantılı onaltılıklar
+        r = rf(c)
+        for x, d, q in ((0, .7, 0), (.75, .2, 0), (1, .45, 1), (1.5, .45, 0), (2, .45, 6), (2.5, .45, 5), (3, .45, 1), (3.5, .45, 0)): s.nota('syb', r + q, s.t(b, x), d * s.b, v + (12 if x in (0, 2) else 0)); s.nota('celk', r + q + (12 if r + q < 36 else 0), s.t(b, x), d * s.b, v); s.nota('trbk', r + q + 12, s.t(b, x), d * s.b, v)
+    def adim(b, v=1): s.nota('drb', 36, s.t(b), 1, 92 * v); s.davul(s.t(b), 1.05 * v, -7, 4, 'dev'); s.davul(s.t(b, 2), .95 * v, -5, 4, 'dev')
+    def zemin(o, ak, g, r=1):
         for i, c in enumerate(ak):
-            b = o + i; r = kok(c, 2); r = r if r < 42 else r - 12; adim(b); s.nota('kon', r, s.t(b), s.v * s.b, 84 + g * 5); s.nota('tub', r, s.t(b), 1.7 * s.b, 92 + g * 4); s.nota('tub', r, s.t(b, 2), 1.7 * s.b, 86 + g * 4)
-            s.ost('celk', [0, 0, 0, 3, 0, 0, 2, 0], c, b, 2 if r >= 36 else 3, 82 + g * 7, .5 if g < 1 else .25, .95)
-            if g: [s.nota('trbk', p, s.t(b, x), .4, 98 + g * 4) for x in (0, 2, 2.75, 3.5) for p in (r + 12, r + 19)]; s.ost('viyk', [0, 1, 2, 3, 2, 1], c, b, 3, 74 + g * 7, .25, .95, 6); s.rit(['....x.....x.x...', '..x.x.x...x.x.xx', '..xxX.xx..xxX.xx'][g - 1], b, lambda t, v: s.davul(t, v * .8, 6, 2, 'dav2'))
-            if g > 1: s.tut('insan', c, b, 1, 4, 80 + g * 5); s.ost('kemk', [3, 4, 5, 4, 6, 5, 4, 3], c, b, 4, 74 + g * 6, .25, .95); s.rit('X.ooX.ooX.ooXxxx', b, lambda t, v: s.per(38, t, 84 * v, 'trm'))
-            if g > 2: s.tut('org', c, b, 1, 3, 82); s.nota('orgp', r + (12 if r < 36 else 0), s.t(b), s.v * s.b, 94)
-            s.nota('tim', nt('C2') if c in ('Cm', 'Fm', 'Ab', 'Eb') else nt('G2') if c == 'G' else nt('Db2'), s.t(b), 1.6, 96)
-    s.per(46, 0, 112, 'gong')
-    for i in range(4): adim(i, .8 + i * .07); s.nota('kon', nt('C2'), s.t(i), s.v * s.b, 80); s.tut('celt', 'Cm' if i < 2 else 'Db', i, 1, 2, 56 + i * 8, ses=(0, 2)); s.nota('tub', nt('C2') + (i > 1), s.t(i), 3.4 * s.b, 88 + i * 4); s.tut('insano', 'Cm' if i < 2 else 'Db', i, 1, 3, 56 + i * 7)
-    s.per(50, s.t(1, 2), 112, 'zil'); s.per(49, s.t(4), 104, 'zil'); zemin(4, A, 1); s.ezgi('trb', m1, 4, 0, 104); s.ezgi('kor', m1, 4, 0, 98); s.ezgi('cel', m1, 4, 0, 88)
-    s.per(49, s.t(12), 110, 'zil'); s.per(46, s.t(12), 90, 'gong'); zemin(12, A, 2); s.ezgi('trb', m1, 12, 0, 104); s.ezgi('kor', m1, 12, 1, 104); s.ezgi('trp', m1, 12, 1, 96); s.ezgi('kem', 'G5:2 Ab5:2 | F5:4 | Eb5:2 G5:2 | F5:4 | G5:2 C6:2 | Ab5:4 | F5:2 Ab5:2 | B5:4', 12, 0, 88)
-    s.per(49, s.t(20), 114, 'zil'); s.per(46, s.t(20), 104, 'gong'); zemin(20, B, 3); s.ezgi('kem', m2, 20, 0, 100, 1, (12,)); s.ezgi('trp', m2, 20, 0, 102); s.ezgi('kor', m2, 20, -1, 104, 1, (12,)); s.ezgi('insan', m2, 20, 0, 92)
+            b = o + i; k = rf(c); adim(b, .8 + g * .07); s.nota('ree', k, s.t(b), 3.85 * s.b, 84 + g * 4); s.nota('alt', k if k > 27 else k + 12, s.t(b), 3.7 * s.b, 84); s.nota('tub', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b), 1.8 * s.b, 92 + g * 4); s.nota('tub', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b, 2), 1.8 * s.b, 88 + g * 4); r and agir(b, c, 84 + g * 5)
+            ritim(s, b, ['X.......X.......', 'X.......X..x....', 'X..x..x.X..x..x.', 'X..x..x.X.xx..xx'][g], ['................', '....X.......X...', '....X.......X...', '....X.......X..x'][g], .85 + g * .05); s.tut('syp', c, b, 1, 3, 62 + g * 8)
+            if g: taiko(s, b, ['', '....x.....x.x...', '..x.x.x...x.x.xx', '..xxX.xx..xxX.xx'][g], .66 + g * .08, 6, 2, 'dav2'); s.ost('viyk', [0, 1, 2, 3, 2, 1], c, b, 3, 72 + g * 7, .25, .92, 6); (i % 4 == 3 and dolgu(s, b, .7 + g * .1, 3 if i % 8 < 7 else 2))
+            if g > 1: s.tut('insan', c, b, 1, 4, 84 + g * 5); s.ost('kemk', [3, 4, 5, 4, 6, 5, 4, 3], c, b, 4, 74 + g * 6, .25, .92); arpej(s, c, b, 58 + g * 6)
+    for i in range(4): c = 'Cm' if i % 2 == 0 else 'Db'; adim(i, .8 + i * .06); s.nota('brm', 24 + i % 2, s.t(i), 2.6 * s.b, 96 + i * 4); s.nota('ree', 24 + i % 2, s.t(i), 3.8 * s.b, 80); s.tut('celt', c, i, 1, 3, 54 + i * 9, ses=(0, 1)); s.tut('insano', c, i, 1, 3, 58 + i * 7); s.nota('trb', nt('C3') + i % 2, s.t(i), 2.6 * s.b, 92 + i * 4)
+    yuksel(s, 4, 4, 60); patla(s, 4, 108); zemin(4, A, 1); s.ezgi('trb', mA, 4, 0, 104); s.ezgi('kor', mA, 4, 0, 100); s.ezgi('cel', mA, 4, 0, 90); yuksel(s, 12, 4, 60)
+    patla(s, 12, 114); s.nota('brm', 24, s.t(12), 3 * s.b, 106); zemin(12, A, 2); s.ezgi('trb', mA, 12, 0, 106); s.ezgi('kor', mA, 12, 1, 106); s.ezgi('trp', mA, 12, 1, 98); s.ezgi('kem', mA, 12, 2, 92); s.ezgi('syl', mA, 12, 1, 80); s.nota('brm', 24, s.t(16), 3 * s.b, 102); yuksel(s, 20, 4, 60, 100)
+    patla(s, 20, 120); s.nota('brm', 32, s.t(20), 3.4 * s.b, 110); zemin(20, B, 3, 0); [bas(s, 'syb', 'R..rR..rR..rR.rr', rf(c), 20 + i, 88) for i, c in enumerate(B)]; s.ezgi('kem', mB, 20, 0, 104, 1, (12,)); s.ezgi('trp', mB, 20, 0, 104); s.ezgi('kor', mB, 20, -1, 108); s.ezgi('insan', mB, 20, 0, 94); s.ezgi('syl', mB, 20, 0, 92)
     for i, c in enumerate(['Cm', 'Db', 'Cm', 'G']):  # sırt plakaları dolar
-        b = 28 + i; adim(b, .8 + i * .06); s.tut('kemt', c, b, 1, 4 + (i > 1), 60 + i * 13); s.tut('viyt', c, b, 1, 3, 60 + i * 12); s.tut('insano', c, b, 1, 4, 62 + i * 10); s.nota('kon', kok(c, 2) - (12 if c == 'G' else 0), s.t(b), s.v * s.b, 82); s.ost('pno', [0, 3, 2, 3, 1, 3, 2, 3], c, b, 3 + i // 2, 66 + i * 8, .25, 1.2)
-    s.per(50, s.t(30), 118, 'zil'); [s.davul(s.t(31, k * .25), .5 + k * .04, 2) for k in range(16)]
-    s.per(49, s.t(32), 118, 'zil'); s.per(46, s.t(32), 114, 'gong'); zemin(32, A, 3); s.ezgi('trb', m1, 32, 0, 110); s.ezgi('kor', m1, 32, 1, 108); s.ezgi('trp', m1, 32, 1, 106, 1, (12,)); s.ezgi('kem', m1, 32, 2, 104); s.ezgi('insan', m1, 32, 1, 94)
-    k = kanal(ors=dict(db=-27), trb=dict(db=-19.5), tub=dict(db=-21)); k['dev'] = dict(db=-16, sal=.45, hp=38); k['celt'] = dict(db=-25, sal=.5, pan=.2); return s.cal('boss_kaiju', k, 3.0, -15.5, .5)
+        b = 28 + i; adim(b, .8 + i * .07); s.tut('kemt', c, b, 1, 4 + (i > 1), 58 + i * 14); s.tut('insano', c, b, 1, 4, 64 + i * 10); s.tut('syp', c, b, 1, 4, 64 + i * 9); s.nota('ree', rf(c), s.t(b), 3.8 * s.b, 82 + i * 5); arpej(s, c, b, 46 + i * 14); taiko(s, b, ['X...............', 'X.......X.......', 'X...X...X...X...', 'X.X.X.X.XXXXXXXX'][i], .6 + i * .1)
+    yuksel(s, 32, 12, 60, 110); patla(s, 32, 120); s.nota('brm', 24, s.t(32), 3.4 * s.b, 114); zemin(32, ['Cm', 'Db', 'Gb', 'G'], 3); s.ezgi('trb', 'C4:1.5 Db4:.5 Eb4:1 Db4:1 | Ab3:2 F4:2 | Gb4:1.5 F4:.5 Db4:1 Ab3:1 | G3:2 B3:2', 32, 0, 112); s.ezgi('kor trp syl', 'C4:1.5 Db4:.5 Eb4:1 Db4:1 | Ab3:2 F4:2 | Gb4:1.5 F4:.5 Db4:1 Ab3:1 | G3:2 B3:2', 32, 1, 104); s.ezgi('kem', 'C4:1.5 Db4:.5 Eb4:1 Db4:1 | Ab3:2 F4:2 | Gb4:1.5 F4:.5 Db4:1 Ab3:1 | G3:2 B3:2', 32, 2, 102)
+    k = kanal(trb=dict(db=-19.5), tub=dict(db=-21.5), brm=dict(db=-16.5), drb=dict(db=-18)); k['dev'] = dict(db=-17, sal=.45, hp=38); k['celt'] = dict(db=-25, sal=.5, pan=.2); return s.cal('boss_kaiju', k, 2.8, -15.5, .48)
 def menu():
-    """Ana tema: re minör; arp ve solo sesle sakin açılış, büyüyen yaylar, iki büyük doruk"""
-    s = Eser(94, 44); A = ['Dm', 'F', 'C', 'Gm', 'Bb', 'F', 'Gm', 'A']; B = ['Bb', 'C', 'Dm', 'Dm', 'Bb', 'C', 'F', 'A']
-    mA = 'D4:3 A4:1 | C5:1.5 A4:.5 F4:2 | E4:1.5 F4:.5 G4:1 E4:1 | D4:3 C4:1 | D4:1.5 F4:.5 Bb4:2 | A4:1.5 G4:.5 F4:2 | G4:1 A4:1 Bb4:1 D5:1 | C#5:3 A4:1'
-    mB = 'F4:2 D4:1 F4:1 | E4:1.5 D4:.5 C4:1 E4:1 | D4:1 A3:2 D4:1 | F4:2 E4:1 D4:1 | D4:1.5 F4:.5 Bb4:2 | G4:1.5 A4:.5 G4:1 E4:1 | F4:2 A4:2 | A4:3 C#4:1'
-    kB = 'A4:2 Bb4:1 A4:1 | G4:2 E4:1 G4:1 | F4:3 F4:1 | A4:2 G4:1 F4:1 | F4:2 D5:2 | E5:2 D5:1 C5:1 | C5:2 F5:2 | E5:3 E5:1'
-    def zemin(o, ak, g):
+    """Ana tema 'Dişli Ayın Altında': si minör, 96; açılan synth nabzı, çello ve koro ezgisi, iki büyük doruk"""
+    s = Eser(96, 48); A = ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'Em', 'F#']; B = ['G', 'A', 'Bm', 'Bm', 'G', 'A', 'D', 'F#']
+    mA = 'B3:1.5 C#4:.5 D4:2 | D4:1 E4:.5 D4:.5 B3:2 | A3:1.5 B3:.5 D4:1 F#4:1 | E4:3 C#4:1 | B3:1.5 C#4:.5 D4:1 F#4:1 | G4:1.5 F#4:.5 D4:2 | E4:1 G4:1 F#4:1 E4:1 | F#4:3 C#4:1'
+    mB = 'D5:1.5 B4:.5 G4:1 D5:1 | E5:1.5 C#5:.5 A4:2 | F#5:1.5 E5:.5 D5:1 C#5:1 | B4:3 F#4:1 | G4:.5 A4:.5 B4:1 D5:2 | E5:1 D5:1 C#5:1 E5:1 | F#5:2 A5:2 | F#5:1 E5:.5 D5:.5 C#5:2'
+    kB = 'B4:4 | C#5:4 | D5:4 | D5:2 C#5:2 | B4:2 G4:2 | A4:4 | A4:2 D5:2 | A#4:2 F#4:2'
+    def zemin(o, ak, g, ac=None):
         for i, c in enumerate(ak):
-            b = o + i; r = kok(c, 2); r = r if r < 44 else r - 12; YAY(s, c, b, 54 + g * 8); s.nota('kon', r, s.t(b), s.v * s.b, 62 + g * 10); s.ost('arp', [0, 1, 2, 3, 4, 3, 2, 1], c, b, 4, 62, .5, 2.4)
-            if g: s.ost('viyk', [0, 2, 3, 2, 4, 2, 3, 2], c, b, 3, 62 + g * 9, .5, .9); s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 0], c, b, 3 if kok(c, 2) < 41 else 2, 62 + g * 9, .5, .9); s.tut('insan', c, b, 1, 4, 50 + g * 12); s.nota('tim', nt('D2') if c in ('Dm', 'Bb', 'Gm') else nt('A2'), s.t(b), 1.4, 64 + g * 10)
-            if g > 1: s.rit(['X.....o.X..o....', 'X.....o.X.o.x.oo'][i % 2], b, lambda t, v: s.davul(t, v * (.5 + g * .13), 0)); s.ost('kemk', [3, 2, 4, 2, 5, 4, 3, 2], c, b, 4, 62 + g * 9, .25, .9); s.tut('trb', c, b, 1, 3, 70 + g * 6, .96); s.nota('tub', r, s.t(b), s.v * s.b * .96, 76 + g * 6)
-            if g > 2: s.rit('..o.x.o...o.x.oo', b, lambda t, v: s.davul(t, v * .62, 8, 2, 'dav2')); s.rit('o...x...o...x.oo', b, lambda t, v: s.per(38, t, 80 * v, 'trm'))
-    zemin(0, ['Dm', 'Bb', 'F', 'C'], 0); s.ezgi('cln', 'A5:2 D6:2 | Bb5:4 | A5:2 C6:2 | G5:4', 0, 0, 56); s.tut('insano', 'Dm', 2, 1, 4, 48); s.tut('insano', 'C', 3, 1, 4, 54)
-    zemin(4, A, 0); s.ezgi('solo', mA, 4, 0, 84); s.ezgi('insano', mA, 4, 0, 52); s.per(50, s.t(10, 2), 84, 'zil')
-    s.per(49, s.t(12), 84, 'zil'); zemin(12, A, 1); s.ezgi('kor', mA, 12, 0, 94); s.ezgi('cel', mA, 12, -1, 84); s.ezgi('flt', mA, 12, 1, 60); s.per(50, s.t(18), 104, 'zil')
-    s.per(49, s.t(20), 104, 'zil'); s.per(46, s.t(20), 84, 'gong'); zemin(20, B, 2); s.ezgi('kor', mB, 20, 0, 102, 1, (12,)); s.ezgi('kem', kB, 20, 1, 92); s.ezgi('insan', mB, 20, 1, 82); s.per(48, s.t(26, 2), 104, 'zil')
-    s.per(49, s.t(28), 112, 'zil'); s.per(46, s.t(28), 100, 'gong'); zemin(28, A, 3); s.ezgi('trp', mA, 28, 0, 98, 1, (12,)); s.ezgi('kor', mA, 28, 0, 104); s.ezgi('kem', mA, 28, 1, 100, 1, (12,)); s.ezgi('insan', mA, 28, 1, 86); s.ezgi('can', 'D5:4 | F4:4 | C5:4 | G4:4 | Bb4:4 | F4:4 | G4:4 | A4:4', 28, 0, 74)
-    zemin(36, ['Bb', 'Gm', 'Dm', 'C'], 1); s.per(49, s.t(36), 90, 'zil'); s.ezgi('kor', 'F4:2 D4:1 F4:1 | G4:2 Bb4:1 A4:1 | A4:4 | G4:3 E4:1', 36, 0, 82); zemin(40, ['Bb', 'C', 'Dm', 'Dm'], 0); s.ezgi('obo', 'F4:2 D4:1 F4:1 | E4:1.5 D4:.5 C4:1 E4:1 | D4:4 | A4:4', 40, 0, 72, .98)
-    return s.cal('menu', kanal(kemp=dict(db=-28, sal=.6), viyp=dict(db=-30, sal=.6, pan=.15), celp=dict(db=-28, sal=.5, pan=.25), arp=dict(db=-24), solo=dict(db=-21), dav=dict(db=-19), celk=dict(db=-24), viyk=dict(db=-26), kemk=dict(db=-26), cln=dict(db=-31), flt=dict(db=-27), insano=dict(db=-25)), 2.8, -16.5, .5)
+            b = o + i; r = alcak(c, 38); arpej(s, c, b, (50 + g * 8) if ac is None else ac[0] + (ac[1] - ac[0]) * i / len(ak), (0, 2, 4, 2, 5, 2, 4, 2)); s.tut('syp', c, b, 1, 4 if g > 1 else 3, 54 + g * 9); s.nota('alt', r if r > 27 else r + 12, s.t(b), 3.7 * s.b, 66 + g * 7); s.tut('viyp', c, b, 1, 3, 58 + g * 6, ses=(1, 2, 3)); s.tut('celp', c, b, 1, 2, 58 + g * 6, ses=(0, 2))
+            if g: s.ost('celk', [0, 0, 2, 0, 3, 0, 2, 0], c, b, 2 if kok(c, 2) > 40 else 3, 66 + g * 8, .5 if g < 2 else .25, .9); ritim(s, b, ['', 'X.........X.....', 'X.....X...X.....', 'X..x..X...X..x..'][g], ['', '................', '........X.......', '........X......o'][g], .72 + g * .08); taiko(s, b, ['', 'X...............', 'X.....x.....x...', 'X..x..x.X..x.xxx'][g], .5 + g * .13); s.tut('insano', c, b, 1, 4, 56 + g * 7)
+            if g > 1: s.ost('viyk', [0, 2, 3, 2, 4, 2, 3, 2], c, b, 3, 68 + g * 7, .25, .9); s.tut('insan', c, b, 1, 4, 70 + g * 8); s.nota('ree', r, s.t(b), 3.85 * s.b, 74 + g * 5); s.tut('trb', c, b, 1, 3, 72 + g * 7, .96); s.nota('tub', kok(c, 2) - (12 if kok(c, 2) > 41 else 0), s.t(b), 3.7 * s.b, 78 + g * 6); (i % 4 == 3 and dolgu(s, b, .6 + g * .1, 3 if i % 8 < 7 else 2))
+            if g > 2: s.ost('kemk', [3, 2, 4, 2, 5, 4, 3, 2], c, b, 4, 88, .25, .9); bas(s, 'syb', 'R..rR..rR..rR.rr', r, b, 80)
+    zemin(0, ['Bm', 'G', 'D', 'A'], 0, (34, 58)); s.tut('insano', 'Bm', 0, 1, 3, 46); s.tut('insano', 'D', 2, 1, 3, 50); s.tut('insano', 'A', 3, 1, 3, 54); s.nota('drb', 36, 0, 1, 72)
+    zemin(4, A, 0, (56, 66)); s.ezgi('cel', mA, 4, 0, 84); s.ezgi('viy', mA, 4, 0, 60); yuksel(s, 12, 4, 59, 74)
+    patla(s, 12, 86); zemin(12, A, 1); s.ezgi('kor', mA, 12, 0, 94); s.ezgi('cel', mA, 12, 0, 84); s.ezgi('kem', mA, 12, 1, 72); yuksel(s, 20, 8, 59, 96)
+    patla(s, 20, 110); s.nota('brm', 31, s.t(20), 3.4 * s.b, 92); zemin(20, B, 2); s.ezgi('kor', mB, 20, -1, 104, 1, (12,)); s.ezgi('kem', mB, 20, 0, 96); s.ezgi('syl', mB, 20, 0, 78); s.ezgi('viy', kB, 20, 0, 82)
+    for i, c in enumerate(['Em', 'G', 'D', 'F#']):  # nefes: yalnız keman
+        b = 28 + i; s.tut('syp', c, b, 1, 4, 58 + i * 6); s.tut('insano', c, b, 1, 4, 58 + i * 6); s.nota('ree', alcak(c, 38), s.t(b), 3.8 * s.b, 68 + i * 6); arpej(s, c, b, 40 + i * 12); taiko(s, b, ['X...............', 'X...............', 'X.......X.......', 'X...X...X.X.XXXX'][i], .5 + i * .11)
+    s.ezgi('solo', 'G4:1 B4:1 E5:2 | D5:1.5 C#5:.5 B4:2 | A4:1 D5:1 F#5:2 | E5:1 C#5:1 F#5:2', 28, 0, 88); yuksel(s, 32, 8, 59, 104)
+    patla(s, 32, 118); s.nota('brm', 31, s.t(32), 3.4 * s.b, 104); zemin(32, B, 3); s.ezgi('kor', mB, 32, -1, 110, 1, (12,)); s.ezgi('trp', mB, 32, 0, 98); s.ezgi('kem', mB, 32, 0, 104, 1, (12,)); s.ezgi('syl', mB, 32, 0, 90); s.ezgi('insan', mB, 32, 0, 92); s.ezgi('viy', kB, 32, 0, 88)
+    patla(s, 40, 92); zemin(40, ['Bm', 'G', 'D', 'A'], 1); s.ezgi('kor', 'B3:1.5 C#4:.5 D4:2 | D4:1 E4:.5 D4:.5 B3:2 | A3:1.5 B3:.5 D4:1 F#4:1 | E4:4', 40, 0, 84); zemin(44, ['Bm', 'G', 'Em', 'F#'], 0, (62, 36)); s.ezgi('cel', 'B3:1.5 C#4:.5 D4:2 | G4:1.5 F#4:.5 D4:2 | E4:1 G4:1 F#4:1 E4:1 | F#4:4', 44, 0, 74, .98)
+    return s.cal('menu', kanal(viyp=dict(db=-30, sal=.6, pan=.15), celp=dict(db=-28, sal=.5, pan=.25), dav=dict(db=-20), kik=dict(db=-20), snr=dict(db=-22, sal=.65), celk=dict(db=-24), viyk=dict(db=-26), kemk=dict(db=-26), insano=dict(db=-24), solo=dict(db=-20.5), sye=dict(db=-25), syp=dict(db=-25.5), cel=dict(db=-19.5), brm=dict(db=-20)), 2.8, -16.5, .5)
 def night():
     """Gece: la minör ninni; klarnet, arp, uzak yaylar"""
     s = Eser(66, 24); A = ['Am', 'F', 'Dm', 'E', 'Am', 'C', 'F', 'G']; m = 'E4:3 C4:1 | D4:2 F4:2 | E4:1.5 D4:.5 C4:2 | B3:4 | A3:2 E4:2 | G4:1.5 F4:.5 E4:2 | F4:2 D4:1 C4:1 | B3:4'

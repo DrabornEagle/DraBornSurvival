@@ -4,6 +4,7 @@ Kaynak: VSCO 2 Community Edition (Versilian Studios, CC0) Renoise paketi. Açıl
 import glob, os, re, subprocess, tempfile, zlib, numpy as np, soundfile as sf
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
+import sentez
 SR = 44100; VSCO = os.environ.get('VSCO', '/tmp/vsco'); SF = '/usr/share/sounds/sf3/MuseScore_General_Full.sf3'
 def flt(x, t, f, n=2): return sosfilt(butter(n, f, t, fs=SR, output='sos'), x, axis=0)
 def raf(x, f, db): return x + flt(x, 'high', f, 1) * (10 ** (db / 20) - 1)
@@ -101,7 +102,16 @@ class Eser:
         """davul topluluğu: aynı vuruş k davulcuda birkaç ms ve küçük akort farkıyla"""
         for j in range(k): s.nota(c, 36 + f + s.rng.uniform(-.35, .35), t + abs(s.rng.normal(0, .007)), 2.2, 118 * min(1.08, v) - 6 * j)
     rng = np.random.default_rng(11)
+    def nabiz(s, der=.42, son=.16):
+        """vuruş geldikçe pedleri ve bası kısan modern soluk"""
+        g = np.ones(s.n); m = int(.6 * SR); e = np.exp(-np.arange(m) / SR / son); e[:220] *= np.linspace(0, 1, 220)
+        for t, _, _, v in s.k.get('kik', []): i = int(t * SR); g[i:i + m] = np.minimum(g[i:i + m], 1 - der * min(1, v / 100) * e[:max(0, s.n - i)][:len(g[i:i + m])])
+        return g[:, None]
     def ses(s, c):
+        if c in sentez.CALGI:
+            y = np.zeros((s.n, 2), np.float32)
+            for t, p, d, v in s.k[c]: i = int(max(0, t) * SR); w = sentez.cal(c, p, d, v)[:s.n - i]; y[i:i + len(w)] += w
+            return y
         ad, uz, brk = CAL.get(c, CAL['per']); k = (Koro if ad.startswith('Koro') else Calgi)(ad, bool(uz)); y = np.zeros((s.n, 2), np.float32); rng = np.random.default_rng(zlib.crc32(c.encode()))
         for t, p, d, v in sorted(s.k[c]):
             t = max(0, t + rng.normal(0, .006 if uz else .004)); v = float(np.clip(v + rng.normal(0, 3), 8, 127)); q = p + rng.normal(0, .025); o = k.sec(round(p), v, rng); r = 2 ** ((q - o.taban) / 12); g = (v / 100) ** 1.7; bi = brk; i = int(t * SR)
@@ -121,6 +131,7 @@ class Eser:
         for c, a in kanal.items():
             if c not in s.k: continue
             x = flt(s.ses(c), 'high', a.get('hp', 32)); g = np.sqrt((x ** 2).mean(1)); act = g[g > g.max() * .03]; x = x / (np.sqrt((act ** 2).mean()) + 1e-9) * 10 ** (a['db'] / 20)
+            if 'yan' in a: x = x * s.nabiz(a['yan'])
             if 'oto' in a: x *= np.interp(np.arange(s.n) / SR, [s.t(o) for o, _ in a['oto']], [10 ** (q / 20) for _, q in a['oto']])[:, None]
             if 'tiz' in a: x = raf(x, a.get('tf', 3000), a['tiz'])
             if 'bas' in a: x = x + flt(x, 'low', 110, 1) * (10 ** (a['bas'] / 20) - 1)
