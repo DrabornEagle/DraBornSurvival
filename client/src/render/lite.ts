@@ -23,6 +23,14 @@ vec4 shP(vec3 w,vec3 N){if(uShOn<.5)return vec4(.5,.5,0.,1.);vec3 p=(uShM0*vec4(
 vec3 ptL(vec3 w,vec3 N){vec3 c=vec3(0);for(int i=0;i<uPLn;i++){vec3 d=uPL[i].xyz-w;float l=length(d);if(l<uPL[i].w){float a=1.-l/uPL[i].w;c+=(max(dot(N,d/max(l,.01)),0.)*.8+.2)*uPLc[i]*a*a;}}return c;}
 vec3 ambL(vec3 N,float sky,float blk,float ao,vec3 w){float sk=sky*sky*(.4+.6*sky),b=blk*blk*(.35+.65*blk);return mix(uAmbG,uAmbS,N.y*.5+.5)*sk*ao+vec3(1.55,.86,.4)*b*2.1*(.55+.45*ao)*(.96+.04*sin(uTime*7.+w.x))+ptL(w,N)+.012*ao;}
 `;
+/** heykel yüzeyi: nesneye yapışık leke, çizik ve gözenek; oyuklar kirli, kenarlar aşınmış görünür */
+export const YUZ = /*glsl*/`
+void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,highp vec3 p){if(em>.2)return;float te=me>.01&&me<.055?.3:1.;
+ mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35),b=texture(uNoise,vec2(p.z*.83-p.x*.52,p.y+p.x*.41)*5.3);
+ float d=a.r*.62+b.g*.38;c*=mix(1.,mix(.62,1.3,d),te);c=mix(c*vec3(.5,.42,.4),c,smoothstep(.36,.92,ao));
+ N=normalize(N+(vec3(b.b,a.b,b.a)-.5)*mix(.85,.3,me)*te);if(me>.055&&me<.1){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}
+ ro=clamp(ro+(a.g-.5)*.42+(b.r-.5)*.2,.1,1.);}
+`;
 export const FS = COM('mediump') + OUT + /*glsl*/`
 float shF(highp vec4 s){return uShOn<.5?1.:mix(texture(uSh0,s.xyz),1.,s.w);}
 `;
@@ -96,10 +104,10 @@ in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `un
 out mediump vec3 vN,vC,vA; out mediump vec4 vM,vF,vV; out highp vec4 vS; out highp vec3 vO; ${inst ? '' : 'out highp vec3 vD;'}
 void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.35,1.,aC.a);vN=N;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,ao);vO=position;
  vA=ambL(N,lit.x,lit.y,1.,w);vV=vec4(normalize(uEye-w),smoothstep(.12,.7,lit.x));vS=shP(w,N);vF=fogL(w);${inst ? 'vM.x*=1.+aP.z;' : 'vD=w-uEye;vM.x*=uLit.z;'}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export const entF = (inst: boolean) => FS + /*glsl*/`in mediump vec3 vN,vC,vA;in mediump vec4 vM,vF,vV;in highp vec4 vS;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
+export const entF = (inst: boolean) => FS + YUZ + /*glsl*/`in mediump vec3 vN,vC,vA;in mediump vec4 vM,vF,vV;in highp vec4 vS;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
 void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<uDis)discard;}'}
- vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz);float nl=dot(N,uSunDir),sh=vV.w>.01?shF(vS)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv;fr*=fr*fr;
- float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;vec3 su=uSunCol*sh;vec3 r=c*(1.-me*.75)*(vA*ao+su*max(nl*.88+.12,0.));
+ vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz);float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;yuzD(c,N,ro,me,vM.x,ao,vO);float nl=dot(N,uSunDir),sh=vV.w>.01?shF(vS)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv;fr*=fr*fr;
+ vec3 su=uSunCol*sh;vec3 r=c*(1.-me*.75)*(vA*ao+su*max(nl*.88+.12,0.));
  vec3 H=normalize(V+uSunDir);float nh=max(dot(N,H),0.),pw=exp2(10.-9.*ro);float sp=pow(nh,pw)*(1.05-ro)*(.9+me*2.2);vec3 F0=mix(vec3(.05),c,me);r+=su*F0*sp*max(nl,0.)*4.;
  float ry=2.*nv*N.y-V.y;vec3 env=mix(uAmbG*.8,mix(uHor*1.25+uGlow*.2,uZen*1.5+uAmbS*.25,smoothstep(.05,.8,ry)),smoothstep(-.35,.15,ry))*vV.w+vA*.25;r+=env*(F0*(1.-ro*.7)*mix(.35,1.15,me)+fr*.22*(1.-ro*.6))*ao;
  r+=c*vM.x*2.6;${inst ? '' : 'r+=uRim*fr;r=mix(r,uFlash.rgb*2.2,uFlash.a);if(uDis>0.)r+=uDisC*smoothstep(.12,0.,dn-uDis)*6.;'}
