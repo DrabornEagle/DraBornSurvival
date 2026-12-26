@@ -1,6 +1,6 @@
 <p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: Dişli Ay’ın önünde Dünyayutan kılıcıyla bir şövalye, arkasında Oburgök" width="100%"></a></p>
 
-<h3 align="center">Dişli ayın altında, dostlarınla hayatta kal.</h3>
+<h3 align="center">Aksamları Dikkatli ol, dostlarınla hayatta kal.</h3>
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
@@ -48,8 +48,6 @@ Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, 
 </table>
 
 Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünümünü de Kahraman ekranındaki Görünüm düğmesiyle değiştirebilirsin.
-
-<img src="docs/yuzler.webp" alt="Sekiz kahraman yüzü ve yeni saç kesimleri" width="100%">
 
 <img src="docs/b-devler.webp" alt="Beş Kadim Dev" width="100%">
 
