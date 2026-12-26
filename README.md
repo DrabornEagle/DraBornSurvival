@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
-<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.2.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
+<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.3.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
 </p>
 
 <p align="center">
