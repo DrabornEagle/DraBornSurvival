@@ -135,8 +135,9 @@ jobs:
           # yanlış anahtarla imzalanan APK yüklü oyunları güncelleyemez: parmak izi tutmuyorsa yayınlama
           IZ=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "DraBornSurvival-v$V.apk" | grep -i 'SHA-256 digest' | head -1)
           case "$IZ" in *cd8d26da414d97481570a80d918b82a6aa215589c93952f67288cb0bd79a5289*) ;; *) echo "::error::Anahtar bu oyunun anahtarı değil"; exit 1;; esac
-          git checkout -q -- dist; mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add apk; git diff --cached --quiet || { git commit -m "APK v$V"; D=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch); git pull -q --rebase origin "$D" 2>/dev/null || true; git push origin "HEAD:$D"; }
+          # derlemenin yeni eklediği dosyalar da silinmeli, yoksa aşağıdaki pull onların üstüne yazamaz ve durur
+          git checkout -q -- dist; git clean -fdq dist; mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apk; git diff --cached --quiet || { git commit -m "APK v$V"; D=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch); git pull -q --rebase origin "$D"; git push origin "HEAD:$D"; }
           node tools/surum-notu.mjs > notlar.md
           gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"
           rm -f "$DBS_KEYSTORE"
