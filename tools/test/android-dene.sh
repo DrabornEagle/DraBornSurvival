@@ -31,9 +31,9 @@ tail -1 deneme/surumler.txt | grep -q 'eskisurum' && { echo 'GÜNCELLEME İNMED�
 grep -E 'FATAL|Uncaught' deneme/kayit1.txt && s=1
 neden 1; a uninstall $P > /dev/null; a logcat -c; a logcat -b events -c; canli
 timeout 120 adb install -r android/app/build/outputs/apk/debug/app-debug.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 420 node tools/test/android-oyna.mjs || { s=1; canli; }
-# uygulama kendi kendini yeni APK'ya yükseltebiliyor mu; kayıtlar korunuyor mu
+# uygulama kendi kendini yeni APK'ya yükseltebiliyor mu; kayıtlar korunuyor mu. Kurma izni önceden verilmez: ilk kez güncelleyen oyuncu gibi ekrandan verilir
 a uninstall $P > /dev/null; (cd deneme-apk && exec python3 -m http.server 8790 > /dev/null 2>&1) & SRV=$!
-timeout 120 adb install -r deneme-apk/eski.apk && a shell appops set $P REQUEST_INSTALL_PACKAGES allow && a shell am start -W -n $P/.Oyun && timeout -k 5 240 node tools/test/android-yukselt.mjs || { s=1; canli; }
+timeout 120 adb install -r deneme-apk/eski.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 330 node tools/test/android-yukselt.mjs || { s=1; canli; }
 kill $SRV
 # art arda soğuk açılış: oyun hiçbirinde kendiliğinden kapanmamalı
 for t in 1 2 3 4 5; do canli; a shell am force-stop $P; a logcat -c; a shell am start -W -n $P/.Oyun > /dev/null; for i in $(seq 1 30); do a logcat -d -s chromium | grep -q 'hazır' && break; sleep 1; done; sleep 4

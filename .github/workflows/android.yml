@@ -4,7 +4,7 @@
 name: Android
 on:
   push:
-    paths: ['android/**', 'surum.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'tools/test/**', 'surum.json', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
