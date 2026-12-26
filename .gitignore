@@ -18,3 +18,4 @@ anahtar.properties
 *.p12
 !apk/*.apk
 deneme-apk/
+.pisir*.mjs

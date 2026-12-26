@@ -22,7 +22,7 @@ export class Engine {
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 tm(vec3 x){x*=.68;vec3 a=x*(2.51*x+.03),d=x*(2.43*x+.59)+.14;return clamp(a/d,0.,1.);}
 void main(){vec2 u=vU;vec2 c=(u-.5)*asp;if(warp>.001){float l=length(c);u+=normalize(c+1e-5)*-warp*.05*l*l*(1.+.4*sin(time*5.+l*18.));}if(heat>.001)u+=vec2(sin(u.y*70.+time*4.),cos(u.x*60.+time*3.))*.0011*heat;
- vec3 x;if(warp>.001||hurt>.01){float k=(.004*warp+.006*hurt)*length(c);vec2 d=normalize(c+1e-5)*k;x=vec3(texture(t,u+d).r,texture(t,u).g,texture(t,u-d).b);}else x=texture(t,u).rgb;
+ vec3 x;if(warp>.001||hurt>.01){float k=(.0016*warp+.005*hurt)*dot(c,c)*1.4;vec2 d=normalize(c+1e-5)*k;x=vec3(texture(t,u+d).r,texture(t,u).g,texture(t,u-d).b);}else x=texture(t,u).rgb;
  if(bloom>.01)x+=texture(b,u).rgb*bloom*.3;
  if(rays>.5&&sun.z>0.){vec2 d=(sun.xy-u)/18.;vec2 p=u+d*h(gl_FragCoord.xy+fract(time))*1.;vec3 r=vec3(0);float w=1.;for(int i=0;i<18;i++){r+=min(texture(b2,clamp(p,0.,1.)).rgb,vec3(3.))*w;w*=.93;p+=d;}x+=r*.021*sun.z;}
  x*=tint;x=tm(x);float l=dot(x,vec3(.2126,.7152,.0722));float mx=max(x.r,max(x.g,x.b)),mn=min(x.r,min(x.g,x.b)),sa=(mx-mn)/max(mx,.001);x=mix(vec3(l),x,sat-.2*smoothstep(.55,1.,sa)*smoothstep(.12,.6,l));x=mix(x,x*x*(3.-2.*x),.22);x=pow(x,vec3(1./2.2));
