@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
-<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.3.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
+<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.4.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
 </p>
 
 <p align="center">
@@ -46,6 +46,10 @@ Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, 
 <td align="center" width="16%"><img src="docs/sinif-demirci.webp" alt="Rün Demircisi"><br><b>Rün Demircisi</b><br><sub>Ağır, yapı</sub></td>
 </tr>
 </table>
+
+Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünümünü de Kahraman ekranındaki Görünüm düğmesiyle değiştirebilirsin.
+
+<img src="docs/yuzler.webp" alt="Sekiz kahraman yüzü ve yeni saç kesimleri" width="100%">
 
 <img src="docs/b-devler.webp" alt="Beş Kadim Dev" width="100%">
 
