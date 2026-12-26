@@ -18,7 +18,7 @@ void main(){vec2 u=vU;vec2 c=(u-.5)*asp;if(warp>.001){float l=length(c);u+=norma
  vec3 x;if(warp>.001||hurt>.01){float k=(.004*warp+.006*hurt)*length(c);vec2 d=normalize(c+1e-5)*k;x=vec3(texture(t,u+d).r,texture(t,u).g,texture(t,u-d).b);}else x=texture(t,u).rgb;
  if(bloom>.01)x+=texture(b,u).rgb*bloom*.3;
  if(rays>.5&&sun.z>0.){vec2 d=(sun.xy-u)/18.;vec2 p=u+d*h(gl_FragCoord.xy+fract(time))*1.;vec3 r=vec3(0);float w=1.;for(int i=0;i<18;i++){r+=min(texture(b2,clamp(p,0.,1.)).rgb,vec3(3.))*w;w*=.93;p+=d;}x+=r*.021*sun.z;}
- x*=tint;x=tm(x);float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,sat);x=mix(x,x*x*(3.-2.*x),.22);x=pow(x,vec3(1./2.2));
+ x*=tint;x=tm(x);float l=dot(x,vec3(.2126,.7152,.0722));float mx=max(x.r,max(x.g,x.b)),mn=min(x.r,min(x.g,x.b)),sa=(mx-mn)/max(mx,.001);x=mix(vec3(l),x,sat-.2*smoothstep(.55,1.,sa)*smoothstep(.12,.6,l));x=mix(x,x*x*(3.-2.*x),.22);x=pow(x,vec3(1./2.2));
  float v=dot(c,c);x*=1.-vig*smoothstep(.12,1.1,v);x=mix(x,vec3(.55,.0,.03),hurt*smoothstep(.06,.7,v)*.8);x=mix(x,vec3(1.,.97,.9),flash);x*=1.-fade;x+=(h(gl_FragCoord.xy+time)-.5)/200.;o=vec4(x,1.);}`,
     { t: { value: null }, b: { value: null }, b2: { value: null }, bloom: { value: 1 }, rays: { value: 1 }, hurt: { value: 0 }, warp: { value: 0 }, sat: { value: 1 }, vig: { value: .3 }, flash: { value: 0 }, fade: { value: 0 }, time: { value: 0 }, heat: { value: 0 }, sun: { value: new THREE.Vector3() }, tint: { value: new THREE.Vector3(1, 1, 1) }, asp: { value: new THREE.Vector2(1, 1) } });
   constructor(public canvas: HTMLCanvasElement) {
