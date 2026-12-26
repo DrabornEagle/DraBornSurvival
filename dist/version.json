@@ -1,7 +1,7 @@
 {
  "version": "0.5.0",
  "code": 5,
- "build": "65fca0b3",
+ "build": "9712831a",
  "notes": [
   "Volkarth, Dağ Ezen uyandı: otuz blok boyunda, mor ışınıyla ufku biçer",
   "Müzik gerçek orkestra kayıtlarıyla yeniden bestelendi: köy, savaş ve dev temaları",
@@ -60,12 +60,12 @@
  ],
  "files": {
   "app.css": {
-   "h": "afc23547bf6c429d18e2973e9b830b462e5772e10705a6f6f36d3c8d55a0ec53",
-   "s": 69048
+   "h": "b3ee51aa3c65be81125422162d2352bcef8560e06b28fdbe23c40fb13241e2f3",
+   "s": 69364
   },
   "app.js": {
-   "h": "8ff500ebc22c3eeed7121db81b2d9b0f2860467f41651d6feceb91db7c7a01b0",
-   "s": 1104842
+   "h": "2709dd5253742876dc90930e7534ad6b623e5c154caad88327cf47ae0223b13b",
+   "s": 1135540
   },
   "audio/boss_dev.mp3": {
    "h": "532402664b06312d93ab85ea2df1c2f4f62007457c289500452c1e412cc1fe5a",
@@ -196,8 +196,8 @@
    "s": 80890
   },
   "img/portre.webp": {
-   "h": "ba4266969ffdf4a17ecd09df3b77890d094b8dec69346c296b656d2ae6bec79c",
-   "s": 473394
+   "h": "7b8771ef17b8fc1eb4df34f105866e9da9da9b61379595161ea07c4ebd8db227",
+   "s": 601808
   },
   "img/surface.webp": {
    "h": "ac4d000f8e5ee5be3a0f5e8bdf308e30a07b781c1a2604a819278be23e3bec95",
@@ -220,8 +220,8 @@
    "s": 559
   },
   "model.bin": {
-   "h": "0d342148f371c24de0395aeecf2ae94a0c1bc11f52aed1e4dc1f3cab3e656bb9",
-   "s": 5478683
+   "h": "22f1f5762c3b4216a6b4a9483145740407a70d5d3c7103b3708056bac446f019",
+   "s": 5478758
   },
   "worker.js": {
    "h": "e8f3b0eae46054cc70f4acecba6305616bf0b11ed3d79aebae153aa4d44d304d",
