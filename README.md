@@ -65,7 +65,7 @@ Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaşt�
 
 <table>
 <tr><td width="50%"><img src="docs/uretim.webp" alt="Üretim penceresi"></td><td width="50%"><img src="docs/harita.webp" alt="Dünya haritası"></td></tr>
-<tr><td>Tezgâh, ocak, simya kazanı ve rün örsünde üret; oyunda 200'den fazla eşya var. Silahını rünlerle +5'e dek güçlendir.</td><td>İklimleri, dev arenalarını, kampları, köyünü ve dostlarını canlı gösteren kabartmalı harita.</td></tr>
+<tr><td>Tezgâh, ocak, simya kazanı ve rün örsünde üret; oyunda 200'den fazla eşya var. Silahını rünlerle +10'e dek güçlendir.</td><td>İklimleri, dev arenalarını, kampları, köyünü ve dostlarını canlı gösteren kabartmalı harita.</td></tr>
 </table>
 
 <img src="docs/b-dostlar.webp" alt="Dostlarınla Oyna" width="100%">

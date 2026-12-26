@@ -7,7 +7,7 @@
     "dev": "node tools/build.mjs --serve",
     "check": "tsc --noEmit -p client",
     "build": "node tools/build.mjs",
-    "test": "node --test tools/test/*.test.mjs"
+    "test": "node --test --test-force-exit tools/test/*.test.mjs"
   },
   "devDependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.0",
