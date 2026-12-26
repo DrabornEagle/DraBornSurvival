@@ -1,54 +1,118 @@
-"""DraBornSurvival ses efektleri — tamamı sentez. Tek mp3 şeridi + zaman tablosu üretir."""
-import numpy as np, json, os, subprocess
-from scipy.signal import butter, sosfilt
-from scipy.io import wavfile
-SR=44100; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','client'); g=np.random.default_rng(5)
-T=lambda d:np.arange(int(d*SR))/SR
-nz=lambda d:g.normal(size=int(d*SR))
-def bp(x,a,b,o=2): return sosfilt(butter(o,[a,b],'band',fs=SR,output='sos'),x)
-def lp(x,a,o=2): return sosfilt(butter(o,a,'low',fs=SR,output='sos'),x)
-def hp(x,a,o=2): return sosfilt(butter(o,a,'high',fs=SR,output='sos'),x)
-def env(d,a=.004,k=6): t=T(d); return np.minimum(1,t/a)*np.exp(-t*k/d)
-def sweep(f0,f1,d,k=1,ph=0): t=T(d); f=f1+(f0-f1)*np.exp(-t*k*4/d); return np.sin(2*np.pi*np.cumsum(f)/SR+ph)
-def mixs(*a):
-    n=max(int(o*SR)+len(x) for o,x in a); y=np.zeros(n)
-    for o,x in a: i=int(o*SR); y[i:i+len(x)]+=x
+"""DraBornSurvival ses efektleri (0.5.0): gerçek saha/foley kayıtlarının katmanlanmasıyla kurulur; hepsi CC0 (liste: tools/web/lisanslar.txt).
+Kullanım: KAYNAK=<opengameart klasörleri> VSCO=<açılmış VSCO 2 CE> python3 tools/sfx.py
+Çıktı: client/public/audio/sfx.mp3 + client/src/data/sfx.json (ad → [başlangıç, süre]) ve ruzgar.mp3 / yagmur.mp3 ortam kayıtları."""
+import glob, json, os, subprocess, sys, tempfile, numpy as np, soundfile as sf
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import butter, fftconvolve, sosfilt, sosfiltfilt
+import orkestra as O
+SR = 44100; K = os.environ['KAYNAK']; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client'); g = np.random.default_rng(5); _d = {}
+def f(x, t, a, n=2): return sosfilt(butter(n, a, t, fs=SR, output='sos'), x)
+def ham(yol):
+    if yol not in _d:
+        kl, ad = yol.split('/'); b = [p for p in glob.glob(f'{K}/{kl}*/**/*', recursive=True) if os.path.basename(p) == ad or os.path.basename(p).split('.mp3.')[0] == ad]; assert b, yol
+        _d[yol] = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', b[0], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
+    return _d[yol]
+def al(yol, v=1, hiz=1, bas=None, sure=None, lp=11000, hp=45, son=.03, gir=.002, kapi=.02):
+    """kaydı kırpar, hızını değiştirir, taban gürültüsünü kapıyla keser, tepeyi v yapar"""
+    x = ham(yol); x = x[int((bas or 0) * SR):]; x = x[:int(sure * SR)] if sure else x; e = np.abs(x); m = e.max(); i = 0 if bas is not None else max(0, int(np.argmax(e > m * .06)) - 60); x = x[i:]
+    if hiz != 1: t = np.arange(int(len(x) / hiz)) * hiz; x = np.interp(t, np.arange(len(x)), x)
+    x = f(f(x, 'high', hp), 'low', min(lp, 20000)); e = np.sqrt(np.maximum(0, uniform_filter1d(x ** 2, 882))); m = e.max(); assert m > 0, (yol, bas, len(x)); x = x * uniform_filter1d(np.clip(e / (m * kapi) - .5, 0, 1), 441); z = np.nonzero(e > m * .012)[0]; x = x[:min(len(x), z[-1] + 900)].copy()
+    a = min(len(x) // 4, int(gir * SR)); b = min(len(x) // 2, int(son * SR)); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b) ** 1.5; return x / np.abs(x).max() * v
+def kat(*a):
+    """(zaman, ses) katmanlarını toplar"""
+    n = max(int(t * SR) + len(x) for t, x in a); y = np.zeros(n)
+    for t, x in a: i = int(t * SR); y[i:i + len(x)] += x
     return y
-def drive(x,k): return np.tanh(x*k)
-def verb(x,d=.6,w=.25):
-    n=int(d*SR); ir=g.normal(size=n)*np.exp(-np.arange(n)/SR*6/d); ir=lp(ir,4200); from scipy.signal import fftconvolve; y=fftconvolve(x,ir/np.sqrt((ir**2).sum())); y[:len(x)]+=x/w*1; return y*w
-def voice(d,f0,f1,form,rough=.5,vib=6,k=2.4,a=.06):
-    t=T(d); f=np.linspace(f0,f1,len(t))*(1+.04*np.sin(2*np.pi*vib*t)+.05*lp(nz(d),14)*8); p=np.cumsum(f)/SR; src=(2*(p%1)-1)+rough*nz(d)*.7; src*=1+.6*np.sign(np.sin(2*np.pi*p*.5))*rough
-    y=sum(bp(src,c*.86,c*1.16)*w for c,w in form); return y*np.minimum(1,t/a)*np.exp(-t*k/d)*np.minimum(1,(d-t)/.05)
-def growl(d,f,k=1): return drive(voice(d,f*1.2,f*.8,[(260*k,1),(620*k,.8),(1250*k,.4),(2600*k,.15)],.9),2.2)
-def whoosh(d,lo,hi,k=2):
-    t=T(d); e=np.sin(np.pi*(t/d)**.8)**k; n=nz(d); a=bp(n,lo,lo*2.2); b=bp(n,hi,min(hi*2,18000)); m=np.sin(np.pi*t/d); return e*(a*(1-m)+b*m*1.4)
-def thud(f,d=.2,k=7): return sweep(f*2.6,f,d,2.5)*env(d,.001,k)
-def crunch(d,lo,hi,grain=60):
-    x=nz(d); gt=np.zeros(int(d*SR)); 
-    for i in g.integers(0,len(gt),int(grain*d*4)): gt[i]=g.random()
-    q=lp(gt,220)*40; return bp(x*q,lo,hi)*env(d,.002,5)
-def bell(fs,d,k=5): t=T(d); return sum(np.sin(2*np.pi*f*t)*np.exp(-t*(k+i*1.6)/d)/(1+i*.4) for i,f in enumerate(fs))
-def pluck(f,d=.5): t=T(d); return (np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)+.18*np.sin(6.01*np.pi*f*t))*env(d,.002,7)
-S={}
+def oda(x, s=.7, v=.25): ir = O.salon(s).mean(1); w = fftconvolve(x, ir / np.sqrt((ir ** 2).sum())); w[:len(x)] += x / v; return w * v
+def tini(cal, *notalar, son=2.0):
+    """orkestra çalgısıyla kısa işaret sesi: (zaman, nota, süre, şiddet)"""
+    y = np.zeros(int((max(t for t, *_ in notalar) + son + 1) * SR)); k = O.Calgi(O.CAL[cal][0], bool(O.CAL[cal][1])); r = np.random.default_rng(3)
+    for t, p, d, v in notalar: p = O.nt(p) if isinstance(p, str) else p; o = k.sec(round(p), v, r); w = O.oran(o.y, 2 ** ((p - o.taban) / 12), int((d + .6) * SR)).mean(1); m = min(len(w), int(.6 * SR)); w = w.copy(); w[-m:] *= np.linspace(1, 0, m) ** 2; i = int(t * SR); w = w[:len(y) - i]; y[i:i + len(w)] += w * v / 100
+    return y / np.abs(y).max()
+def vur(cal, p, v=112, s=1.2): return tini(cal, (0, p, s, v), son=s)
+def zarfla(x, *n): return x * np.interp(np.arange(len(x)) / SR, [a for a, _ in n], [b for _, b in n])
+def uzat(x, s, gec=.18):
+    """kaydı kendi içinde yumuşak geçişle s saniyeye uzatır"""
+    m = int(gec * SR); u = np.sin(np.linspace(0, np.pi / 2, m)); y = x.copy()
+    while len(y) < s * SR: z = x.copy(); z[:m] *= u; q = np.zeros(len(y) + len(x) - m); q[:len(y)] = y; q[len(y) - m:len(y)] *= u[::-1]; q[len(y) - m:] += z; y = q
+    return y[:int(s * SR)]
+S = {}
+R8, R1, R2, CR, CR2, BF, PU, AG, SW, CL, SH, KE, FZ, FW = '80-cc0-rpg', '100-cc0-sfx', '100-cc0-sfx-2', '80-cc0-creature', '80-cc0-creture', '75-cc0', '37-hits', 'fantasy-weapons', '20-sword', '20-sword', 'swishes', '50-rpg', 'fantozzis', '25-cc0'
+MR, TR, AR = 'cc0-deep-monster', 'big-scary', 'monster-or-beast'
+# ── adımlar ve kazma ──
 for i in range(3):
-    S[f'step_grass{i}']=crunch(.16,900+i*150,5200,90)*.7+lp(nz(.16),300)*env(.16,.003,9)*.5; S[f'step_stone{i}']=bp(nz(.12),700+i*160,2600)*env(.12,.001,12)+thud(120+i*10,.12,9)*.5; S[f'step_wood{i}']=thud(190+i*22,.16,8)+bp(nz(.1),500,1600)*env(.1,.001,12)[:int(.1*SR)].sum()*0 if False else thud(190+i*22,.16,8)+bp(nz(.16),500,1600)*env(.16,.001,14)*.6
-    S[f'step_sand{i}']=crunch(.2,1800+i*300,8000,160)*.8; S[f'step_snow{i}']=crunch(.22,500+i*80,3400,240)*1.1
-    S[f'dig_stone{i}']=mixs((0,bp(nz(.2),900+i*200,5200)*env(.2,.001,12)),(0,thud(150+i*15,.18)*.9),(.0,bell([1900+i*170,3110,4720],.14,8)*.16)); S[f'dig_wood{i}']=mixs((0,thud(170+i*20,.2,6)),(0,bp(nz(.18),600,2600)*env(.18,.001,11)*.9)); S[f'dig_soft{i}']=mixs((0,crunch(.22,400,3800,120)),(0,thud(95+i*8,.16)*.6))
-    S[f'swing{i}']=whoosh(.24+i*.02,420+i*90,2400+i*300)*1.2; S[f'hit{i}']=mixs((0,thud(78+i*9,.26,6)*1.4),(0,drive(bp(nz(.12),500,3600)*env(.12,.0006,9)*2.2,1.6)),(.012,crunch(.18,700,4800,130)*.9),(0,sweep(900,160,.06)*env(.06,.0005,5)*.7))
-    S[f'zombie{i}']=verb(growl(.95+i*.2,92-i*13),.5,.4); S[f'spider{i}']=mixs(*[(j*.045+g.random()*.012,bp(nz(.05),2600+i*400,7400)*env(.05,.001,7)*(1-j*.07)) for j in range(9)],(0,voice(.45,520,330,[(1900,1),(3600,.7)],1,30)*1.4))
-S['swing_heavy']=whoosh(.42,190,1200,2)*1.5; S['swing_fast']=whoosh(.15,900,4600)*1.1; S['stab']=whoosh(.16,1500,6200,3)
-S['crit']=mixs((0,S['hit0']*1.1),(0,bell([1480,2217,3322,4980],.5,7)*.4),(.0,whoosh(.2,900,5200)*.5)); S['slam']=mixs((0,thud(42,.8,5)*2),(0,lp(nz(.7),420)*env(.7,.002,6)*2.4),(.02,crunch(.5,300,3000,160)*1.2)); S['parry']=mixs((0,bell([2093,3140,4410,6270],.6,7)*.7),(0,bp(nz(.05),3000,9000)*env(.05,.0005,7)))
-S['hurt']=mixs((0,voice(.32,210,140,[(620,1),(1150,.7),(2500,.25)],.35,5,3,.01)*1.6),(0,thud(90,.2)*.8)); S['die']=verb(mixs((0,voice(.9,220,85,[(560,1),(1020,.7),(2300,.2)],.4,4,2.6)*1.6),(.5,thud(60,.5)*1.3)),.8,.4)
-S['bow_draw']=bp(nz(.45),300,1300)*np.linspace(.1,1,int(.45*SR))**2*(.6+.4*np.sign(np.sin(2*np.pi*31*T(.45))))*.6; S['bow']=mixs((0,pluck(118,.3)*1.1),(0,whoosh(.26,900,4200)*.9)); S['arrow_hit']=mixs((0,thud(170,.14,8)),(0,bp(nz(.07),1400,5200)*env(.07,.0006,8)),(.02,np.sin(2*np.pi*205*T(.25))*np.sin(2*np.pi*27*T(.25))*env(.25,.002,7)*.5))
-t=T(.7); S['cast']=verb(mixs((0,sum(np.sin(2*np.pi*f*(1+.5*t)*t) for f in(330,495,660,990))*env(.7,.08,5)*.35),(0,whoosh(.6,700,5200)*.7)),.7,.45); S['fire']=mixs((0,lp(nz(.8),900)*env(.8,.02,5)*1.8),(0,whoosh(.5,240,1700)*1.2),(.05,crunch(.6,1200,6500,70)*.5)); S['ice']=verb(mixs(*[(j*.035,bell([2100+g.integers(0,2400),4300+g.integers(0,1800)],.4,9)*.35) for j in range(7)],(0,hp(nz(.3),4200)*env(.3,.002,8)*.5)),.8,.5); S['heal']=verb(mixs(*[(j*.08,pluck(f,.7)*.5) for j,f in enumerate((523,659,784,1047,1319))]),1,.5); S['zap']=drive(mixs((0,hp(nz(.35),1200)*env(.35,.0005,6)*np.abs(lp(nz(.35),90)*12)),(0,sweep(2400,120,.3)*env(.3,.001,6))),2)
-S['explode']=mixs((0,thud(36,1.4,5)*2.4),(0,drive(lp(nz(1.6),900)*env(1.6,.002,6)*3,1.4)),(.03,crunch(1.1,300,3600,140)*1.3)); S['roar_storm']=verb(mixs((0,drive(voice(3.4,46,30,[(110,1.4),(230,1),(410,.7),(900,.3)],1,3,1.4,.4),3)*1.2),(.2,drive(voice(2.8,71,44,[(180,1),(520,.6),(1300,.25)],1,5,1.6,.5),2)),(0,lp(nz(3.4),140)*env(3.4,.5,3)*3)),2.2,.4)
-S['roar_moon']=verb(mixs((0,drive(voice(2.3,150,58,[(340,1),(780,1),(1650,.6),(3300,.3)],1,9,1.7,.12),2.6)),(.05,drive(voice(2,308,120,[(900,1),(2100,.6)],.8,11,2.2,.2),1.8)*.6)),1.8,.42); S['roar_beast']=verb(drive(voice(1.8,88,52,[(210,1.2),(520,1),(1100,.5)],1,7,1.8,.1),2.8),1.2,.4); S['howl']=verb(voice(2.8,300,420,[(480,1.2),(900,.6),(1800,.2)],.12,5,1.2,.5)*1.4,2.4,.5)
-S['pull']=np.sin(2*np.pi*np.cumsum(55+20*np.sin(2*np.pi*1.5*T(2.4)))/SR)*np.sin(np.pi*T(2.4)/2.4)*1.1+bp(nz(2.4),160,900)*np.sin(np.pi*T(2.4)/2.4)*(.6+.4*np.sin(2*np.pi*7*T(2.4))); S['warn']=mixs((0,bell([196,293,392,588],1.4,4)*.5),(0,thud(49,1,5)))
-S['click']=mixs((0,pluck(880,.08)*.5),(0,bp(nz(.03),2000,7000)*env(.03,.0005,7)*.5)); S['open']=mixs((0,whoosh(.2,700,3000)*.5),(.05,pluck(587,.25)*.4),(.1,pluck(880,.3)*.4)); S['close']=mixs((0,pluck(880,.2)*.35),(.06,pluck(587,.25)*.35)); S['error']=mixs((0,pluck(196,.18)*.7),(.09,pluck(165,.24)*.7)); S['pickup']=mixs((0,pluck(988,.1)*.45),(.05,pluck(1480,.16)*.45)); S['coin']=mixs((0,bell([2637,5274],.3,7)*.35),(.06,bell([3520,7040],.4,7)*.35))
-S['level']=verb(mixs(*[(j*.09,pluck(f,.9)*.6) for j,f in enumerate((392,523,659,784,1047))],(.36,bell([1047,1568,2093,3136],1.4,4)*.4)),1.4,.45); S['quest']=verb(mixs((0,pluck(587,.5)*.6),(.12,pluck(880,.5)*.6),(.24,pluck(1175,.9)*.7)),1,.4); S['craft']=mixs((0,bell([1240,2480,3890],.3,9)*.6),(0,thud(150,.12)),(.16,bell([1390,2780,4100],.35,9)*.6),(.16,thud(160,.12))); S['upgrade']=verb(mixs((0,S['craft']),(.3,S['level']*.7)),1,.45); S['eat']=mixs(*[(j*.14,crunch(.1,700,4200,150)*(1-.15*j)) for j in range(4)]); S['drink']=mixs(*[(j*.17,sweep(300,620,.11)*env(.11,.01,4)*.7) for j in range(3)])
-S['splash']=mixs((0,bp(nz(.6),400,5200)*env(.6,.01,6)),(.05,sweep(700,260,.2)*env(.2,.01,5)*.4)); S['dash']=whoosh(.32,320,2600,1)*1.3; S['wing']=mixs((0,lp(nz(.35),520)*np.sin(np.pi*T(.35)/.35)**2*2.6),(0,whoosh(.35,200,900)*.6)); S['shoot']=mixs((0,sweep(1100,240,.22)*env(.22,.002,5)*.7),(0,whoosh(.25,900,4200)*.6)); S['pop']=sweep(300,900,.09)*env(.09,.003,4)*.8; S['thunder']=drive(lp(nz(2.8),340)*env(2.8,.01,5)*(1+np.abs(lp(nz(2.8),7)*22))*1.5,1.5); S['animal']=voice(.55,330,250,[(700,1),(1300,.5)],.12,7,2,.05)*1.2; S['chirp']=mixs(*[(j*.09,sweep(3200+j*250,4300,.07)*env(.07,.01,3)*.35) for j in range(4)]); S['drake']=verb(mixs((0,voice(.4,620,900,[(1100,1),(2300,.6)],.15,14,2.4,.03)*1.2),(.02,whoosh(.3,900,3600)*.25)),.4,.6); S['chest']=mixs((0,thud(130,.2)),(.05,bp(nz(.35),300,1200)*np.sin(np.pi*T(.35)/.35)*(.5+.5*np.sign(np.sin(2*np.pi*23*T(.35))))*.7),(.36,thud(170,.18)))
-pos=0; buf=[]; tab={}
-for k,x in S.items():
-    x=np.asarray(x,float); x=x/(np.abs(x).max()+1e-9)*.92; e=min(200,len(x)//4); x[-e:]*=np.linspace(1,0,e); tab[k]=[round(pos/SR,4),round(len(x)/SR,4)]; pad=np.zeros(int(.07*SR)); buf+=[x,pad]; pos+=len(x)+len(pad)
-y=np.concatenate(buf); wavfile.write('/tmp/sfx.wav',SR,(y*32000).astype(np.int16)); subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/sfx.wav','-ac','1','-codec:a','libmp3lame','-b:a','96k',f'{OUT}/public/audio/sfx.mp3'],check=True); json.dump(tab,open(f'{OUT}/src/data/sfx.json','w')); print(len(S),f'{pos/SR:.0f}s',os.path.getsize(f'{OUT}/public/audio/sfx.mp3')//1024,'KB')
+    n = i + 1; S[f'step_grass{i}'] = kat((0, al(f'{FZ}/Fantozzi-Sand{"LRL"[i]}{n}.flac', .55, .92, lp=5200)), (0, al(f'different/leaves0{1 + i % 2}.ogg', .4, .9 + i * .1, lp=6500))); S[f'step_stone{i}'] = kat((0, al(f'{FZ}/Fantozzi-Stone{"LRL"[i]}{n}.flac', .7, .95, lp=7000)), (0, al(f'{KE}/footstep0{i}.ogg', .5)))
+    S[f'step_wood{i}'] = kat((0, al(f'{R2}/sfx100v2_footstep_wood_0{n}.ogg', .9, lp=5000)), (0, al(f'{KE}/footstep0{5 + i}.ogg', .45))); S[f'step_sand{i}'] = al(f'{FZ}/Fantozzi-Sand{"RLR"[i]}{n}.flac', .8, .85, lp=6000); S[f'step_snow{i}'] = kat((0, al(f'{FZ}/Fantozzi-Sand{"RLR"[i]}{n}.flac', .8, .66, lp=3800)), (.02, al(f'{FZ}/Fantozzi-Sand{"LRL"[i]}{n}.flac', .4, .6, lp=3200)))
+    S[f'dig_stone{i}'] = kat((0, al(f'{R8}/stones_0{[1, 4, 3][i]}.ogg', .8, .9, sure=.4, lp=8000)), (0, al(f'{BF}/bfh1_rock_hit_01.ogg', .7, .8 + i * .1)), (0, al(f'{BF}/bfh1_hit_0{[6, 7, 8][i]}.ogg', .55, .9)), (.03, al(f'{BF}/bfh1_rock_falling_0{[4, 6, 8][i]}.ogg', .35)))
+    S[f'dig_wood{i}'] = kat((0, al(f'{KE}/chop.ogg', .8, .85 + i * .1)), (0, al(f'{BF}/bfh1_wood_hit_0{n}.ogg', .8, .9)), (.02, al(f'{BF}/bfh1_wood_breaking_0{n}.ogg', .35))); S[f'dig_soft{i}'] = kat((0, al(f'{FZ}/Fantozzi-Sand{"RLR"[i]}{n}.flac', .7, .6 + i * .06, lp=4200)), (0, al('different/gravel.ogg', .6, .9 + i * .1, sure=.35, lp=4500)), (0, al(f'{BF}/bfh1_hit_07.ogg', .5, .8 + i * .1)))
+# ── silahlar ──
+for i in range(5):
+    S[f'swing{i}'] = kat((0, al(f'{SH}/swish-{[9, 7, 4, 8, 3][i]}.wav', 1, [.8, .78, .7, .74, .7][i], son=.06)), (.01, al(f'{SH}/swish-{[12, 13, 11, 10, 12][i]}.wav', .55, .85, son=.05)), (.0, al(f'{SW}/sword.{[4, 3, 7, 8, 6][i]}.ogg', .13, 1.1, sure=.3, son=.15, lp=8000)))
+    S[f'hit{i}'] = kat((0, al(f'{PU}/hit{[19, 24, 34, 36, 21][i]}', 1, 1.05, son=.08)), (.0, al(f'{BF}/bfh1_hit_0{[6, 8, 3, 7, 2][i]}.ogg', .5)), (.012, al(f'{CL}/sword_clash.{[2, 5, 4, 7, 10][i]}.ogg', .24, .9, sure=.35, son=.15, lp=8500)))
+for i in range(3):
+    S[f'swing_heavy{i}'] = kat((0, al(f'{SH}/swish-{[9, 7, 8][i]}.wav', 1, [.52, .48, .55][i], son=.1)), (.03, al(f'{SH}/swish-{[11, 10, 12][i]}.wav', .5, .55, son=.08)), (.02, al(f'{SW}/sword.{[5, 8, 9][i]}.ogg', .22, .7, sure=.5, son=.2, lp=6500))); S[f'swing_fast{i}'] = kat((0, al(f'{SH}/swish-{[10, 11, 12][i]}.wav', 1, [.8, .74, .7][i], son=.04)), (.01, al(f'{R8}/blade_0{i + 1}.ogg', .2, 1.1, son=.08)))
+    S[f'stab{i}'] = kat((0, al(f'{SH}/swish-{[13, 12, 10][i]}.wav', .9, .75)), (.03, al(f'{AG}/seax-unsheathe-0{[1, 3, 1][i]}.wav', .3, 1.2, sure=.3)), (.05, al(f'{PU}/hit{[25, 32, 12][i]}', .5, 1.2, sure=.3)))
+    S[f'crit{i}'] = kat((0, al(f'{PU}/hit{[35, 27, 20][i]}', 1, .9)), (0, al(f'{AG}/sword-knife-clash-{[29, 32, 14][i]}.wav', .42, .85, sure=.7, son=.3, lp=9500)), (.0, al(f'{R1}/slam_0{[4, 2, 6][i]}.ogg', .7)))
+    S[f'parry{i}'] = kat((0, al(f'{AG}/sword-knife-clash-{[30, 19, 41][i]}.wav', .9, .92, sure=1, son=.45, lp=10000)), (0, al(f'metal-impact/clink{["1_0", "2", "3"][i]}.wav', .5)), (0, al(f'{R1}/slam_04.ogg', .5)))
+for i in range(2): S[f'slam{i}'] = kat((0, al('battle/cannon_hit_1.ogg', .9, .95 + i * .1, sure=1.5, son=.7, lp=5200)), (0, al(f'{PU}/hit19', .8, .7)), (.03, al(f'35-wooden/impactwood{["07", "24"][i]}', .5, .8, sure=.8, son=.3)), (.12, al(f'{BF}/bfh1_rock_falling_0{[3, 9][i]}.ogg', .35, .8)))
+S['bow_draw'] = kat((0, al(f'{AG}/sheath-squeeze-04.wav', .5, .9, sure=.7, son=.2, lp=5000)), (.05, al(f'{KE}/creak3.ogg', .3, .7)))
+for i in range(3): S[f'bow{i}'] = kat((0, al(f'{SH}/swish-{[13, 12, 11][i]}.wav', .8, .8)), (0, tini('celz', (0, ['E2', 'F2', 'D2'][i], .12, 120), son=.25) * .75), (.01, al(f'{AG}/arrow-feathers-03.wav', .35)), (.0, al(f'{R2}/sfx100v2_wood_hit_02.ogg', .35, 1.3))); S[f'arrow_hit{i}'] = kat((0, al(f'{BF}/bfh1_wood_hit_0{i + 1}.ogg', .9, 1.1, sure=.3)), (0, al(f'{AG}/arrow-return-to-quiver-0{[1, 3, 7][i]}.wav', .4, sure=.18)), (.01, al(f'{BF}/bfh1_wood_breaking_01.ogg', .3)))
+S['shoot'] = kat((0, al(f'{R8}/spell_01.ogg', .7, 1.15, lp=7000)), (0, al(f'{SH}/swish-9.wav', .9, .6)))
+# ── büyü ve patlama ──
+S['cast'] = oda(kat((0, al('magic-spell/magical_3.ogg', .7, 1.15, sure=1.3, son=.5, lp=8000)), (0, al(f'{R8}/spell_02.ogg', .55, .9, lp=8000)), (.02, tini('cln', (0, 'E6', .5, 80), (.06, 'B6', .5, 70)) * .2)), .8, .3)
+S['fire'] = kat((0, al(f'{R8}/spell_fire_06.ogg', .8, .85, lp=6500, son=.25, kapi=.05)), (0, al('catching-fire/flame_0.ogg', .8, .8)), (.02, al(f'{R8}/spell_fire_03.ogg', .4, 1, sure=1.1, son=.4, lp=5500, kapi=.05)))
+S['ice'] = oda(kat((0, al('freeze-spell/freeze.wav', .8, 1.25, bas=.35, sure=1.5, son=.5, lp=8500, kapi=.05)), (.1, al(f'{BF}/bfh1_glass_breaking_02.ogg', .45, 1.1)), (.25, al(f'{BF}/bfh1_glass_falling_03.ogg', .35))), .7, .3)
+t = np.arange(int(.5 * SR)) / SR; ark = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(95 + 40 * f(g.normal(size=len(t)), 'low', 30) * 8) / SR)) * (np.interp(t, np.linspace(0, .5, 26), g.random(26) ** 1.5)) * np.exp(-t * 6)
+S['zap'] = kat((0, f(f(ark, 'low', 5200), 'high', 300) * .6), (0, al(f'{R8}/spell_01.ogg', .7, 1.35)), (0, al(f'{BF}/bfh1_hit_05.ogg', .5)))
+S['heal'] = oda(kat((0, tini('arp', *[(j * .055, p, 1, 66 + j * 2) for j, p in enumerate(('D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6'))]) * .9), (.1, al('magic-spell/magical_2.ogg', .3, 1.2, sure=1, son=.4, lp=7000))), 1.2, .35)
+S['explode'] = kat((0, al('chunky/Chunky_Explosion.mp3', 1, 1, bas=.36, sure=2.2, son=1, lp=8000)), (0, al('explosion-0/explosion.wav', .6, .8, lp=6000, son=.4)), (.0, al('muffled/NenadSimic_-_Muffled_Distant_Explosion.wav', .9, 1.2, sure=1.5, son=.7)), (.25, al(f'{R8}/stones_03.ogg', .25, .8)))
+# ── canavar sesleri ──
+S['roar_storm'] = oda(kat((0, al(f'{MR}/monster_roar.wav', 1, .72, bas=.2, sure=2.6, son=.8, lp=5500)), (.1, al(f'{AR}/Demon Growl.wav', .6, .7, sure=2, son=.8, lp=4000)), (0, al('battle/ship_destroyed_short.ogg', .4, .8, bas=2, sure=2.4, son=1, gir=.4, lp=1800))), 2, .35)
+S['roar_moon'] = oda(kat((0, al(f'{TR}/troll-roars_0.ogg', .9, .72, bas=1.95, sure=1.5, son=.5, lp=6500)), (.03, al(f'{AR}/Beast Growl 2.wav', .8, .6, lp=5500, son=.6)), (0, al(f'{CR2}/roar_05.ogg', .7, .55, son=.4))), 2, .32)
+S['roar_beast'] = oda(kat((0, al(f'{CR2}/monster_20.ogg', .9, .78, lp=6500, son=.3)), (.02, al(f'{CR2}/roar_06.ogg', .8, .7)), (.05, al(f'{AR}/Beast Growl 3.wav', .45, .85, sure=1.6, son=.5))), 1.1, .3)
+S['howl'] = oda(kat((0, al(f'{CR}/howl.ogg', .9, .42, son=.5, gir=.08)), (.1, al(f'{CR}/howl.ogg', .5, .53, son=.4, gir=.1)), (.05, al(f'{AR}/Demon Call One Voice.wav', .35, 1.1, bas=9.6, sure=1.8, son=.7, gir=.4, lp=2600))), 2.4, .4)
+for i in range(3):
+    S[f'zombie{i}'] = oda(kat((0, al(f'{CR2}/grunt_0{[6, 7, 9][i]}.ogg', .9, .8 + i * .05, lp=5000)), (.05, al(f'{CR}/troll_0{i + 1}.ogg', .5, .8, lp=5000))), .5, .4); S[f'spider{i}'] = kat((0, al(f'{CR2}/bug_{["05", "12", "08"][i]}.ogg', .8, .8, lp=8500)), (.05, al(f'{CR2}/bug_{["10", "13", "11"][i]}.ogg', .5, .7, lp=8000)))
+    S[f'hurt{i}'] = kat((0, al(f'{CR}/hurt_0{[3, 5, 4][i]}.ogg', .9, [1, .95, .9][i], lp=7000)), (0, al(f'{PU}/hit{[33, 28, 22][i]}', .6, 1.1, sure=.35, son=.12))); S[f'animal{i}'] = oda(al(f'{CR}/cute_{["01", "08", "10"][i]}.ogg', .8, [.8, .85, .75][i], lp=6000), .5, .45); S[f'gurr{i}'] = oda(al(f'{AR}/Beast Growl {[5, 3, 4][i]}.wav', .9, .8, sure=1.7, son=.5, lp=4500), .9, .35)
+S['die'] = oda(kat((0, al(f'{CR2}/die_03.ogg', .9, .85, lp=6500)), (.28, al(f'{PU}/hit26', .6, .8)), (.3, al(f'{KE}/dropLeather.ogg', .5))), .9, .35)
+S['drake'] = oda(kat((0, al(f'{CR2}/monster_17.ogg', .8, .72, lp=8000)), (.02, al(f'{CR2}/roar_04.ogg', .8, .8))), 1.2, .3)
+for i in range(2): S[f'wing{i}'] = kat((0, al(f'{KE}/cloth{[1, 3][i]}.ogg', .9, .85, lp=5000)), (.04, al(f'{SH}/swish-{[7, 9][i]}.wav', .6, .35, son=.12)))
+# ── ortam olayları ──
+S['pull'] = zarfla(kat((0, uzat(al('windy-ambient/windy_ambiance_0.ogg', .8, .7, bas=11, sure=2.4, lp=1400, hp=60, kapi=0), 2.8)), (0, al('cave-in/cave_in_-_starninjas_0.ogg', .45, .55, sure=2.4, lp=1500, son=.6)), (0, zarfla(tini('celt', (0, 'C2', 2.6, 90), (0, 'G2', 2.6, 80))[:int(2.8 * SR)], (0, .3), (2.8, .3)))), (0, 0), (1.3, 1), (2, .9), (2.8, 0))
+S['warn'] = kat((0, tini('tim', (0, 'D2', 1.4, 118), (.18, 'D2', 1.4, 96))), (0, tini('trb', (0, 'D2', .9, 110), (0, 'Ab2', .9, 100), son=1.4) * .7), (0, tini('per', (0, 46, 1.8, 92), son=2) * .35))
+S['thunder'] = kat((0, al(f'{R2}/sfx100v2_thunder_01.ogg', 1, .95, bas=.85, sure=3.8, son=1.5, lp=6500)), (.02, al('rain-long/rain-thunder.ogg', .8, .95, bas=22.3, sure=3.6, son=1.8, lp=900)))
+S['splash'] = kat((0, al('40-cc0-water/splash_02.ogg', .8, lp=8000)), (.03, al('40-cc0-water/splash_11.ogg', .6, .9, lp=8000)))
+S['dash'] = kat((0, al(f'{SH}/swish-9.wav', 1, .6, son=.12)), (.03, al(f'{SH}/swish-11.wav', .5, .5, son=.1)), (.02, al(f'{R2}/sfx100v2_air_03.ogg', .3, .8, lp=6000)))
+S['chirp'] = (lambda t: np.sin(2 * np.pi * np.cumsum(3100 + 700 * np.sin(2 * np.pi * 13 * t) - 500 * t) / SR) * np.sin(np.pi * np.minimum(1, t / .32)) * (np.sin(2 * np.pi * 6.5 * t) > -.2) * .6)(np.arange(int(.32 * SR)) / SR); S['chirp'] = f(uniform_filter1d(S['chirp'], 60), 'high', 1500)
+# ── arayüz ve eşya ──
+S['click'] = kat((0, al(f'{R1}/switch_01.ogg', .6, 1.2, lp=6000)), (0, tini('mar', (0, 'E5', .1, 90), son=.15) * .5)); S['open'] = kat((0, al(f'{KE}/bookOpen.ogg', .6)), (.02, tini('arp', (0, 'D5', .3, 80), (.06, 'A5', .3, 80), son=.5) * .7)); S['close'] = kat((0, al(f'{KE}/bookClose.ogg', .7)), (0, tini('arp', (0, 'A4', .2, 70), (.05, 'D4', .2, 70), son=.35) * .5)); S['error'] = tini('mar', (0, 'C3', .15, 100), (.11, 'Ab2', .2, 100), son=.4)
+S['pickup'] = kat((0, al(f'{R1}/plop_01.ogg', .5, 1.1)), (.02, tini('mar', (0, 'A5', .15, 90), (.05, 'E6', .2, 80), son=.35) * .7)); S['coin'] = al(f'{R8}/item_coins_02.ogg', .9, 1, lp=9000); S['chest'] = kat((0, al(f'{R1}/wooded_box_open.ogg', .8, .85)), (.08, al(f'{KE}/creak2.ogg', .5, .9)), (.1, al(f'{KE}/metalLatch.ogg', .5)))
+S['level'] = oda(kat((0, tini('arp', *[(j * .07, p, 1.4, 90) for j, p in enumerate(('D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6'))])), (.3, tini('kor', (0, 'D4', .9, 100), (0, 'A4', .9, 100), (0, 'F#4', .9, 95), son=1.3) * .9), (.45, tini('cln', (0, 'D6', 1, 96), (.1, 'A6', 1, 90)) * .35)), 1.6, .4)
+S['quest'] = oda(kat((0, tini('arp', (0, 'A4', .8, 90), (.1, 'D5', .8, 92), (.2, 'F#5', 1.2, 96))), (.2, tini('cln', (0, 'A6', .9, 84)) * .3)), 1.2, .4)
+S['craft'] = kat((0, tini('per', (0, 67, .5, 88), (.17, 67, .7, 100), son=.7) * .7), (0, al(f'{R1}/slam_04.ogg', .5)), (.17, al(f'{R1}/slam_04.ogg', .5, 1.1))); S['upgrade'] = oda(kat((0, S['craft'] / np.abs(S['craft']).max() * .8), (.3, tini('arp', *[(j * .05, p, 1.2, 88) for j, p in enumerate(('E4', 'B4', 'E5', 'G#5', 'B5', 'E6'))]) * .8), (.4, tini('cln', (0, 'B6', 1, 90)) * .3)), 1.2, .4)
+S['eat'] = kat((0, al(f'{CR}/eat_01.ogg', .8, lp=7000)), (.3, al(f'{CR}/eat_04.ogg', .6, lp=7000))); S['drink'] = kat(*[(j * .19, al(f'40-cc0-water/bubble_0{1 + j % 2}.ogg', .8, 1.5 + j * .08, sure=.3, son=.1)) for j in range(3)]); S['pop'] = al(f'{R1}/plop_02.ogg', .8, 1.2)
+# ── Kargadon: dev ──
+S['dev_kukre'] = oda(kat((0, al(f'{MR}/monster_roar.wav', 1, .5, bas=.1, sure=2.3, son=1, lp=4600)), (.06, al(f'{TR}/troll-roars_0.ogg', .75, .44, bas=1.9, sure=1.6, son=.8, gir=.08, lp=4200)), (.1, al('monster-snarls/monster-snarls_0.ogg', .5, .5, bas=9.9, sure=1.6, son=.7, gir=.1, lp=3600)), (0, al('battle/ship_ram_ship_shortened.ogg', .5, .7, bas=.3, sure=2.6, son=1.2, gir=.2, lp=1100))), 2.8, .38)
+S['dev_hirilti'] = oda(kat((0, al(f'{AR}/Beast Growl 4.wav', .9, .6, sure=1.8, son=.8, lp=2600, gir=.1)), (.1, al(f'{CR2}/grunt_06.ogg', .6, .5, lp=2600))), 1.4, .4)
+S['dev_adim'] = kat((0, al('muffled/NenadSimic_-_Muffled_Distant_Explosion.wav', 1, 1.35, sure=1.1, son=.5)), (0, al(f'{CR2}/stomp_01.ogg', .9, .8)), (0, al(f'{PU}/hit19', .5, .55)), (.05, al(f'{BF}/bfh1_rock_falling_02.ogg', .3, .7)))
+S['dev_kuyruk'] = kat((0, al(f'{SH}/swish-9.wav', 1, .3, son=.3)), (0, al(f'{SH}/swish-7.wav', .8, .42, son=.2)), (.5, al('35-wooden/impactwood07', .8, .65, sure=1, son=.5)), (.5, al(f'{PU}/hit34', .7, .6)))
+S['dev_isir'] = kat((0, al(f'{BF}/bfh1_rock_breaking_03.ogg', .6, .6, lp=6000)), (0, al(f'{PU}/hit24', 1, .6)), (.02, al(f'{CR}/eat_02.ogg', .7, .6)))
+def ton(s, fs, kay): t = np.arange(int(s * SR)) / SR; return sum(np.sin(2 * np.pi * np.cumsum(q * kay(t / s)) / SR + i) / (1 + i * .5) for i, q in enumerate(fs))
+S['dev_dolum'] = zarfla(kat((0, ton(2.6, (73.4, 110, 146.8, 220.6, 293), lambda u: .5 + 1.0 * u ** 1.6) * .3), (0, al('earth-element/Earth_Element_Magic_Spell_0.flac', .5, .72, lp=2600)), (.3, uzat(al(f'{R8}/spell_fire_05.ogg', .5, .8, lp=3600, kapi=0), 2.2) * np.linspace(.1, 1, int(2.2 * SR))), (.2, al('magic-spell/magical_4.ogg', .4, 1.0, lp=5000))), (0, 0), (.4, .35), (2.3, 1), (2.62, 0))
+S['dev_nefes'] = zarfla(kat((0, uzat(al(f'{R8}/spell_fire_06.ogg', .8, .6, bas=.08, sure=.9, lp=5200, kapi=0), 3, .4)), (0, uzat(al('fire-crackling/fire-1.wav', .8, .8, bas=.4, sure=1.9, lp=1600, kapi=0), 3)), (0, f(np.tanh(ton(3, (110, 110.8, 164.8, 220.9, 329), lambda u: 1 + .012 * np.sin(u * 60)) * 1.2), 'low', 1800) * .32), (0, al('battle/cannon_hit_1.ogg', .8, .7, sure=2.4, son=1.2, lp=2500))), (0, 0), (.05, 1), (2.4, .85), (3, 0))
+YUK = {'click': -25, 'open': -24, 'close': -24, 'error': -21, 'pickup': -22, 'coin': -21, 'chirp': -27, 'animal': -22, 'step_': -22, 'dig_': -17, 'level': -18, 'quest': -18, 'heal': -19, 'pop': -22, 'eat': -20, 'drink': -20, 'swing': -17, 'bow_draw': -22, 'chest': -18, 'cast': -17, 'wing': -19, 'upgrade': -18, 'craft': -18}
+def usta(k, x):
+    """en yüksek 80 ms'lik düzeyi türüne göre eşitler, tepeyi yumuşakça sınırlar"""
+    x = f(np.asarray(x, float), 'high', 35); r = 20 * np.log10(np.sqrt(uniform_filter1d(x ** 2, 3528).max()) + 1e-9); h = next((v for a, v in YUK.items() if k.startswith(a)), -13.5); x = x * 10 ** ((h - r) / 20); x = np.concatenate([x, np.zeros(400)])
+    q = np.minimum(1, .92 / (maximum_filter1d(np.abs(x), 265) + 1e-9)); x = x * uniform_filter1d(-maximum_filter1d(-q, 265), 177); z = np.nonzero(np.abs(x) > .0012)[0]; x = x[:z[-1] + 200]; e = min(500, len(x) // 4); x[-e:] *= np.linspace(1, 0, e); return x
+def ortam(x, L, seviye):
+    """uzun ortam kaydı: yavaş dalgalanma düzleştirilir (dikişsiz döngüyü oyun, çalarken geçişle kurar)"""
+    e = np.sqrt(uniform_filter1d(x ** 2, SR * 2, mode='reflect')); x = x * np.clip(e.mean() / (e + 1e-9), .5, 2) ** .8; y = x[:int(L * SR)]; return y / np.sqrt((y ** 2).mean()) * 10 ** (seviye / 20)
+def yazmp3(y, yol, hiz, sr=SR):
+    with tempfile.TemporaryDirectory() as d: sf.write(d + '/a.wav', np.clip(y, -.99, .99), SR, subtype='PCM_24'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', d + '/a.wav', '-ac', '1', '-ar', str(sr), '-codec:a', 'libmp3lame', '-b:a', hiz, yol], check=True)
+if __name__ == '__main__':
+    pos = 0; buf = []; tab = {}
+    for k, x in S.items(): x = usta(k, x); tab[k] = [round(pos / SR, 4), round(len(x) / SR, 4)]; pad = np.zeros(int(.07 * SR)); buf += [x, pad]; pos += len(x) + len(pad)
+    yazmp3(np.concatenate(buf), f'{OUT}/public/audio/sfx.mp3', '112k'); json.dump(tab, open(f'{OUT}/src/data/sfx.json', 'w')); print(len(S), f'{pos / SR:.0f}s', os.path.getsize(f'{OUT}/public/audio/sfx.mp3') // 1024, 'KB')
+    w = ham('windy-ambient/windy_ambiance_0.ogg'); w = f(f(w, 'high', 70), 'low', 1500); a = ortam(w[20 * SR:], 52, -20); r = ham('rain-loopable/3.ogg'); r = f(f(r, 'high', 180), 'low', 7500); b = ortam(r, 44, -20)
+    yazmp3(a, f'{OUT}/public/audio/ruzgar.mp3', '64k', 32000); yazmp3(b, f'{OUT}/public/audio/yagmur.mp3', '96k', 32000); print('rüzgâr', len(a) // SR, 's, yağmur', len(b) // SR, 's')
