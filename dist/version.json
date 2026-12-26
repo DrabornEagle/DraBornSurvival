@@ -1,7 +1,7 @@
 {
  "version": "0.5.0",
  "code": 5,
- "build": "9712831a",
+ "build": "3cfef8d3",
  "notes": [
   "Volkarth, Dağ Ezen uyandı: otuz blok boyunda, mor ışınıyla ufku biçer",
   "Müzik gerçek orkestra kayıtlarıyla yeniden bestelendi: köy, savaş ve dev temaları",
@@ -60,12 +60,12 @@
  ],
  "files": {
   "app.css": {
-   "h": "b3ee51aa3c65be81125422162d2352bcef8560e06b28fdbe23c40fb13241e2f3",
-   "s": 69364
+   "h": "16fed4c6369cf3ff852a7489554d5f18af70504e03c5aab6c516b19889759f75",
+   "s": 69362
   },
   "app.js": {
-   "h": "2709dd5253742876dc90930e7534ad6b623e5c154caad88327cf47ae0223b13b",
-   "s": 1135540
+   "h": "65d9fdd34ff8669d97677d5c7d61a1fd7002de52764a333096024cfe98d2f603",
+   "s": 1136102
   },
   "audio/boss_dev.mp3": {
    "h": "532402664b06312d93ab85ea2df1c2f4f62007457c289500452c1e412cc1fe5a",
