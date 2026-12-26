@@ -76,7 +76,7 @@ add('glass', 'Cam', { k: K.GLASS, hard: .4 });
 add('lamp', 'Kehribar Lamba', { t: 'lampglow', hard: .7, light: 15 });
 const plant = (key: string, name: string, plantKind: string, o: O = {}) => add(key, name, { k: K.PLANT, plant: plantKind, hard: .05, snd: 'grass', col: [90, 160, 60], ...o });
 plant('tallgrass', 'Uzun Ot', 'grass', { tint: 1, drop: 'fiber' }); plant('fern', 'Eğrelti', 'fern', { tint: 1, drop: 'fiber' });
-plant('poppy', 'Alev Gülü', 'flower', { fix: [255, 72, 52], drop: 'petal' }); plant('bluebell', 'Gök Çanı', 'flower', { fix: [86, 126, 255], drop: 'petal' }); plant('sunbloom', 'Güneş Papatyası', 'flower', { fix: [255, 210, 64], drop: 'petal' });
+plant('poppy', 'Alev Gülü', 'flower', { fix: [255, 72, 52], drop: 'petal' }); plant('bluebell', 'Gök Çanı', 'flower', { fix: [86, 126, 255] }); plant('sunbloom', 'Güneş Papatyası', 'flower', { fix: [255, 210, 64] });
 plant('glowcap', 'Işıl Mantar', 'cap', { fix: [96, 255, 226], light: 9, drop: 'glowcap' }); plant('deadbush', 'Kuru Çalı', 'bush', { fix: [160, 112, 66], drop: 'stick' }); plant('berry', 'Köz Meyvesi', 'berry', { fix: [255, 66, 88], tint: 1, drop: 'berries', n: 2 });
 plant('frostlily', 'Ayaz Zambağı', 'flower', { fix: [176, 236, 255], light: 4, drop: 'petal' }); plant('reed', 'Kamış', 'reed', { tint: 1, drop: 'fiber', n: 2 }); plant('gemcluster', 'Kristal Filizi', 'gem', { fix: [90, 240, 255], light: 10, drop: 'gem', hard: .6 }); plant('emberbloom', 'Kor Çiçeği', 'flower', { fix: [255, 130, 30], light: 7, drop: 'petal' });
 const model = (key: string, name: string, o: O = {}) => add(key, name, { k: K.MODEL, model: key, hard: 1, snd: 'wood', tool: A, col: [150, 100, 60], ...o });

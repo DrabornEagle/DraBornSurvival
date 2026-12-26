@@ -1,0 +1,54 @@
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+// Sürüm numarası web ile ortak: ../surum.json
+def surum = new JsonSlurper().parse(rootProject.file('../surum.json'), 'UTF-8')
+// İmza bilgisi depoda durmaz: anahtar.properties (yerel) ya da ortam değişkenleri (GitHub Actions)
+def anahtar = new Properties()
+def anahtarDosya = rootProject.file('anahtar.properties')
+if (anahtarDosya.exists()) anahtarDosya.withInputStream { anahtar.load(it) }
+def al = { String k, String env -> anahtar.getProperty(k) ?: System.getenv(env) }
+
+android {
+    namespace 'com.draborneagle.drabornsurvival'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.draborneagle.drabornsurvival'
+        minSdk 26
+        targetSdk 35
+        versionCode surum.code
+        versionName surum.version
+    }
+    signingConfigs {
+        yayin {
+            if (al('dosya', 'DBS_KEYSTORE')) {
+                storeFile file(al('dosya', 'DBS_KEYSTORE'))
+                storePassword al('parola', 'DBS_KEYSTORE_PASSWORD')
+                keyAlias al('takma', 'DBS_KEY_ALIAS')
+                keyPassword al('parola', 'DBS_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig al('dosya', 'DBS_KEYSTORE') ? signingConfigs.yayin : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
+    androidResources { noCompress += ['mp3', 'webp', 'woff2', 'png'] }
+    sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('oyunvarlik').get().asFile
+    lint { abortOnError true; checkReleaseBuilds false }
+}
+
+// Derlenmiş oyun (../dist) APK içine girer: ilk açılış internetsiz de çalışır
+tasks.register('oyunuKopyala', Sync) {
+    from rootProject.file('../dist')
+    into layout.buildDirectory.dir('oyunvarlik/oyun')
+    doFirst { if (!rootProject.file('../dist/version.json').exists()) throw new GradleException('Önce: node tools/build.mjs') }
+}
+tasks.named('preBuild') { dependsOn 'oyunuKopyala' }

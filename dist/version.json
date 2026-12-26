@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "code": 1,
- "build": "c9b2eec5",
+ "build": "9edd3f47",
  "notes": [
   "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
   "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
@@ -16,8 +16,8 @@
    "s": 30911
   },
   "app.js": {
-   "h": "6c4bf0d8e71678a03e65c8e9fded89ed1df9c517c829e0194457ec6ab414dbd2",
-   "s": 1023364
+   "h": "b82bf58af3787603edf67fb95701e4b041e295e534f0e0a4b0763389771d778d",
+   "s": 1023775
   },
   "audio/boss_moon.mp3": {
    "h": "f70c5c2551aef661fa55728ef849144bc3f79acb19e3a272c64330baaa8b6142",
@@ -140,8 +140,8 @@
    "s": 559
   },
   "worker.js": {
-   "h": "065537b7f287550bd14fdd783c1f92d321aeb3498d1c74cfe6095ccdc7aad24f",
-   "s": 47487
+   "h": "a228d61545b0a2a94a9040f11670de38f7e15e4e54f7f854a2fe0938be7f7a31",
+   "s": 47461
   }
  }
 }

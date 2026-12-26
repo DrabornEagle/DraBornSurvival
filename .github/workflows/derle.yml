@@ -1,0 +1,37 @@
+# client/ değişince oyunu derler ve dist/ klasörünü günceller.
+# Başlatıcılar (web ve Android) dist/version.json dosyasını izlediği için yeni sürüm oyunculara kendiliğinden iner.
+name: Oyunu derle
+on:
+  push:
+    paths: ['client/**', 'server/**', 'tools/**', 'surum.json', 'package-lock.json', '.github/workflows/derle.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Tip denetimi
+        run: npm run check
+      - name: Oyun ve sunucu testleri
+        run: npm test
+      - name: Derle
+        run: npm run build
+      - name: Yeni derlemeyi kaydet
+        run: |
+          set -euo pipefail
+          git add -A dist
+          if git diff --cached --quiet; then echo 'dist zaten güncel'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Derleme $(node -p "require('./dist/version.json').build")"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

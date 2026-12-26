@@ -13,3 +13,6 @@ android/local.properties
 android/app/src/main/assets/oyun/
 *.log
 .DS_Store
+anahtar.properties
+*.apk
+*.p12
