@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -52,6 +53,7 @@ public final class Oyun extends Activity {
     private WebView web;
     private Depo depo;
     private volatile String yeniApk;
+    private boolean izinBekliyor;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -176,23 +178,36 @@ public final class Oyun extends Activity {
             });
         }
 
-        @JavascriptInterface public void apkIndir() {
-            is.execute(() -> {
-                String v = yeniApk;
-                if (v == null || !v.matches("[0-9.]{3,16}")) return;
-                File f = new File(getCacheDir(), "guncelleme.apk");
-                try {
-                    final long[] t = {0}; Depo.Ilerleme il = ilerleme();
-                    try (FileOutputStream o = new FileOutputStream(f)) { Depo.indir(String.format(Locale.ROOT, Depo.APK, v), o, 200L << 20, n -> { t[0] += n; il.ol(t[0], Math.max(t[0] + 1, 20L << 20)); }); }
-                    Kurulum.baslat(Oyun.this, f);
-                    bildir("{\"k\":\"tamam\"}");
-                } catch (Exception e) { bildir("{\"k\":\"hata\",\"m\":\"İndirilemedi, bağlantını denetle\"}"); } finally { f.delete(); }
-            });
-        }
+        @JavascriptInterface public void apkIndir() { runOnUiThread(Oyun.this::kurmayaBasla); }
 
         @JavascriptInterface public void kopyala(String s) {
             runOnUiThread(() -> { ClipboardManager m = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (m != null) m.setPrimaryClip(ClipData.newPlainText("DraBornSurvival", s)); });
         }
+    }
+
+    /** Kurma izni yoksa önce ayar ekranını aç: sistemin kendi uyarısı Android 14'te izin verilince kurulum penceresini de kapatıyor */
+    private void kurmayaBasla() {
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                izinBekliyor = true; bildir("{\"k\":\"izin\"}"); return;
+            } catch (RuntimeException e) { /* bu telefonda ayar ekranı yok: izni sistem kendisi sorsun */ }
+        }
+        apkKur();
+    }
+
+    private void apkKur() {
+        is.execute(() -> {
+            String v = yeniApk;
+            if (v == null || !v.matches("[0-9.]{3,16}")) return;
+            File f = new File(getCacheDir(), "guncelleme.apk");
+            try {
+                final long[] t = {0}; Depo.Ilerleme il = ilerleme();
+                try (FileOutputStream o = new FileOutputStream(f)) { Depo.indir(String.format(Locale.ROOT, Depo.APK, v), o, 200L << 20, n -> { t[0] += n; il.ol(t[0], Math.max(t[0] + 1, 20L << 20)); }); }
+                Kurulum.baslat(this, f);
+                bildir("{\"k\":\"kur\"}");
+            } catch (Exception e) { bildir("{\"k\":\"hata\",\"m\":\"İndirilemedi, bağlantını denetle\"}"); } finally { f.delete(); }
+        });
     }
 
     private static final class Sinirli extends InputStream {
@@ -223,7 +238,12 @@ public final class Oyun extends Activity {
 
     @Override protected void onPause() { super.onPause(); web.onPause(); }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); tamEkran(); }
+    @Override protected void onResume() {
+        super.onResume(); web.onResume(); tamEkran();
+        if (!izinBekliyor) return;
+        izinBekliyor = false;
+        if (getPackageManager().canRequestPackageInstalls()) apkKur(); else bildir("{\"k\":\"hata\",\"m\":\"Kurma izni verilmedi, yeni sürüm kurulmadı\"}");
+    }
 
     @Override protected void onDestroy() {
         if (acik == this) acik = null;
