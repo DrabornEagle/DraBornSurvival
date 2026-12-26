@@ -24,7 +24,7 @@ jobs:
       - name: Eski sürüm taklidi (başlatıcı bunu GitHub'daki güncel sürüme yükseltmeli)
         run: node tools/test/eskit.mjs
       - name: Deneme APK'sı
-        run: gradle -p android assembleRelease lintRelease --console=plain
+        run: gradle -p android assembleRelease assembleDebug lintRelease --console=plain
       - name: Taklitçi için KVM izni
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

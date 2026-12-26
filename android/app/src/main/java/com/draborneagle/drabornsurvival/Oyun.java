@@ -75,6 +75,7 @@ public final class Oyun extends Activity {
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void kur() {
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(18, 10, 28));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
