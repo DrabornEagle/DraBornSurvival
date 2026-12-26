@@ -113,8 +113,10 @@ Oyun telefondan geliştirilebilir. Bir dosyayı GitHub'da değiştirmen yeterli;
 
 | Sır | Değeri |
 |---|---|
-| `DBS_KEYSTORE_BASE64` | Anahtar dosyasının base64 hâli |
+| `DBS_KEYSTORE_BASE64` | Sana verilen `DBS_KEYSTORE_BASE64.txt` dosyasındaki metnin tamamı |
 | `DBS_KEYSTORE_PASSWORD` | Anahtarın parolası |
+
+Sonra *Actions → Android → Run workflow* de. Denemeler geçince APK, Releases sayfasında yayınlanır; sonraki sürümlerde bunu kendisi yapar.
 
 Anahtar dosyasını bu depoya **asla** koyma. Kaybolursa yüklü uygulamalar güncellenemez.
 

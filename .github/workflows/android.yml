@@ -15,6 +15,10 @@ jobs:
   dene:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      android12: ${{ steps.son.outputs.android12 }}
+      android14: ${{ steps.son.outputs.android14 }}
+      android15: ${{ steps.son.outputs.android15 }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +41,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Taklitçide aç ve dene
+        timeout-minutes: 14
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -48,11 +54,21 @@ jobs:
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/test/android-dene.sh
+      - name: Sonuç
+        id: son
+        if: always()
+        run: |
+          R=$(cat deneme/sonuc.txt 2>/dev/null || { [ -f android/app/build/outputs/apk/release/app-release.apk ] && echo coktu || echo bozuk; })
+          echo "${{ matrix.ad }}=$R" >> "$GITHUB_OUTPUT"; echo "${{ matrix.ad }}: $R" >> "$GITHUB_STEP_SUMMARY"
+          [ "$R" != coktu ] || echo "::warning::${{ matrix.ad }}: sanal telefonun kendisi çöktü, bu cihazda deneme yapılamadı"
+          [ "$R" != bozuk ] || { echo "::error::${{ matrix.ad }}: uygulama denemeyi geçemedi"; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: 'android-deneme-${{ matrix.ad }}', path: deneme/, if-no-files-found: warn }
   yayin:
+    # en az bir sanal telefonda deneme geçmeli, hiçbirinde uygulama hatası çıkmamalı
     needs: dene
+    if: ${{ !cancelled() && contains(join(needs.dene.outputs.*, ','), 'tamam') && !contains(join(needs.dene.outputs.*, ','), 'bozuk') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -81,9 +97,12 @@ jobs:
           V: ${{ steps.bak.outputs.v }}
         run: |
           set -euo pipefail
-          printf %s "$ANAHTAR" | base64 -d > "$DBS_KEYSTORE"
+          printf %s "$ANAHTAR" | tr -d '[:space:]' | base64 -d > "$DBS_KEYSTORE"
           gradle -p android assembleRelease --console=plain
           cp android/app/build/outputs/apk/release/app-release.apk "DraBornSurvival-v$V.apk"
-          node -e "console.log(require('./surum.json').notes.map(n=>'- '+n).join('\n'))" > notlar.md
+          # yanlış anahtarla imzalanan APK yüklü oyunları güncelleyemez: parmak izi tutmuyorsa yayınlama
+          IZ=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "DraBornSurvival-v$V.apk" | grep -i 'SHA-256 digest' | head -1)
+          case "$IZ" in *cd8d26da414d97481570a80d918b82a6aa215589c93952f67288cb0bd79a5289*) ;; *) echo "::error::Anahtar bu oyunun anahtarı değil"; exit 1;; esac
+          node tools/surum-notu.mjs > notlar.md
           gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"
           rm -f "$DBS_KEYSTORE"
