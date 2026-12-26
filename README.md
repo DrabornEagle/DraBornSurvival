@@ -1,6 +1,6 @@
 <p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: Dişli Ay’ın önünde Dünyayutan kılıcıyla bir şövalye, arkasında Oburgök" width="100%"></a></p>
 
-<h3 align="center">Dişli ayın altında, dostlarınla hayatta kal.</h3>
+<h3 align="center">Aksamları Dikkatli ol, dostlarınla hayatta kal.</h3>
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
