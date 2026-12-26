@@ -18,7 +18,7 @@ export function birlestir(P: { o: Orgu; bone?: number; boya?: Boya; ayna?: boole
 }
 const C = new Map<string, Model>();
 export function pisik(k: string, yedek: string): Model { let m = C.get(k); if (m) return m; const o = orgu(L.has(k) ? k : yedek), e = o.kay, idx: Record<string, number> = {}; const bones = e.b!.map((b: any[], i: number) => { idx[b[0]] = i; return { n: b[0], p: b[1], o: [b[2], b[3], b[4]] }; }); m = { ...birlestir([{ o }]), bones, idx, h: e.h!, r: e.r! }; C.set(k, m); return m; }
-export const creature = (k: string) => pisik('c_' + k, 'c_curuk'); export const weapon = (kind: string, tier: number) => pisik(L.has('w_' + kind) ? 'w_' + kind : 'w_' + kind + tier, 'w_sword' + tier); export const itemModel = (k: string) => pisik('i_' + k, 'i_stick'); export const blockModel = (k: string) => pisik('b_' + k, 'b_crate');
+export const creature = (k: string) => pisik(k === 'disliay' ? 'c_ay' : 'c_' + k, 'c_curuk'); export const weapon = (kind: string, tier: number) => pisik(L.has('w_' + kind) ? 'w_' + kind : 'w_' + kind + tier, 'w_sword' + tier); export const itemModel = (k: string) => pisik('i_' + k, 'i_stick'); export const blockModel = (k: string) => pisik('b_' + k, 'b_crate');
 export const WS = .04;
 /** eldeki/yerdeki blok: köşeleri hafif pahlı, yüzü 3×3 tonlu küp */
 export function kup(c: number[], e: number, ust: number[] | null): Model {
