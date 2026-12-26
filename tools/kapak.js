@@ -1,0 +1,9 @@
+// Kapak resmi: node tools/play.mjs tools/kapak.js 1920 1080 (çıktı kapak.png)
+const TM=.93,PX=-120,PZ=25,BO=1,CD=3.7,CR=.15,CH=.6,BD=56,BS=-43,CP=.3,CA=.26,FV=70,HY=-.3,LT=[[-3.4,2.6,1.6,8,'#ffc58a',.75],[1.6,-2.2,2.4,7,'#ff3b4e',.7]],NM='kapak';
+const NM_=b=>/leaves|log|vine/.test(BL[b]?.key||'');await boot({cls:'sovalye',fun:true,sec:1200*TM,q:'yuksek'});const g=G,me=g.me;g.god=true;await tp(PX,PZ);await settle(30);step(2);const md=g.sky.moonDir;const yaw=Math.atan2(-md.x,-md.z);const cx=-Math.sin(yaw),cz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+me.cy=yaw+CA;me.cp=.2;const p=me.p.clone();const R0=E.render;E.render=()=>{};step(2);if(BO){const x=p.x+cx*BD+rx*BS,z=p.z+cz*BD+rz*BS;g.summon('oburgok',x,g.w.ground(x,z)+.1,z,5);for(let i=0;i<60;i++){me.p.copy(p);me.v.set(0,0,0);me.cy=yaw+CA;step(1,.08);}}
+let nT=0;for(let f=-8;f<70;f++)for(let r=-46;r<=46;r++){if(Math.abs(r)>12+Math.max(0,f)*.95)continue;const X=Math.floor(p.x+cx*f+rx*r),Z=Math.floor(p.z+cz*f+rz*r);for(let y=Math.floor(p.y)-6;y<p.y+34;y++){const b=g.w.id(X,y,Z);if(b&&NM_(b)){g.w.set(X,y,Z,0);nT++;}}}for(let i=0;i<90&&nT;i++){g.w.update(p.x,p.y,p.z,.05);await new Promise(r=>setTimeout(r,25));}
+const at=(f,r,u)=>[p.x+cx*f+rx*r,p.y+u,p.z+cz*f+rz*r];const c0=at(-CD,CR,CH);
+for(const [f,r,u,rad,col,k] of LT){const q=at(f,r,u);g.fx.light(q[0],q[1],q[2],rad,col,99,k);}
+g.fx.lights.sort?.(()=>0);E.render=R0;const old=R0.bind(E);E.render=(dt)=>{const c=E.cam;g.outline.visible=false;c.position.set(c0[0],c0[1],c0[2]);c.rotation.order='YXZ';c.rotation.set(CP,yaw+CA,0);c.fov=FV;c.updateProjectionMatrix();c.updateMatrixWorld();return old(dt);};
+for(let i=0;i<4;i++){me.p.copy(p);me.v.set(0,0,0);me.yaw=yaw+HY;step(1,.03);}document.getElementById('ov').style.display='none';await snap(NM);const bo=[...g.mobs.values()].find(m=>m.boss);return [p.y,yaw,md.y,bo&&[(bo.p.x-p.x)*cx+(bo.p.z-p.z)*cz,(bo.p.x-p.x)*rx+(bo.p.z-p.z)*rz,bo.p.y-p.y,bo.intro,bo.dead]];
