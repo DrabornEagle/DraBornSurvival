@@ -27,8 +27,8 @@ import java.util.Set;
  * değişen dosyalar GitHub'dan iner, SHA-256 ile doğrulanır ve hepsi tamamlanınca tek adımda etkinleşir.
  */
 final class Depo {
-    static final String KAYNAK = "https://raw.githubusercontent.com/DrabornEagle/DraBornSurvival/HEAD/dist/";
-    static final String APK = "https://github.com/DrabornEagle/DraBornSurvival/releases/download/v%1$s/DraBornSurvival-v%1$s.apk";
+    static final String KAYNAK = BuildConfig.KOK + "dist/";
+    static final String APK = BuildConfig.KOK + "apk/DraBornSurvival-v%1$s.apk";
     private static final int ENFAZLA = 64 << 20;
 
     interface Ilerleme { void ol(long done, long total); }
@@ -142,6 +142,13 @@ final class Depo {
                 while ((n = in.read(b)) > 0) { t += n; if (t > sinir) throw new IOException("dosya çok büyük"); o.write(b, 0, n); if (adim != null) adim.ol(n); }
             }
         } finally { c.disconnect(); }
+    }
+
+    /** Yeni uygulama dosyası yayınlanmış mı: sürüm numarası APK'dan önce artmışsa kullanıcıya boş indirme sunma */
+    static boolean varMi(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(8000); c.setReadTimeout(20000); c.setRequestMethod("HEAD");
+        try { return c.getResponseCode() == 200; } finally { c.disconnect(); }
     }
 
     static String onalti(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }

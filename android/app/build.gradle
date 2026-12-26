@@ -17,8 +17,10 @@ android {
         applicationId 'com.draborneagle.drabornsurvival'
         minSdk 26
         targetSdk 35
-        versionCode surum.code
-        versionName surum.version
+        // -P değerleri yalnız denemede: uygulamanın kendi kendini yeni APK'ya yükseltmesi yerel sunucuyla sınanır
+        versionCode((findProperty('dbsKod') ?: surum.code) as int)
+        versionName((findProperty('dbsSurum') ?: surum.version) as String)
+        buildConfigField 'String', 'KOK', "\"${findProperty('dbsKok') ?: 'https://raw.githubusercontent.com/DrabornEagle/DraBornSurvival/HEAD/'}\""
     }
     signingConfigs {
         yayin {

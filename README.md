@@ -4,7 +4,7 @@
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
-<a href="https://github.com/DrabornEagle/DraBornSurvival/releases/latest"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
+<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.1.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
 </p>
 
 <p align="center">
@@ -116,7 +116,7 @@ Oyun telefondan geliştirilebilir. Bir dosyayı GitHub'da değiştirmen yeterli;
 | `DBS_KEYSTORE_BASE64` | Sana verilen `DBS_KEYSTORE_BASE64.txt` dosyasındaki metnin tamamı |
 | `DBS_KEYSTORE_PASSWORD` | Anahtarın parolası |
 
-Sonra *Actions → Android → Run workflow* de. Denemeler geçince APK, Releases sayfasında yayınlanır; sonraki sürümlerde bunu kendisi yapar.
+Sonra *Actions → Android → Run workflow* de. Denemeler geçince APK, `apk/` klasörüne ve Releases sayfasına konur; sonraki sürümlerde bunu kendisi yapar. Sır eklemezsen imzalı APK dosyasını `apk/` klasörüne elle koyman yeterli: yüklü uygulamalar oradan güncellenir.
 
 Anahtar dosyasını bu depoya **asla** koyma. Kaybolursa yüklü uygulamalar güncellenemez.
 

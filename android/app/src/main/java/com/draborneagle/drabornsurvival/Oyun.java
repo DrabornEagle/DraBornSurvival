@@ -163,7 +163,7 @@ public final class Oyun extends Activity {
             is.execute(() -> {
                 try {
                     JSONObject u = depo.bak();
-                    if (u != null && u.getInt("code") > BuildConfig.VERSION_CODE) {
+                    if (u != null && u.getInt("code") > BuildConfig.VERSION_CODE && u.getString("version").matches("[0-9.]{3,16}") && Depo.varMi(String.format(Locale.ROOT, Depo.APK, u.getString("version")))) {
                         yeniApk = u.getString("version");
                         bildir(new JSONObject().put("k", "apk").put("ver", yeniApk).toString());
                     } else if (u != null) { depo.guncelle(u, ilerleme()); bildir("{\"k\":\"yeni\"}"); return; }

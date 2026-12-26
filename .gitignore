@@ -16,3 +16,4 @@ android/app/src/main/assets/oyun/
 anahtar.properties
 *.apk
 *.p12
+!apk/*.apk

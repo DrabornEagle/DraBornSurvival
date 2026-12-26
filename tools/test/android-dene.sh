@@ -23,6 +23,13 @@ tail -1 deneme/surumler.txt | grep -q 'eskisurum' && { echo 'GÜNCELLEME İNMED�
 grep -E 'FATAL|Uncaught' deneme/kayit1.txt && s=1
 neden 1; a uninstall $P > /dev/null; a logcat -c; a logcat -b events -c; canli
 timeout 120 adb install -r android/app/build/outputs/apk/debug/app-debug.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 420 node tools/test/android-oyna.mjs || { s=1; canli; }
+# uygulama kendi kendini yeni APK'ya yükseltebiliyor mu; kayıtlar korunuyor mu
+a uninstall $P > /dev/null; (cd deneme-apk && exec python3 -m http.server 8790 > /dev/null 2>&1) & SRV=$!
+timeout 120 adb install -r deneme-apk/eski.apk && a shell appops set $P REQUEST_INSTALL_PACKAGES allow && a shell am start -W -n $P/.Oyun && timeout -k 5 240 node tools/test/android-yukselt.mjs || { s=1; canli; }
+kill $SRV
+# art arda soğuk açılış: oyun hiçbirinde kendiliğinden kapanmamalı
+for t in 1 2 3 4 5; do canli; a shell am force-stop $P; a logcat -c; a shell am start -W -n $P/.Oyun > /dev/null; for i in $(seq 1 30); do a logcat -d -s chromium | grep -q 'hazır' && break; sleep 1; done; sleep 4
+  if [ -n "$(a shell pidof $P)" ] && a shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' | grep -q $P; then echo "✓ soğuk açılış $t"; else echo "✗ soğuk açılış $t: oyun kapandı"; neden "acilis$t"; s=1; fi; done
 canli; a logcat -d | grep -iE 'chromium|AndroidRuntime' | tail -300 > deneme/kayit2.txt; grep -E 'FATAL|Uncaught' deneme/kayit2.txt && s=1
 neden 2
 [ $s = 0 ] && echo tamam > deneme/sonuc.txt || echo bozuk > deneme/sonuc.txt

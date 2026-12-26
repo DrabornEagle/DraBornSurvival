@@ -35,13 +35,19 @@ jobs:
       - name: Eski sürüm taklidi (başlatıcı bunu GitHub'daki güncel sürüme yükseltmeli)
         run: node tools/test/eskit.mjs
       - name: Deneme APK'sı
-        run: gradle -p android assembleRelease assembleDebug lintRelease --console=plain
+        run: |
+          O=android/app/build/outputs/apk; mkdir -p deneme-apk/apk deneme-apk/dist
+          K=-PdbsKok=http://10.0.2.2:8790/
+          gradle -p android assembleDebug $K -PdbsKod=2 -PdbsSurum=0.1.1 --console=plain; cp $O/debug/app-debug.apk deneme-apk/apk/DraBornSurvival-v0.1.1.apk
+          gradle -p android assembleDebug $K --console=plain; cp $O/debug/app-debug.apk deneme-apk/eski.apk
+          node -e 'const f=require("fs"),v=JSON.parse(f.readFileSync("dist/version.json"));v.code=2;v.version="0.1.1";v.build="yeniapk";f.writeFileSync("deneme-apk/dist/version.json",JSON.stringify(v))'
+          gradle -p android assembleRelease assembleDebug lintRelease --console=plain
       - name: Taklitçi için KVM izni
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Taklitçide aç ve dene
-        timeout-minutes: 14
+        timeout-minutes: 18
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -103,6 +109,8 @@ jobs:
           # yanlış anahtarla imzalanan APK yüklü oyunları güncelleyemez: parmak izi tutmuyorsa yayınlama
           IZ=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "DraBornSurvival-v$V.apk" | grep -i 'SHA-256 digest' | head -1)
           case "$IZ" in *cd8d26da414d97481570a80d918b82a6aa215589c93952f67288cb0bd79a5289*) ;; *) echo "::error::Anahtar bu oyunun anahtarı değil"; exit 1;; esac
+          mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apk; git diff --cached --quiet || { git commit -m "APK v$V"; git push; }
           node tools/surum-notu.mjs > notlar.md
           gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"
           rm -f "$DBS_KEYSTORE"
