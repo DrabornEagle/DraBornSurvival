@@ -7,7 +7,7 @@ export interface HitO { crit?: boolean; kb?: number; kx?: number; kz?: number; u
 export const angD = (a: number, b: number) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 export abstract class Ent {
   p = V(); v = V(); yaw = 0; vy = 0; hp = 1; max = 1; dead = false; dt_ = 0; r = .4; h = 1.8; rig: Rig; act: Act | null = null; own: boolean; owner = ''; lv = 1; net = { p: V(), yaw: 0, t: 0, v: V(), has: false }; flash = 0; hitB: Record<string, number> = {}; gone = false; time = R() * 20; boss = false; name = ''; col = '#fff'; stag = 0; slowT = 0; stunT = 0; dots: { t: number; d: number; n: number; by: string; c: string }[] = []; tgt: Tgt | null = null; on = false; seenT = 0; shown = 0; iz: number[][] = []; izA = .13; izT = 0; yu = NaN; yv = 0; pz: Float32Array | null = null; sp = 0; lp = V(); grav = 24; fade = 0;
-  constructor(public g: Game, public id: string, public key: string, own: boolean) { this.own = own; this.rig = new Rig(creature(key)); this.rig.u.uDis.value = 1; g.e.scene.add(this.rig.grp); }
+  constructor(public g: Game, public id: string, public key: string, own: boolean, md = key) { this.own = own; this.rig = new Rig(creature(md)); this.rig.u.uDis.value = 1; g.e.scene.add(this.rig.grp); }
   abstract think(dt: number): void; abstract pose(dt: number): void; abstract start(k: string, a: any): void; abstract die(by: string[]): void;
   /** saldırı zaman çizelgesi */
   run(k: string, d: number, q: [number, () => void][], a: any = {}) { this.act = { k, t: 0, d, q: q.sort((x, y) => x[0] - y[0]), a }; }

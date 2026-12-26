@@ -1,10 +1,10 @@
 // Telefon çizim yolu: ışık ve sis köşede hesaplanır, piksel yalnızca doku + kabartma + gölge okur; ton eşleme doğrudan gölgelendiricide yapılır (HDR ara hedef yok, kenarlar MSAA ile temiz)
-import { LAYERS } from '../data/blocks';
+import { GOKK } from './glsl'; import { LAYERS } from '../data/blocks';
 const L = (n: string) => LAYERS.names.indexOf(n) + '.';
 const COM = (p: string) => /*glsl*/`
 precision ${p} float; precision highp int;
 uniform highp mat4 projectionMatrix,viewMatrix,modelMatrix;
-uniform highp float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat;
+uniform highp float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat,uGokk;
 uniform highp vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint,uTint; uniform highp vec4 uPL[8]; uniform highp vec3 uPLc[8]; uniform highp int uPLn; uniform highp vec4 uPull;
 uniform highp sampler2DShadow uSh0; uniform highp mat4 uShM0; uniform mediump sampler2D uNoise;
 highp float h13(highp vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -119,7 +119,7 @@ void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<u
 // ───── gökyüzü ─────
 /** yön köşede hesaplanır; pikselde kalan iş: renk geçişi, güneş, bulut (gece: yıldız, kutup ışığı) */
 export const skyV = 'precision highp float;in vec3 position;out vec3 vD;uniform mat4 uInv;uniform vec3 uEye;void main(){vec4 p=uInv*vec4(position.xy,1.,1.);vD=(p.xyz/p.w-uEye)*.001;gl_Position=vec4(position.xy,1.,1.);}';
-export const skyF = FS + /*glsl*/`in highp vec3 vD;out vec4 o;
+export const skyF = FS + GOKK.replace(/float t=/, 'highp float t=') + /*glsl*/`in highp vec3 vD;out vec4 o;
 void main(){highp vec3 d=normalize(vD);float y=d.y;if(uUnder>.5){o=vec4(outL(vec3(.015,.14,.2)*(.25+length(uAmbS))*(1.+max(y,0.)*2.)),1.);return;}
  float h=max(y,0.);vec3 c=mix(uHor,uZen,1.-exp2(-h*4.9))+uFlashSky*vec3(.6,.7,1.);highp float s=max(dot(d,uSunDir),0.);float s2=s*s,s4=s2*s2,s8=s4*s4;c+=uGlow*(s4*s*.32*(1.-h*.6)+s8*s8*s8*s8*.5);
  if(s>.97&&y>-.03){float day=1.-uNight;c+=(uGlow*pow(s,260.)*1.2+vec3(22.4,17.5,11.2)*smoothstep(.99915,.9996,s))*day;}
@@ -127,4 +127,5 @@ void main(){highp vec3 d=normalize(vD);float y=d.y;if(uUnder>.5){o=vec4(outL(vec
   if(uAurora>.01&&y>.04){highp vec2 u=d.xz/(d.y+.25);float n=texture(uNoise,u*.12+uTime*.004).r;float w=abs(fract(u.y*.35+n*1.6+uTime*.01)-.5);c+=mix(vec3(.1,1.,.6),vec3(.6,.25,1.),smoothstep(.1,.6,y))*smoothstep(.16,0.,w)*uAurora*uNight*smoothstep(.04,.2,y)*.75;}}
  if(y>.015){highp vec2 u=d.xz/(d.y+.09)*.55+uEye.xz*.0006,w=uTime*vec2(.0035,.0016);float n1=texture(uNoise,u*.09+w).r,n=n1*.62+texture(uNoise,u*.27+w*1.8).r*.36,cv=mix(.62,.3,uCloud),a=clamp((n-cv)*5.,0.,1.);a*=a*(3.-2.*a);
   if(a>0.){vec2 sd=uSunDir.xz/(uSunDir.y+.4)*.009;float lt=clamp(.62+(n1-texture(uNoise,u*.09+w+sd).r)*2.6,0.,1.);vec3 cc=mix(uAmbS*.62+uHor*.12,uSunCol*.42+uHor*.35,lt)+uGlow*s8*(1.-a*.6)*.9;cc*=1.-.55*clamp(uCloud*3.33-2.33,0.,1.)*a;c=mix(c,cc,a*clamp(y*6.9-.1,0.,1.)*.93);}}
+ if(uGokk>.01&&y>0.)c+=gokk(d)*uGokk;
  o=vec4(outL(c),1.);}`;
