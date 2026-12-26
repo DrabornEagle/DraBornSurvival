@@ -1,0 +1,149 @@
+<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: dişli ayın altında bir şövalye, arkasında Oburgök" width="100%"></a></p>
+
+<h3 align="center">Dişli ayın altında, dostlarınla hayatta kal.</h3>
+
+<p align="center">
+<a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
+<a href="https://github.com/DrabornEagle/DraBornSurvival/releases/latest"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
+</p>
+
+<p align="center">
+<img src="https://img.shields.io/github/v/release/DrabornEagle/DraBornSurvival?label=s%C3%BCr%C3%BCm&color=ff6a36&labelColor=241236&style=for-the-badge" alt="Son sürüm">
+<img src="https://img.shields.io/github/actions/workflow/status/DrabornEagle/DraBornSurvival/derle.yml?label=derleme&labelColor=241236&style=for-the-badge" alt="Derleme durumu">
+<img src="https://img.shields.io/badge/Three.js-0.188-39d6b0?labelColor=241236&style=for-the-badge" alt="Three.js 0.188">
+<img src="https://img.shields.io/badge/Android-8.0%2B-7dd957?labelColor=241236&style=for-the-badge" alt="Android 8.0 ve üstü">
+<img src="https://img.shields.io/badge/%C3%A7evrimi%C3%A7i-Cloudflare-ffb02e?labelColor=241236&style=for-the-badge" alt="Çevrimiçi sunucu Cloudflare üzerinde">
+</p>
+
+DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatta kalma RPG'si. Gündüz topla, üret ve inşa et. Akşam ocağına dön, çünkü ay her gece biraz daha yaklaşıyor. Dünyası, yaratıkları, dokuları, müzikleri ve voksel motoru bu oyun için sıfırdan yapıldı.
+
+> Web sayfası açılmazsa aynı oyunun yedek adresi: **https://drabornsurvival.draborneagle.workers.dev**
+
+<img src="docs/b-diyar.webp" alt="Diyar" width="100%">
+
+4 kilometrekarelik diyarda 11 iklim var: çiçekli ova, kehribar koru, yağmur ormanı, mor mantar vadisi, kum denizi, kızıl kanyon, volkan, donuk dağlar ve ötesi. Yerin altında kristal mağaraları, yolların üstünde kamplar ve kadim kuleler seni bekler.
+
+<table>
+<tr><td width="50%"><img src="docs/koy.webp" alt="Ejder Ocağı köyü"></td><td width="50%"><img src="docs/magara.webp" alt="Kristal mağarası"></td></tr>
+<tr><td align="center"><b>Ejder Ocağı</b>, ana köyün</td><td align="center"><b>Kristal mağaraları</b></td></tr>
+<tr><td><img src="docs/kum.webp" alt="Gün batımında Altın Kum Denizi"></td><td><img src="docs/kanyon.webp" alt="Kızıl Kanyon"></td></tr>
+<tr><td align="center"><b>Altın Kum Denizi</b></td><td align="center"><b>Kızıl Kanyon</b> ve Gök Yarası</td></tr>
+</table>
+
+<img src="docs/b-kahramanlar.webp" alt="Altı Kahraman" width="100%">
+
+Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, saç, renk ve kesim senin seçimin; takılan zırh karakterin üzerinde görünür.
+
+<table>
+<tr>
+<td align="center" width="16%"><img src="docs/sinif-sovalye.webp" alt="Kor Şövalyesi"><br><b>Kor Şövalyesi</b><br><sub>Öncü, savunma</sub></td>
+<td align="center" width="16%"><img src="docs/sinif-golge.webp" alt="Gölge Pençe"><br><b>Gölge Pençe</b><br><sub>Suikastçı, hız</sub></td>
+<td align="center" width="16%"><img src="docs/sinif-okcu.webp" alt="Fırtına Okçusu"><br><b>Fırtına Okçusu</b><br><sub>Menzil, kontrol</sub></td>
+<td align="center" width="16%"><img src="docs/sinif-bilge.webp" alt="Yıldız Bilgesi"><br><b>Yıldız Bilgesi</b><br><sub>Büyücü, alan</sub></td>
+<td align="center" width="16%"><img src="docs/sinif-yaban.webp" alt="Yaban Ruhu"><br><b>Yaban Ruhu</b><br><sub>Destek, şifa</sub></td>
+<td align="center" width="16%"><img src="docs/sinif-demirci.webp" alt="Rün Demircisi"><br><b>Rün Demircisi</b><br><sub>Ağır, yapı</sub></td>
+</tr>
+</table>
+
+<img src="docs/b-devler.webp" alt="Beş Kadim Dev" width="100%">
+
+<table>
+<tr><td width="130"><img src="docs/dev-buzboynuz.webp" alt="Buzboynuz" width="120"></td><td><b>Buzboynuz</b>, Donuk Taç'ın Bekçisi<br>Hücumundan yana kaç; duvara toslayınca sersemler.</td></tr>
+<tr><td><img src="docs/dev-akrepsah.webp" alt="Akrepşah" width="120"></td><td><b>Akrepşah</b>, Altın Kumların Efendisi<br>Kuma gömülünce gölgesini izle, çıkacağı yerden kaç.</td></tr>
+<tr><td><img src="docs/dev-kozkabuk.webp" alt="Közkabuk" width="120"></td><td><b>Közkabuk</b>, Yürüyen Yanardağ<br>Kabuğa kapanınca uzak dur; boynu uzayınca başına vur.</td></tr>
+<tr><td><img src="docs/dev-vorlun.webp" alt="Vorlun" width="120"></td><td><b>Vorlun</b>, Ay Canavarı<br>İkinci geceden sonra kızıl gözleriyle seni kendi bulur. Uluduğunda koş.</td></tr>
+<tr><td><img src="docs/dev-oburgok.webp" alt="Oburgök" width="120"></td><td><b>Oburgök</b>, Dünya Yutan<br>Blokları da seni de kendine çeker. Bir duvarın ardına saklan, çapa kollarını kır, yere insin.</td></tr>
+</table>
+
+<p align="center"><img src="docs/buz.webp" alt="Buz Tahtı'nda Buzboynuz ile karşılaşma" width="100%"></p>
+
+<img src="docs/b-gece.webp" alt="Dişli Ay" width="100%">
+
+Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaştıkça gökyüzü kızarır, çürükler ve ağcılar uyanır, müzik değişir. Şafakta ay çekilir, gece yaratıkları dağılır.
+
+<img src="docs/b-zanaat.webp" alt="Zanaat ve Harita" width="100%">
+
+<table>
+<tr><td width="50%"><img src="docs/uretim.webp" alt="Üretim penceresi"></td><td width="50%"><img src="docs/harita.webp" alt="Dünya haritası"></td></tr>
+<tr><td>Tezgâh, ocak, simya kazanı ve rün örsünde üret; oyunda 200'den fazla eşya var. Silahını rünlerle +5'e dek güçlendir.</td><td>İklimleri, dev arenalarını, kampları, köyünü ve dostlarını canlı gösteren kabartmalı harita.</td></tr>
+</table>
+
+<img src="docs/b-dostlar.webp" alt="Dostlarınla Oyna" width="100%">
+
+1. Başlatıcıda **Oyna**'ya bas ve hesap aç. E-posta gerekmez; sana verilen kurtarma kodunu sakla.
+2. **Dostlar** sayfasından arkadaşının oyuncu adını ekle.
+3. Arkadaşın çevrimiçi dünyasındayken **Katıl**'a bas. İkiniz de aynı dünyadasınız.
+
+Bir dünyada aynı anda en çok 10 oyuncu olabilir. Hesaplar, dostluklar ve ortak dünyalar oyunun kendi Cloudflare sunucusunda durur. Misafir olarak tek başına, çevrimdışı da oynayabilirsin.
+
+<img src="docs/b-eglence.webp" alt="Eğlence Modu" width="100%">
+
+<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini değiştir, ayı üstüne indir.</td></tr></table>
+
+<img src="docs/b-baslatici.webp" alt="Başlatıcı" width="100%">
+
+<img src="docs/baslatici.webp" alt="Oyunun başlatıcı ekranı" width="100%">
+
+Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen dosyaları indirir, her birini SHA-256 ile doğrular ve sonra oyunu açar. Bozuk ya da yarım inen güncelleme kurulmaz, çalışan sürüm yerinde kalır. Android'de uygulamanın kendisi yenilenirse yeni APK'yı da başlatıcı önerir.
+
+<img src="docs/b-tuslar.webp" alt="Tuşlar" width="100%">
+
+| Bilgisayar | Ne yapar | Telefon |
+|---|---|---|
+| `W A S D`, `Shift` | Yürü, koş | Ekranın sol yarısını sürükle |
+| `Boşluk` | Zıpla, havadayken süzül | Zıpla düğmesi |
+| `Sol tık` | Vur, kaz, ağaç kes | Kılıç düğmesi |
+| `Q`, `Ctrl` | Yuvarlan, kalkanla koru | Yuvarlan ve kalkan düğmeleri |
+| `Z X C V` | Dört yetenek | Yetenek düğmeleri |
+| `E`, `F` | Etkileş, hızlı iksir | El ve kalp düğmeleri |
+| `I K J P M O` | Çanta, üretim, görev, karakter, harita, dostlar | Üstteki simgeler |
+
+<img src="docs/b-gelistirme.webp" alt="Geliştirme" width="100%">
+
+Oyun telefondan geliştirilebilir. Bir dosyayı GitHub'da değiştirmen yeterli; derlemeyi, denemeyi ve yayını GitHub Actions yapar.
+
+| İş akışı | Ne zaman çalışır | Ne yapar |
+|---|---|---|
+| **Oyunu derle** | Her gönderimde | Tipleri ve testleri denetler, `dist/` klasörünü yeniler. Başlatıcılar yeni sürümü buradan alır. |
+| **Android** | Uygulama değişince ya da elle | APK'yı derler, sanal bir Android telefonda açıp dener. Aşağıdaki sırlar varsa imzalı sürümü yayınlar. |
+
+**Yeni sürüm çıkarmak:** `surum.json` içindeki `version` değerini artır, `notes` satırlarını yaz. Yalnız oyun değiştiyse bu kadar. Android uygulamasının kendisi değiştiyse `code` sayısını da bir artır.
+
+**İmzalı APK'nın kendiliğinden yayınlanması için** depo ayarlarından *Secrets and variables → Actions* bölümüne iki sır ekle:
+
+| Sır | Değeri |
+|---|---|
+| `DBS_KEYSTORE_BASE64` | Anahtar dosyasının base64 hâli |
+| `DBS_KEYSTORE_PASSWORD` | Anahtarın parolası |
+
+Anahtar dosyasını bu depoya **asla** koyma. Kaybolursa yüklü uygulamalar güncellenemez.
+
+<details>
+<summary><b>Bilgisayarda çalıştırmak</b></summary>
+
+```bash
+npm ci
+npm run dev      # derler ve http://localhost:8080 adresinde açar
+npm run check    # tip denetimi
+npm test         # sunucu, oyun verisi ve dünya testleri
+```
+
+</details>
+
+<details>
+<summary><b>Klasörler</b></summary>
+
+| Klasör | İçindekiler |
+|---|---|
+| `client/src` | Oyun: voksel motoru, çizim, dünya üretimi, dövüş, devler, arayüz |
+| `server/src` | Çevrimiçi sunucu: hesaplar, dostlar, ortak dünyalar (Cloudflare Workers) |
+| `android` | Android uygulaması ve güncelleyici |
+| `tools` | Derleme, doku, müzik, ses, simge ve kapak üreticileri; denemeler |
+| `dist` | Yayındaki oyun. Elle değiştirme, derleme üretir. |
+
+</details>
+
+---
+
+<p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), FluidR3 GM ses bankası (MIT). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
+<p align="center"><b>DrabornEagle</b> · <a href="https://www.draborneagle.com">draborneagle.com</a></p>

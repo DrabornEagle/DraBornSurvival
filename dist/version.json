@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "code": 1,
- "build": "d0766a19",
+ "build": "baf5b6d2",
  "notes": [
   "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
   "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
@@ -12,12 +12,12 @@
  ],
  "files": {
   "app.css": {
-   "h": "7baa2e4e1c63d92ae9816cc07f0dffd9e68b7bf3763a2b65eaa8629f4b8b7734",
-   "s": 31050
+   "h": "9021e82246be74f6f423ec08b9df9446829341cc84edc22e4fd634167ed05b72",
+   "s": 30200
   },
   "app.js": {
-   "h": "1d4ee217254f7a119586f30b1ddd0e76b715fbdbc02763bdd72e43137b097310",
-   "s": 1024233
+   "h": "7897b406c2e82f65542ff066f81b20f5b387f3f9d4788ab70c0361a1c1425a09",
+   "s": 1024275
   },
   "audio/boss_moon.mp3": {
    "h": "f70c5c2551aef661fa55728ef849144bc3f79acb19e3a272c64330baaa8b6142",
@@ -79,21 +79,13 @@
    "h": "6af731fd20fed6c904bb21bf6d0a86e4a75448ef4392cc52137b75069cd647c2",
    "s": 14024
   },
-  "font/skranji-latin-400.woff2": {
-   "h": "5e7972cf2c2e296e4cc41a8eb91b4b8c7c78926ae22cee9d7495abde0b59c4df",
-   "s": 67348
+  "font/drabornbaslik-400.woff2": {
+   "h": "4fc9077f47f1fe5ca9218466b110d261866f4d3badf56f9fb3b174ef44726944",
+   "s": 67528
   },
-  "font/skranji-latin-700.woff2": {
-   "h": "61650ffd2c4fc4c383f5e9244746ecb7e65df3a000c67b078d7fdee37bc5690a",
-   "s": 67260
-  },
-  "font/skranji-latin-ext-400.woff2": {
-   "h": "a09bb0bee35dd53087b7bfd959e84e4cad0fe312834d2ffb61818a469acf48b0",
-   "s": 11168
-  },
-  "font/skranji-latin-ext-700.woff2": {
-   "h": "2dd130c8ed0a16e60611e08bd8221a3488efbd6d641847e9b04c40e3f621c94c",
-   "s": 11496
+  "font/drabornbaslik-700.woff2": {
+   "h": "5c963d28eab96c40a7f8a8343ec62eb199b732c267005965e778fd5381405ade",
+   "s": 67472
   },
   "img/albedo.webp": {
    "h": "66c719f4343b30b1945f07dbdd1bbd266f091eb14fc2d61e50bf53914b520ff9",
@@ -132,8 +124,12 @@
    "s": 2824554
   },
   "index.html": {
-   "h": "8abba175945d2d7747d1a813373cdea0053e8e91d103901659edb8c7e63cb46a",
+   "h": "e01cd47de7b079dde364e4bba555807e7da0ad030213ff0cc02194f9be7454bf",
    "s": 2159
+  },
+  "lisanslar.txt": {
+   "h": "70bd4f069ccd1b8da2ad74bc6b7669519b80b3fc5ee5fa1f55ed6e0e48a2f224",
+   "s": 12579
   },
   "manifest.webmanifest": {
    "h": "1548295be40b04e020b8f35f97e2332fab83266d3a89f37283da3223099be780",
