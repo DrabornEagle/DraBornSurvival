@@ -1,7 +1,7 @@
 {
  "version": "0.3.0",
  "code": 3,
- "build": "035d2d99",
+ "build": "15404a4b",
  "notes": [
   "Kahramanlar baştan yontuldu, zırhları katman katman",
   "Devler ve canavarlar destansı yeni bedenlerinde",
@@ -12,12 +12,12 @@
  ],
  "files": {
   "app.css": {
-   "h": "04cbafee77d3f3b6709358b7d077f18b694e6ee3442d0c2f30efac336da0122f",
-   "s": 54714
+   "h": "1bd2a5ae9fa04aeef400cef36113353476c5608efb64c5319c27123c0b173e16",
+   "s": 55135
   },
   "app.js": {
-   "h": "3d93a4fde04bdcd6daa4f1127abaf45ee1f4b8231404cdda229d775031352f33",
-   "s": 1038687
+   "h": "c3250eb4648a54347272fe1199e0f1e3449be31494ec70d85054cf72178192cf",
+   "s": 1038760
   },
   "audio/boss_moon.mp3": {
    "h": "f70c5c2551aef661fa55728ef849144bc3f79acb19e3a272c64330baaa8b6142",
