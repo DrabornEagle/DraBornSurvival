@@ -214,17 +214,16 @@ def desert():
     s.ezgi('obo', m, 4, 0, 84, .98); s.ezgi('solo', m, 12, 0, 84); s.ezgi('kla', m, 20, 0, 76, .98); s.ezgi('cel', m, 20, -1, 62); s.ezgi('kem', m, 28, 1, 76); s.ezgi('obo', m, 28, 0, 72, .98)
     return s.cal('desert', {'konz': dict(db=-23, sal=.3), 'celz': dict(db=-22, sal=.4, pan=.25), 'per2': dict(db=-25, sal=.4, pan=-.15), 'tef': dict(db=-42, sal=.4, pan=.3, tiz=-6), 'viyt': dict(db=-31, sal=.6), 'viyz': dict(db=-28, sal=.5, pan=-.3), 'obo': dict(db=-20.5, sal=.55), 'solo': dict(db=-21.5, sal=.6, pan=-.1), 'kla': dict(db=-23, sal=.5, pan=.1), 'cel': dict(db=-27, sal=.5, pan=.25), 'kem': dict(db=-23, sal=.6, pan=-.2)}, 2.2, -18.5, .5, '128k')
 def cave():
-    """Mağara: si frigyen; derin yaylar, damlayan marimba, uzak çan"""
+    """Mağara: si frigyen; derin yaylar, damlayan marimba"""
     s = Eser(60, 22); g = s.rng.__class__(__import__('numpy').random.PCG64(5)); D = [59, 60, 62, 64, 66, 67, 69, 71, 72, 74]
     for i in range(22):
         c = ['Bm', 'Bm', 'C', 'Bm', 'G', 'F#m', 'C', 'Bm'][i % 8]; s.tut('celp', c, i, 1, 2, 50, 1, (0, 2)); s.tut('viyp', c, i, 1, 3, 44); s.nota('kon', nt('B1'), s.t(i), s.v * s.b, 58)
         for k in range(int(g.integers(2, 5))): s.nota('mar', D[int(g.integers(10))] + 12 * int(g.integers(0, 2)), s.t(i, float(g.choice([0, .5, 1, 1.5, 2, 2.75, 3.5]))), 1, 40 + int(g.integers(28)))
-        if i % 4 == 2: s.nota('can', nt('F#4'), s.t(i, 1), 4, 46)
         if i % 2 and i > 5: s.nota('arp', akor(c, 4)[i % 3], s.t(i, 2), 3, 50); s.nota('arp', akor(c, 5)[(i + 1) % 3], s.t(i, 2.5), 3, 44)
         if i % 4 == 3: s.tut('insano', c, i, 1, 3, 46)
         if i % 8 == 5: s.davul(s.t(i), .45, -4)
     s.ezgi('solo', 'F#4:3 G4:1 | F#4:2 D4:2 | E4:4 | D4:2 B3:2', 12, 0, 58); s.ezgi('kla', 'B3:3 C4:1 | B3:4 | G3:2 A3:2 | B3:4', 4, 0, 56)
-    return s.cal('cave', {'celp': dict(db=-25, sal=.7, pan=.2), 'viyp': dict(db=-29, sal=.7, pan=-.2), 'kon': dict(db=-25, sal=.5), 'mar': dict(db=-25, sal=.9, gen=1.3), 'can': dict(db=-33, sal=1), 'arp': dict(db=-27, sal=.8, pan=-.3), 'insano': dict(db=-29, sal=.9), 'dav': dict(db=-25, sal=.8), 'solo': dict(db=-25, sal=.8, pan=-.1), 'kla': dict(db=-25, sal=.8, pan=.15)}, 4.2, -20, .7, '128k')
+    return s.cal('cave', {'celp': dict(db=-25, sal=.7, pan=.2), 'viyp': dict(db=-29, sal=.7, pan=-.2), 'kon': dict(db=-25, sal=.5), 'mar': dict(db=-25, sal=.9, gen=1.3), 'arp': dict(db=-27, sal=.8, pan=-.3), 'insano': dict(db=-29, sal=.9), 'dav': dict(db=-25, sal=.8), 'solo': dict(db=-25, sal=.8, pan=-.1), 'kla': dict(db=-25, sal=.8, pan=.15)}, 4.2, -20, .7, '128k')
 def win():
     """Zafer: kısa borazan"""
     s = Eser(112, 5); s.ezgi('trp', 'D4:.33 D4:.33 D4:.34 A4:1 G4:.5 A4:.5 | D5:4', 0, 0, 104, 1, (12,)); s.ezgi('kor', 'F#3:1 A3:1 B3:.5 C#4:.5 | F#4:4', 0, 0, 100) ; s.ezgi('trb', 'D3:1 D3:1 G3:1 | D3:4', 0, 0, 98, 1, (7,)); s.tut('kem', 'D', 1, 1, 5, 96); s.tut('insan', 'D', 1, 1, 4, 88)

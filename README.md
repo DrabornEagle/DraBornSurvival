@@ -72,6 +72,25 @@ Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaşt�
 
 <table><tr><td width="130"><img src="docs/dev-disliay.webp" alt="Dişli Ay" width="120"></td><td><b>Dişli Ay</b>, Geceyi Isıran<br>Eğlence modunda çağırırsan hava akşama döner ve ay üstüne iner. Isırığından yana kaç: dişi toprağa saplanır, o an vur.</td></tr></table>
 
+Gökte her akşam başka bir ay olabilir. Dişli Ay'ın altı akrabası daha var; yedi gecede yedisi de karışık sırayla doğar ve göğü, ışığı, havayı kendi rengine boyar.
+
+<table>
+<tr>
+<td align="center" width="16%"><img src="docs/dev-ay-buz.webp" alt="Buzdiş"><br><b>Buzdiş</b><br><sub>Yerden buz dikenleri yürütür.</sub></td>
+<td align="center" width="16%"><img src="docs/dev-ay-alev.webp" alt="Kordiş"><br><b>Kordiş</b><br><sub>Gökten kor yağdırır.</sub></td>
+<td align="center" width="16%"><img src="docs/dev-ay-kum.webp" alt="Kumdiş"><br><b>Kumdiş</b><br><sub>Üç kum hortumu salar.</sub></td>
+<td align="center" width="16%"><img src="docs/dev-ay-lav.webp" alt="Lavdiş"><br><b>Lavdiş</b><br><sub>Tepesinden lav püskürtür.</sub></td>
+<td align="center" width="16%"><img src="docs/dev-ay-firtina.webp" alt="Gökdiş"><br><b>Gökdiş</b><br><sub>Koşanın önüne yıldırım indirir.</sub></td>
+<td align="center" width="16%"><img src="docs/dev-ay-kuf.webp" alt="Küfdiş"><br><b>Küfdiş</b><br><sub>Zehirli spor torbaları patlatır.</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/lavdis.webp" alt="Lavdiş çölde lav püskürtüyor, Kor Şövalyesi karşısında" width="100%"></p>
+
+**Hava da rakibin.** Fırtınada yıldırım düşmeden önce yerde halka belirir. Hortum çevresindekini döndürerek çeker, içine gireni havaya fırlatır. Çölde kum hortumu, dağda kar fırtınası, ovada dolu ve sis var; yağmur dinince gökkuşağı çıkar.
+
+<p align="center"><img src="docs/hortum.webp" alt="Yağmur altında dev bir hortum ve Yıldız Bilgesi" width="100%"></p>
+
 <img src="docs/b-zanaat.webp" alt="Zanaat ve Harita" width="100%">
 
 <table>
@@ -89,7 +108,7 @@ Bir dünyada aynı anda en çok 10 oyuncu olabilir. Hesaplar, dostluklar ve orta
 
 <img src="docs/b-eglence.webp" alt="Eğlence Modu" width="100%">
 
-<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini değiştir, ayı üstüne indir.</td></tr></table>
+<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini ve havayı değiştir, istediğin ayı üstüne indir.</td></tr></table>
 
 <img src="docs/b-baslatici.webp" alt="Başlatıcı" width="100%">
 
@@ -108,6 +127,8 @@ Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen 
 | `Z X C V` | Dört yetenek | Yetenek düğmesi açar, dört düğme çıkar |
 | `E`, `F` | Etkileş, hızlı iksir | El ve kalp düğmeleri |
 | `I K J P M O` | Çanta, üretim, görev, karakter, harita, dostlar | Üstteki simgeler |
+
+Telefonda düğmeler sana göre: **Ayarlar → Düğmeleri taşı** ile her birini sürükleyip yerini, boyutunu ve görünürlüğünü seç.
 
 <img src="docs/b-gelistirme.webp" alt="Geliştirme" width="100%">
 

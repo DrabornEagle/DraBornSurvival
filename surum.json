@@ -1,16 +1,28 @@
 {
-  "version": "0.5.0",
-  "code": 5,
+  "version": "0.6.0",
+  "code": 6,
   "notes": [
-    "Volkarth, Dağ Ezen uyandı: otuz blok boyunda, mor ışınıyla ufku biçer",
-    "Müzik gerçek orkestra kayıtlarıyla yeniden bestelendi: köy, savaş ve dev temaları",
-    "Silah, vuruş, büyü ve canavar sesleri baştan yapıldı, cızırtı giderildi",
-    "Rüzgâr ve yağmur artık tekrar ettiği belli olmadan akar",
-    "Dostlarınla aynı dünyada saat herkeste aynı",
-    "Devler akıcı yürür ve döner, bloklar daha ağır kırılır",
-    "Uç düğmesi yalnız Eğlence modunda, Gizlilik Politikası Ayarlar'da"
+    "Yedi ayrı ay: buz, kor, kum, lav, fırtına ve küf dişli aylar her gece karışık sırayla doğar",
+    "Yeni hava olayları: fırtına, yıldırım, hortum, kum hortumu, dolu, kar fırtınası, sis ve gökkuşağı",
+    "Ayarlar'da Düğmeleri taşı: düğmeleri sürükle, boyutunu ve görünürlüğünü seç",
+    "Ana ekran, launcher ve dev müzikleri yeniden bestelendi: çan sesi yok, daha epik ve modern",
+    "Karakter resmi, can göstergesi ve yetenek simgeleri baştan çizildi",
+    "Aynı netlikte daha akıcı: ormanda çizim yükü beşte bire indi",
+    "Web'de telefonu yan çevirince oyun tam ekran olur"
   ],
   "gecmis": [
+    {
+      "version": "0.5.0",
+      "notes": [
+        "Volkarth, Dağ Ezen uyandı: otuz blok boyunda, mor ışınıyla ufku biçer",
+        "Müzik gerçek orkestra kayıtlarıyla yeniden bestelendi: köy, savaş ve dev temaları",
+        "Silah, vuruş, büyü ve canavar sesleri baştan yapıldı, cızırtı giderildi",
+        "Rüzgâr ve yağmur artık tekrar ettiği belli olmadan akar",
+        "Dostlarınla aynı dünyada saat herkeste aynı",
+        "Devler akıcı yürür ve döner, bloklar daha ağır kırılır",
+        "Uç düğmesi yalnız Eğlence modunda, Gizlilik Politikası Ayarlar'da"
+      ]
+    },
     {
       "version": "0.4.0",
       "notes": [
