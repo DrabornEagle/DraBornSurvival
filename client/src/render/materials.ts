@@ -2,8 +2,9 @@ import * as THREE from 'three'; import { COMMON, LIGHT, GOKK } from './glsl'; im
 const L = (n: string) => LAYERS.names.indexOf(n) + '.';
 // Her malzemenin iki sürümü var: tam (HDR hedef + son geçiş) ve telefon (doğrudan ekrana). Kalite değişince canlı malzemeler yerinde değiştirilir.
 const ALL = new Set<THREE.RawShaderMaterial>(); let LITE = false;
-const wrap = (fs: string) => fs.replace('void main(){', LT.OUT + 'void main_(){') + 'void main(){main_();o.rgb=outL(o.rgb);}';
-const mk = ({ lv, lf, depth, ...o }: any) => { const m: any = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, ...o, uniforms: { ...U, ...(o.uniforms || {}) } }); if (!depth) { m.F = [o.vertexShader, o.fragmentShader]; m.L = [lv || o.vertexShader, lf || wrap(o.fragmentShader)]; if (LITE) [m.vertexShader, m.fragmentShader] = m.L; ALL.add(m); m.addEventListener('dispose', () => ALL.delete(m)); } return m as THREE.RawShaderMaterial; };
+const wrap = (fs: string, opak: boolean) => fs.replace('void main(){', LT.OUT + 'void main_(){') + (opak ? 'void main(){main_();o=cik(o.rgb);}' : 'void main(){main_();o.rgb=outL(o.rgb);}');
+/** opak: karışımsız yazılır, saydamlık kanalı parlama maskesi olur; yarı saydam yüzeyler arkalarındaki parlamayı örter */
+const mk = ({ lv, lf, depth, opak, ...o }: any) => { opak ||= !o.transparent; if (o.transparent && !depth) { if (opak) o.blending = THREE.NoBlending; else if (o.blending !== THREE.AdditiveBlending) Object.assign(o, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }); } const m: any = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, ...o, uniforms: { ...U, ...(o.uniforms || {}) } }); if (!depth) { m.F = [o.vertexShader, o.fragmentShader]; m.L = [lv || o.vertexShader, lf || wrap(o.fragmentShader, opak)]; if (LITE) [m.vertexShader, m.fragmentShader] = m.L; ALL.add(m); m.addEventListener('dispose', () => ALL.delete(m)); } return m as THREE.RawShaderMaterial; };
 export const setLite = (b: boolean) => { if (b === LITE) return; LITE = b; for (const m of ALL as Set<any>) { [m.vertexShader, m.fragmentShader] = b ? m.L : m.F; m.needsUpdate = true; } };
 export const isLite = () => LITE;
 const TV = /*glsl*/`
@@ -13,18 +14,19 @@ uint fc; vec3 dec(out float ao,out vec2 cr){uint a=aD.x;fc=(a>>18)&7u;ao=float((
 export const terrainMat = (leaf: boolean, depth = false, uzak = false) => mk({ depth, lv: LT.terrV(leaf), lf: LT.terrF(leaf ? uzak ? 2 : 1 : 0),
   defines: { ...(leaf ? { LEAF: 1 } : {}) }, side: leaf ? THREE.DoubleSide : THREE.FrontSide,
   vertexShader: COMMON + TV + /*glsl*/`
+const float DT[${LAYERS.names.length}]=float[${LAYERS.names.length}](${LAYERS.dt.map(v => v + '.').join(',')});flat out float vDt;
 flat out uint vA,vB; out vec3 vW; out vec3 vP; out vec2 vC; out vec3 vLt;
 void main(){float ao;vec2 c;vec3 p=dec(ao,c);vec4 w=vec4(p+vec3(float(aD.z&255u)-64.,0.,float((aD.z>>8)&255u)-64.)*16.,1.);
 #ifdef LEAF
  w.xyz+=windOff(w.xyz,.35,0.);
 #endif
- vA=aD.x;vB=aD.y;vW=w.xyz;vP=p;vC=c;vLt=vec3(float((aD.y>>8)&31u)/30.,float((aD.y>>13)&31u)/30.,ao);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ vDt=DT[aD.y&255u];vA=aD.x;vB=aD.y;vW=w.xyz;vP=p;vC=c;vLt=vec3(float((aD.y>>8)&31u)/30.,float((aD.y>>13)&31u)/30.,ao);gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: depth ? COMMON + /*glsl*/`flat in uint vA,vB;in vec3 vP;out vec4 o;uniform sampler2DArray uAlb;void main(){
 #ifdef LEAF
  uint f=(vA>>18)&7u;vec2 uv=f<2u?vec2(vP.z,-vP.y):f<4u?vP.xz:vec2(vP.x,-vP.y);if(texture(uAlb,vec3(uv*.25,float(vB&255u))).a<.45)discard;
 #endif
  o=vec4(1);}` : COMMON + LIGHT + /*glsl*/`
-flat in uint vA,vB; in vec3 vW; in vec3 vP; in vec2 vC; in vec3 vLt; out vec4 o; uniform sampler2DArray uAlb,uSrf;
+flat in float vDt; flat in uint vA,vB; in vec3 vW; in vec3 vP; in vec2 vC; in vec3 vLt; out vec4 o; uniform sampler2DArray uAlb,uSrf,uDet;
 const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 const vec3 FU[6]=vec3[6](vec3(0,0,-1),vec3(0,0,1),vec3(1,0,0),vec3(1,0,0),vec3(1,0,0),vec3(-1,0,0));
 const vec3 FV[6]=vec3[6](vec3(0,1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1),vec3(0,1,0),vec3(0,1,0));
@@ -39,7 +41,10 @@ void main(){uint f=(vA>>18)&7u;float ly=float(vB&255u);vec3 N=FN[f],T,B;vec2 uv;
  vec3 s=texture(uSrf,vec3(uv,ly)).xyz;float em=max(s.z-.52,0.)*2.08;float ro=min(s.z*2.,1.);if(em>0.)ro=.4;
  vec3 c=al.rgb;if(useT)c*=tn*1.32;vec3 bp=floor(vW-N*.5);c*=.93+.14*h13(bp);
  float big=texture(uNoise,vW.xz*.011+vW.y*.009).r;c*=.84+.32*big;
- vec2 nm=(s.xy*2.-1.)*mix(1.15,.35,smoothstep(20.,90.,dist));
+ vec2 nm=(s.xy*2.-1.)*mix(1.2,.35,smoothstep(20.,90.,dist));
+#ifndef LEAF
+ float dk=1.-smoothstep(10.,38.,dist);if(dk>.01){if(abs(vDt-5.)<.5)dk*=.42;vec3 q=texture(uDet,vec3(uv*2.,ly==0.?2.:vDt)).xyz;nm+=(q.yz*2.-1.)*.62*dk;c*=1.+(q.x-.5)*.85*dk;}
+#endif
  vec3 Nm=normalize(N+T*nm.x+B*nm.y);
  // yontulmuş kenar: komşusu boş olan kenarlarda normali dışa kıvır
  uint e=(vA>>25)&15u;float k=smoothstep(60.,14.,dist);if(k>0.){float w=.085;float a0=(e&1u)>0u?smoothstep(w,0.,vC.x):0.,a1=(e&2u)>0u?smoothstep(w,0.,1.-vC.x):0.,b0=(e&4u)>0u?smoothstep(w,0.,vC.y):0.,b1=(e&8u)>0u?smoothstep(w,0.,1.-vC.y):0.;
@@ -53,9 +58,9 @@ void main(){uint f=(vA>>18)&7u;float ly=float(vB&255u);vec3 N=FN[f],T,B;vec2 uv;
  float up=max(N.y,0.);
  if(uSnowA>0.&&up>.5&&vLt.x>.9&&!lav){float sn=smoothstep(1.-uSnowA,1.2-uSnowA,big+.25*s.x);c=mix(c,vec3(.86,.92,1.),sn*.85);}
  if(uWet>0.&&vLt.x>.85&&!lav){float pd=up*smoothstep(.52,.62,texture(uNoise,vW.xz*.06).g)*uWet;c*=1.-.34*uWet*(.4+.6*up);ro=mix(ro,.32,uWet*.6);ro=mix(ro,.04,pd);vec2 rp=vW.xz*3.;vec2 ri=floor(rp);float rt=fract(uTime*1.4+h12(ri));float rd=length(fract(rp)-.5);float rg=sin((rd-rt*.5)*40.)*smoothstep(.12,.0,abs(rd-rt*.5))*(1.-rt);Nm=normalize(mix(Nm,vec3(0,1,0)+vec3(rg*.35,0,rg*.35),pd));}
- float ao=mix(.32,1.,vLt.z*(.55+.45*vLt.z));
+ float ao=mix(.24,1.,vLt.z*(.5+.5*vLt.z));
 #ifdef LEAF
- float ss=.75;ao=mix(.6,1.,ao);
+ float ss=.75;ao=mix(.5,1.,ao);
 #else
  float ss=0.;
 #endif
@@ -94,11 +99,11 @@ export const farMat = () => mk({ lv: LT.farV, lf: LT.farF, vertexShader: COMMON 
 // voxel heykel (karakter, canavar, eşya, model blok)
 export const BONES = 32;
 const EV = (inst: boolean) => COMMON + /*glsl*/`
-in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform mat4 uB[${BONES}];`} out vec3 vW,vN,vC,vO; out vec4 vM; ${inst ? 'out vec4 vP;' : ''}
-void main(){${inst ? 'mat4 m=aI;vP=aP;' : 'mat4 m=uB[int(aM.w*255.+.5)];'}vec4 w=${inst ? 'modelMatrix*' : ''}m*vec4(position,1.);vN=normalize(mat3(m)*normal);vW=w.xyz;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,aC.a);vO=position*length(m[0].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const EF = (inst: boolean, pul = false) => COMMON + LIGHT + LT.YUZ(pul) + /*glsl*/`in vec3 vW,vN,vC,vO;in vec4 vM;${inst ? 'in vec4 vP;' : ''}out vec4 o;uniform vec4 uLit;uniform vec4 uFlash;uniform float uDis;uniform vec3 uRim,uDisC;
+in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform mat4 uB[${BONES}];`} out vec3 vW,vN,vC,vO,vNo; out vec4 vM; ${inst ? 'out vec4 vP;' : ''}
+void main(){${inst ? 'mat4 m=aI;vP=aP;' : 'mat4 m=uB[int(aM.w*255.+.5)];'}vec4 w=${inst ? 'modelMatrix*' : ''}m*vec4(position,1.);vN=normalize(mat3(m)*normal);vNo=normal;vW=w.xyz;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,aC.a);vO=position*length(m[0].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const EF = (inst: boolean, pul = false) => COMMON + LIGHT + 'uniform sampler2DArray uDet;' + LT.YUZ(pul) + /*glsl*/`in vec3 vW,vN,vC,vO,vNo;in vec4 vM;${inst ? 'in vec4 vP;' : ''}out vec4 o;uniform vec4 uLit;uniform vec4 uFlash;uniform float uDis;uniform vec3 uRim,uDisC;
 void main(){float dn=h13(floor(vO*18.));float D=uDis;${inst ? 'vec2 lit=vP.xy;vec4 fl=vec4(1,1,1,0);float eg=1.+vP.z;' : 'vec2 lit=uLit.xy;vec4 fl=uFlash;float eg=uLit.z;'}if(dn<D)discard;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);
- vec3 c=vC;float ao=mix(.35,1.,vM.a),ro=vM.y;yuzD(c,N,ro,vM.z,vM.x,ao,vO);vec3 r=shade(c,N,vW,ro,vM.z,lit.x,lit.y,ao,.12);r+=c*vM.x*eg*2.6;float rim=pow(1.-max(dot(N,V),0.),3.);r+=uRim*rim;r=mix(r,fl.rgb*2.2,fl.a);if(D>0.)r+=uDisC*smoothstep(.12,0.,dn-D)*6.;vec3 fg=fogIt(r,vW);o=vec4(${inst ? 'fg' : 'uLit.w>0.?mix(fg,r+skyBase(normalize(vW-uEye))*(.35+.65*(1.-uLit.w)),uLit.w):fg'},1.);}`;
+ vec3 c=vC;float ao=mix(.3,1.,vM.a),ro=vM.y;yuzD(c,N,ro,vM.z,vM.x,ao,vO,vNo);float mt=smoothstep(.2,.6,vM.z);vec3 r=shade(c,N,vW,ro,mt*.85,lit.x,lit.y,ao,.12);r+=c*vM.x*eg*2.6;float nv=max(dot(N,V),0.),rim=pow(1.-nv,3.),gk=smoothstep(.12,.7,lit.x);if(uIs>.5)r+=(cevre(2.*nv*N.y-V.y,gk,vec3(0.))*(mix(vec3(.05),c,mt)*(1.-ro*.62)*mix(.3,.95,mt)+rim*(1.-ro*.7)*.2)+uAmbS*.3*rim*gk)*ao;r+=uRim*rim;r=mix(r,fl.rgb*2.2,fl.a);if(D>0.)r+=uDisC*smoothstep(.12,0.,dn-D)*6.;vec3 fg=fogIt(r,vW);o=vec4(${inst ? 'fg' : 'uLit.w>0.?mix(fg,r+skyBase(normalize(vW-uEye))*(.35+.65*(1.-uLit.w)),uLit.w):fg'},1.);}`;
 const EU = () => ({ uLit: { value: new THREE.Vector4(1, 0, 1, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDis: { value: 0 }, uRim: { value: new THREE.Vector3() }, uDisC: { value: new THREE.Vector3(1, .4, .1) } });
 export const entMat = (pul = false) => mk({ lv: LT.entV(false, BONES), lf: LT.entF(false, pul), uniforms: { ...EU(), uB: { value: Array.from({ length: BONES }, () => new THREE.Matrix4()) } }, vertexShader: EV(false), fragmentShader: EF(false, pul) });
 export const entDepth = (b: any, dis: any) => mk({ depth: true, uniforms: { uB: b, uDis: dis }, vertexShader: EV(false), fragmentShader: COMMON + 'in vec3 vO;out vec4 o;uniform float uDis;void main(){if(h13(floor(vO*18.))<uDis)discard;o=vec4(1);}' });
@@ -117,7 +122,7 @@ void main(){vec4 p=uInv*vec4(v,1.,1.);vec3 d=normalize(p.xyz/p.w-uEye);vec3 c=sk
  o=vec4(c,1.);}` });
 
 // ───── efekt malzemeleri ─────
-export const partMat = () => mk({ transparent: true, depthWrite: true, vertexShader: COMMON + /*glsl*/`in vec3 position,normal;in vec4 iP,iC,iR;out vec3 vC,vW,vN;flat out float vG;
+export const partMat = () => mk({ transparent: true, opak: true, depthWrite: true, vertexShader: COMMON + /*glsl*/`in vec3 position,normal;in vec4 iP,iC,iR;out vec3 vC,vW,vN;flat out float vG;
 void main(){float a=iR.w,c=cos(a),s=sin(a);vec3 k=normalize(iR.xyz+1e-4);vec3 q=position*iP.w;q=q*c+cross(k,q)*s+k*dot(k,q)*(1.-c);vN=normal*c+cross(k,normal)*s+k*dot(k,normal)*(1.-c);vec3 w=iP.xyz+q;vW=w;vC=iC.rgb;vG=iC.a;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader: COMMON + LIGHT + `in vec3 vC,vW,vN;flat in float vG;out vec4 o;void main(){vec3 c=vC*vC;vec3 N=normalize(vN);vec3 r=c*(uSunCol*max(dot(N,uSunDir),0.)*.7+mix(uAmbG,uAmbS,N.y*.5+.5))*(1.-min(vG,1.))+c*vG*2.6;o=vec4(fogIt(r,vW),1.);}` });
 /** havada uçan gerçek bloklar (doku dizisinden) */

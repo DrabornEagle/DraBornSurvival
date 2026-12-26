@@ -61,33 +61,32 @@ def shards(rng,n,warp=.02,p=6):
 # ---- zemin
 @layer
 def grass(r):
-    h=nrm(fbm(8,5,r)); st=np.zeros((S,S))
-    for a in range(3):
-        n=perlin(64,r,20+a*8); st=np.maximum(st,ss(.05,.5,np.abs(np.roll(n,a*37,1))))
-    e,i,lv,pl,k=shards(r,900,.03); tuft=ss(0,.9,e)
-    hh=h*.45+tuft*.35+st*.25
-    c=ramp(nrm(h*.6+lv*.35+st*.35),['8d9a86','a9b79f','c6d1b7','e3ead2','f6f7e4'])
-    return out(paint(c,hh,r,12,.2,.3,.06),hh,.95,9)
+    """üstten bakılan sık çim: binlerce kısa yaprak, aralarında koyu toprak boşlukları"""
+    big=nrm(fbm(4,4,r)); H=np.zeros((S,S)); V=np.zeros((S,S)); n=9000
+    for t in range(n):
+        cx,cy=r.random(2)*S; a=r.random()*2*np.pi; l=9+r.random()*13; w=1.1+r.random()*1.1; R=int(l)+2; ys=np.arange(int(cy)-R,int(cy)+R); xs=np.arange(int(cx)-R,int(cx)+R); gx,gy=np.meshgrid(xs-cx,ys-cy); u=(gx*np.cos(a)+gy*np.sin(a))/l; v=(-gx*np.sin(a)+gy*np.cos(a)-u*u*l*.18)/w
+        m=(abs(v)<1-abs(u)*.75)&(abs(u)<1); g=np.ix_(ys%S,xs%S); d=t/n*.75+(u+1)*.16; q=m&(d>H[g]-.12); H[g]=np.where(q,d,H[g]); V[g]=np.where(q,r.random()*.55+(u*.25+.25)+.12*(v<0),V[g])
+    H=nrm(H); ao=ss(.0,.62,H); c=ramp(np.clip(V*.72+H*.22+big*.16,0,1),['5f6d50','83946c','a3b387','c6d2a6','e4e6c4']); c*=(.34+.66*ao)[...,None]; return out(np.clip(c*(.92+.16*big)[...,None],0,1),H,.86,9)
 @layer
 def dirt(r):
-    h=fbm(6,6,r); e,i,lv,pl,k=shards(r,260,.05); peb=ss(.12,.4,e)*(lv>.72)
-    hh=nrm(h)*.5+peb*.5*(.6+.4*lv)
-    c=ramp(nrm(h)*.75+lv*.2,['4a2c22','6b4230','8a5a3d','a8744d']); c=mix(c,ramp(lv,['7d6a5c','a48f7c']),peb*.75)
-    return out(paint(c,hh,r,14,.24),hh,.96,10)
+    big=nrm(fbm(3,5,r)); fi=nrm(fbm(24,4,r)); e,i,lv,pl,k=shards(r,330,.06); peb=ss(.1,.34,e)*(lv>.78); e2,i2,lv2,_,_=shards(r,2400,.04); gr=ss(.08,.5,e2)*(lv2>.55); rt=ss(.055,.0,np.abs(fbm(5,4,r)))*.5
+    hh=nrm(big*.35+fi*.3+gr*.16*lv2+peb*.5*(.5+.5*lv)); c=ramp(np.clip(big*.5+fi*.35+lv2*gr*.2,0,1),['38261d','533a2b','6d4f3a','87664a','9c7b5b']); c=mix(c,ramp(nrm(lv*.7+fi*.3),['6b625a','8d8276','aca092']),peb); c=mix(c,c*np.array([.62,.55,.5]),rt)
+    return out(paint(c,hh,r,14,.12,.5,.03),hh,.94-.12*peb,13)
 def rock(r,cols,n=70,crack=.09,deep=1):
     e,i,lv,pl,k=shards(r,n,.045); e2,i2,lv2,pl2,_=shards(r,n*7,.03)
     f=ss(0,crack*2.2,e); hh=(pl*.5+lv*.35+.4)*f+pl2*.09+fbm(16,4,r)*.09; hh=nrm(hh)
     c=ramp(nrm(lv*.55+pl*.35+lv2*.2+fbm(4,3,r)*.5),cols); c*=(1-.55*(1-f)*deep)[...,None]
     return c,hh,f
 @layer
-def stone(r): c,h,f=rock(r,['565d70','6d7588','868d9c','a2a7b0','bcbcbb']); return out(paint(c,h,r,16,.26),h,.82,13)
+def stone(r):
+    c,h,f=rock(r,['4f5155','6a6b6d','858482','9f9c96','b5b1a8'],46,.05,.8); fi=nrm(fbm(28,4,r)); big=nrm(fbm(3,4,r)); li=ss(.62,.8,nrm(fbm(9,4,r)))*.5; h=nrm(h*.8+fi*.2); c=c*(.8+.4*fi)[...,None]; c=mix(c,c*np.array([1.07,.98,.88]),big); c=mix(c,np.zeros_like(c)+hexc('8d9468'),li*.45); return out(paint(c,h,r,16,.15,.5,.03),h,.84,16)
 @layer
 def deepstone(r): c,h,f=rock(r,['1f2338','2c3149','3d425c','51566f'],50); return out(paint(c,h,r,16,.3),h,.7,14)
 @layer
 def cobble(r):
-    e,i,lv,pl,k=shards(r,150,.02); f=ss(.06,.42,e); h=nrm(f*(.75+.25*lv)+fbm(24,3,r)*.07)
-    c=ramp(lv*.8+f*.2,['666c7c','848a96','a09f9d','b3aa9c']); c=mix(np.zeros((S,S,3))+hexc('38343c'),c,f)
-    return out(paint(c,h,r,15,.26),h,.85,14)
+    e,i,lv,pl,k=shards(r,121,.035); f=ss(.05,.36,e); dome=1-(1-np.clip(e*1.15,0,1))**2.2; fi=nrm(fbm(22,4,r)); h=nrm(f*(.5+.35*dome+.15*lv)+fi*.12+pl*.08); big=nrm(fbm(4,4,r)); hue=r.random(k)[i]
+    c=ramp(np.clip(lv*.55+fi*.35+big*.15,0,1),['565656','737270','8f8c87','aaa59c']); c=mix(c,c*np.array([1.1,.98,.84]),(hue>.62)*.7); c=mix(c,c*np.array([.88,.96,1.08]),(hue<.25)*.7); mz=ss(.45,.75,big)*(1-f); jo=mix(np.zeros_like(c)+hexc('332e29'),np.zeros_like(c)+hexc('4a5230'),mz); c=mix(jo*(.7+.6*fi)[...,None],c,f)
+    return out(paint(c,h,r,15,.14,.55,.03),h,.8-.12*dome,17)
 @layer
 def moss_stone(r):
     c,h,f=rock(r,['4e5a5e','66736f','83908a','9da79a']); m=ss(-.05,.25,fbm(5,5,r)+(1-f)*.4); mh=nrm(fbm(40,3,r))
@@ -156,8 +155,11 @@ def glowmoss(r):
     c=mix(c,ramp(mh,['0c5a55','14907c','35d0a0','9dffce']),m); return out(paint(c,h+m*.2,r,12,.22),h+m*mh*.3,.9,10,np.clip(sp+m*mh*.35,0,1)*(m>.4))
 @layer
 def path(r):
-    e,i,lv,pl,k=shards(r,64,.03); f=ss(.08,.24,e); h=nrm(f*.6+pl*.18+fbm(20,3,r)*.12); c=ramp(lv,['94826f','b09c84','c9b69a','dccbaf']); c=mix(ramp(nrm(fbm(12,3,r)),['5b4a35','77633f']),c,f)
-    return out(paint(c,h,r,13,.22),h,.88,11)
+    """eski taş döşeme: iri ve ufak taşlar, aralarında toprak, yosun ve kırıntı"""
+    e,i,lv,pl,k=shards(r,100,.03); f=ss(.045,.15,e); e2,i2,lv2,pl2,_=shards(r,900,.05); fi=nrm(fbm(18,5,r)); big=nrm(fbm(3,4,r)); hue=r.random(k)[i]; ck=ss(.035,0,np.abs(fbm(7,4,r)))*(lv>.5); h=nrm(f*(.62+.22*lv)+pl*.12+fi*.13-ck*.12+(1-f)*ss(.1,.5,e2)*(lv2>.5)*.2)
+    c=ramp(np.clip(lv*.5+fi*.4+big*.15,0,1),['6d665c','8a8275','a59c8b','c0b6a2']); c=mix(c,c*np.array([1.08,.97,.86]),(hue>.6)*.8); c=mix(c,c*np.array([.9,.96,1.05]),(hue<.28)*.8); c*=(1-.4*ck)[...,None]
+    so=ramp(np.clip(fi*.8+lv2*.2,0,1),['3b3026','5a4a38','75624a']); ms=ss(.5,.78,big+.25*fi-.12); so=mix(so,ramp(fi,['37421f','56682f','7b8b45']),ms); c=mix(so,c,f); c=mix(c,c*np.array([.8,.88,.66]),ms*ss(.4,.05,e)*.6)
+    return out(paint(c,h,r,13,.12,.5,.03),h,.84-.1*f,15)
 # ---- ahşap
 def bark(r,cols,px=14,py=3,deep=.8):
     n=fbm(px,4,r,py); rid=1-np.abs(n)*2.6; rid=np.clip(rid,0,1); g=ss(.35,.95,rid); h=nrm(1-g+fbm(24,3,r,6)*.25); c=ramp(nrm(h*.8+fbm(5,3,r)*.4),cols); c*=(1-deep*.5*g)[...,None]; return c,h
@@ -290,14 +292,39 @@ def glass(r):
 def lampglow(r):
     s=np.maximum(abs(bx-.5),abs(by-.5)); fr=np.maximum(ss(.4,.43,s),np.maximum(ss(.05,.03,abs(bx-.5)),ss(.05,.03,abs(by-.5)))); fr=per_block(fr); n=nrm(fbm(8,3,r)); c=ramp(n,['ff9a2e','ffc75a','fff0b8']); c=mix(c,np.zeros_like(c)+hexc('4a3040'),fr); return out(paint(c,fr*.6,r,10,.15),fr*.6,.5,10,(1-fr)*(.6+.4*n))
 NAMES=list(L)
+PARLAK={'lava','glowmoss','shroom','crystal','ore_sky','ore_dragon','rune','voidrock','lampglow','glass','leaves','needles','grass','dirt','cobble','path','stone'}
+def dogal(n,a,b,r):
+    """boyama havasını azaltır: doygunluk düşer, oyuklar kirlenir, çıkıntılar aşınır, büyük ölçekte ton oynar"""
+    c=a[...,:3]; g=c@np.array([.3,.59,.11]); k=.06 if n in PARLAK else .17; c=mix(g[...,None]*np.ones(3),c,1-k)
+    if n not in PARLAK or n in('crystal','rune','voidrock','glowmoss'):
+        big=nrm(fbm(3,4,r)); fi=nrm(fbm(40,3,r)); gx=b[...,0]*2-1; gy=b[...,1]*2-1; eg=np.clip(blur(np.hypot(gx,gy),5)*1.4,0,1); c=c*(.9+.2*fi)[...,None]; c=c*(1-.24*eg*(1-fi*.6))[...,None]; ak=n in('snow','ice','deepice','cloth','ironblock'); c=mix(c,c*np.array([.97,1.,1.03] if ak else [1.05,.98,.9]),big*.8); c=mix(c,c*np.array([.9,.94,1.] if ak else [.8,.76,.7]),ss(.55,.9,nrm(fbm(6,5,r)))*.42)
+    a=a.copy(); a[...,:3]=np.clip(c,0,1); return a,b
 def run(a):
-    i,n=a; return L[n](np.random.default_rng(1000+i*17))
+    i,n=a; r=np.random.default_rng(1000+i*17); return dogal(n,*L[n](r),r)
+# ---- ince ayrıntı katmanı: 2 blokta bir yinelenir, yakından bakınca yüzeyin dokusunu verir (R: açıklık, G/B: normal)
+SINIF=['tas','toprak','cim','ahsap','kabuk','kar','metal','seramik','dokuma']
+SN={'grass':2,'dirt':1,'sand':1,'redsand':1,'sandstone':0,'redrock':0,'snow':5,'ice':6,'deepice':6,'gravel':0,'mud':1,'ash':1,'blackglass':6,'log':4,'logdark':4,'logpale':4,'logtop':3,'planks':3,'planksdark':3,'redbrick':7,'whitebrick':7,'roof':7,'roofblue':7,'hay':8,'cloth':8,'leaves':2,'needles':2,'cactus':7,'shroom':5,'shroomstem':4,'bone':7,'crystal':6,'ironblock':6,'goldblock':6,'glass':6,'lampglow':7,'lava':0}
+def detay(k):
+    r=np.random.default_rng(500+k); n=SINIF[k]; st=9; A=1.
+    if n=='tas': e,i,lv,pl,_=shards(r,500,.05); h=fbm(12,6,r)*1.5+pl*.10-ss(.05,0,np.abs(fbm(10,4,r)))*.35-(blur((r.random((S,S))>.992).astype(float),1.3)*9).clip(0,1)*.5
+    elif n=='toprak': e,i,lv,pl,_=shards(r,4200,.02); e2,i2,lv2,_,_=shards(r,700,.03); h=ss(0,.7,e)*lv*.8+ss(.05,.5,e2)*(lv2>.8)*1.1+fbm(16,4,r)*.7
+    elif n=='cim': h=nrm(fbm(90,2,r,26))*.7+nrm(fbm(26,2,r,90))*.7+fbm(8,4,r)*.5
+    elif n=='ahsap': g=fbm(5,5,r,90); h=np.sin(g*30)*.25+fbm(9,4,r,130)*1.1-ss(.06,0,np.abs(fbm(5,3,r,60)))*.35
+    elif n=='kabuk': g=fbm(70,4,r,7); h=g*1.4-ss(.09,0,np.abs(fbm(34,3,r,5)))*.6
+    elif n=='kar': e,i,lv,pl,_=shards(r,3600,.02); h=pl*.35+fbm(20,4,r)*.6+lv*.25; st=5
+    elif n=='metal': h=fbm(150,2,r,6)*.3+fbm(6,2,r,150)*.12+fbm(7,4,r)*.55-(blur((r.random((S,S))>.9985).astype(float),2.2)*22).clip(0,1)*.5; st=5
+    elif n=='seramik': h=fbm(16,5,r)*.8-(blur((r.random((S,S))>.985).astype(float),1.)*7).clip(0,1)*.55+fbm(60,2,r)*.4; st=7
+    else: a=np.sin(X/S*2*np.pi*96); b=np.sin(Y/S*2*np.pi*96); h=np.where(((X/S*96).astype(int)+(Y/S*96).astype(int))%2>0,np.abs(a),np.abs(b))*.55+fbm(60,2,r)*.4+fbm(6,3,r)*.3; st=6
+    h=h-blur(h,40); h=h/(h.std()*5.2)+.5; nx,ny=normal(np.clip(h,0,1),st*1.5); return np.clip(np.dstack([h,nx*.5+.5,ny*.5+.5]),0,1)
 if __name__=='__main__':
-    with Pool(4) as p: res=p.map(run,list(enumerate(NAMES)))
+    with Pool(4) as p: res=p.map(run,list(enumerate(NAMES)),1); dt=p.map(detay,range(len(SINIF)),1)
+    D=np.zeros((3*S,3*S,3),np.uint8)
+    for i,d in enumerate(dt): D[i//3*S:i//3*S+S,i%3*S:i%3*S+S]=(d*255+.5).astype(np.uint8)
+    Image.fromarray(D).save(f'{ROOT}/public/img/detay.webp',quality=82,method=4)
     cols=8; rows=(len(NAMES)+cols-1)//cols; A=np.zeros((rows*S,cols*S,4),np.uint8); N=np.full((rows*S,cols*S,3),128,np.uint8); avg={}
     for i,(a,n) in enumerate(res):
         y,x=(i//cols)*S,(i%cols)*S; A[y:y+S,x:x+S]=(np.clip(a,0,1)*255+.5).astype(np.uint8); N[y:y+S,x:x+S]=(np.clip(n,0,1)*255+.5).astype(np.uint8); m=a[...,3]>.5; avg[NAMES[i]]=[int(v*255) for v in a[...,:3][m].mean(0)]
     Image.fromarray(A).save(f'{ROOT}/public/img/albedo.webp',quality=84,method=4,alpha_quality=80); Image.fromarray(N).save(f'{ROOT}/public/img/surface.webp',quality=80,method=4)
-    json.dump({'size':S,'cols':cols,'names':NAMES,'avg':avg},open(f'{ROOT}/src/data/layers.json','w'))
+    json.dump({'size':S,'cols':cols,'names':NAMES,'avg':avg,'dt':[SN.get(n,0) for n in NAMES]},open(f'{ROOT}/src/data/layers.json','w'))
     if len(sys.argv)>1: Image.fromarray(A[...,:3]).resize((cols*230,rows*230),Image.LANCZOS).save(sys.argv[1],quality=85)
     print(len(NAMES),A.shape,os.path.getsize(f'{ROOT}/public/img/albedo.webp')//1024,os.path.getsize(f'{ROOT}/public/img/surface.webp')//1024,'KB')

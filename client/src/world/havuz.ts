@@ -10,7 +10,7 @@ const ix = () => { if (IX) return IX; const a = new Uint16Array(KAP * 6); for (l
 /** bir arabellekten bir malzemeyle çizilecek aralıklar */
 export class Liste {
   m: any; s = new Int32Array(64); c = new Int32Array(64); n = 0; e = -1; q = 0;
-  constructor(g: THREE.BufferGeometry, mat: THREE.Material, golge: boolean, ro: number) { const m: any = this.m = new THREE.Mesh(g, mat); m.isBatchedMesh = true; m._multiDrawInstances = null; m._matricesTexture = m._indirectTexture = m._colorsTexture = null; m._multiDrawStarts = this.s; m._multiDrawCounts = this.c; m._multiDrawCount = 0; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = m.frustumCulled = m.visible = false; m.renderOrder = ro; if (golge) m.layers.set(1); }
+  constructor(g: THREE.BufferGeometry, mat: THREE.Material, golge: boolean, ro: number) { const m: any = this.m = new THREE.Mesh(g, mat); m.isBatchedMesh = true; m._multiDrawInstances = null; m._matricesTexture = m._indirectTexture = m._colorsTexture = null; m._multiDrawStarts = this.s; m._multiDrawCounts = this.c; m._multiDrawCount = 0; m.matrixAutoUpdate = m.matrixWorldAutoUpdate = m.frustumCulled = m.visible = false; m.renderOrder = ro; if (golge) { m.layers.set(1); m.layers.enable(2); } }
   bas() { this.n = this.q = 0; this.e = -1; }
   /** [a, b) dörtgenlerini ekle; öncekine bitişikse aralığı uzat */
   ekle(a: number, b: number) { if (b <= a) return; this.q += b - a; if (a === this.e) this.c[this.n - 1] += (b - a) * 6; else { if (this.n === this.s.length) { const s = new Int32Array(this.n * 2), c = new Int32Array(this.n * 2); s.set(this.s); c.set(this.c); this.m._multiDrawStarts = this.s = s; this.m._multiDrawCounts = this.c = c; } this.s[this.n] = a * 12; this.c[this.n++] = (b - a) * 6; } this.e = b; }
