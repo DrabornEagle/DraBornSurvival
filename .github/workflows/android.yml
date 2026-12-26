@@ -47,6 +47,10 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.14.3' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - name: APK'nın içine girecek istemciyi bu sürümden derle (dist/ henüz güncellenmemiş olabilir)
+        run: npm ci && npm run build
       - name: Eski sürüm taklidi (başlatıcı bunu GitHub'daki güncel sürüme yükseltmeli)
         run: node tools/test/eskit.mjs
       - name: Deneme APK'sı
@@ -110,6 +114,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         if: steps.bak.outputs.yap == '1'
         with: { gradle-version: '8.14.3' }
+      - uses: actions/setup-node@v5
+        if: steps.bak.outputs.yap == '1'
+        with: { node-version: 22, cache: npm }
+      - name: APK'nın içine girecek istemciyi bu sürümden derle (dist/ henüz güncellenmemiş olabilir)
+        if: steps.bak.outputs.yap == '1'
+        run: npm ci && npm run build
       - name: İmzala ve yayınla
         if: steps.bak.outputs.yap == '1'
         env:
@@ -125,7 +135,7 @@ jobs:
           # yanlış anahtarla imzalanan APK yüklü oyunları güncelleyemez: parmak izi tutmuyorsa yayınlama
           IZ=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "DraBornSurvival-v$V.apk" | grep -i 'SHA-256 digest' | head -1)
           case "$IZ" in *cd8d26da414d97481570a80d918b82a6aa215589c93952f67288cb0bd79a5289*) ;; *) echo "::error::Anahtar bu oyunun anahtarı değil"; exit 1;; esac
-          mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q -- dist; mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add apk; git diff --cached --quiet || { git commit -m "APK v$V"; D=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch); git pull -q --rebase origin "$D" 2>/dev/null || true; git push origin "HEAD:$D"; }
           node tools/surum-notu.mjs > notlar.md
           gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"

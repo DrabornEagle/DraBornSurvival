@@ -1,4 +1,4 @@
-<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: dişli ayın altında bir şövalye, arkasında Oburgök" width="100%"></a></p>
+<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: Dişli Ay’ın önünde Dünyayutan kılıcıyla bir şövalye, arkasında Oburgök" width="100%"></a></p>
 
 <h3 align="center">Dişli ayın altında, dostlarınla hayatta kal.</h3>
 
@@ -24,15 +24,17 @@ DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatt
 4 kilometrekarelik diyarda 11 iklim var: çiçekli ova, kehribar koru, yağmur ormanı, mor mantar vadisi, kum denizi, kızıl kanyon, volkan, donuk dağlar ve ötesi. Yerin altında kristal mağaraları, yolların üstünde kamplar ve kadim kuleler seni bekler.
 
 <table>
-<tr><td width="50%"><img src="docs/koy.webp" alt="Ejder Ocağı köyü"></td><td width="50%"><img src="docs/magara.webp" alt="Kristal mağarası"></td></tr>
+<tr><td width="50%"><img src="docs/koy.webp" alt="Ejder Ocağı köyü"></td><td width="50%"><img src="docs/magara.webp" alt="Kristal mağarasında Yıldız Bilgesi"></td></tr>
 <tr><td align="center"><b>Ejder Ocağı</b>, ana köyün</td><td align="center"><b>Kristal mağaraları</b></td></tr>
-<tr><td><img src="docs/kum.webp" alt="Gün batımında Altın Kum Denizi"></td><td><img src="docs/kanyon.webp" alt="Kızıl Kanyon"></td></tr>
-<tr><td align="center"><b>Altın Kum Denizi</b></td><td align="center"><b>Kızıl Kanyon</b> ve Gök Yarası</td></tr>
+<tr><td><img src="docs/kum.webp" alt="Altın Kum Denizi’nde Akrepşah ve Fırtına Okçusu"></td><td><img src="docs/yanardag.webp" alt="Közkabuk ve Rün Demircisi karşı karşıya"></td></tr>
+<tr><td align="center"><b>Akrep Mabedi</b>, Altın Kum Denizi’nde</td><td align="center"><b>Köz Ağzı</b>, yanardağın dibindeki arena</td></tr>
 </table>
 
 <img src="docs/b-kahramanlar.webp" alt="Altı Kahraman" width="100%">
 
-Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, saç, renk ve kesim senin seçimin; takılan zırh karakterin üzerinde görünür.
+Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, saç, renk ve kesim senin seçimin; takılan zırh karakterin üzerinde görünür. Beş efsanevi silahın her biri bir devin parçasından dövülür.
+
+<img src="docs/kadro.webp" alt="Altı kahraman efsanevi silahlarıyla yan yana" width="100%">
 
 <table>
 <tr>
@@ -52,14 +54,18 @@ Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, 
 <tr><td><img src="docs/dev-akrepsah.webp" alt="Akrepşah" width="120"></td><td><b>Akrepşah</b>, Altın Kumların Efendisi<br>Kuma gömülünce gölgesini izle, çıkacağı yerden kaç.</td></tr>
 <tr><td><img src="docs/dev-kozkabuk.webp" alt="Közkabuk" width="120"></td><td><b>Közkabuk</b>, Yürüyen Yanardağ<br>Kabuğa kapanınca uzak dur; boynu uzayınca başına vur.</td></tr>
 <tr><td><img src="docs/dev-vorlun.webp" alt="Vorlun" width="120"></td><td><b>Vorlun</b>, Ay Canavarı<br>İkinci geceden sonra kızıl gözleriyle seni kendi bulur. Uluduğunda koş.</td></tr>
-<tr><td><img src="docs/dev-oburgok.webp" alt="Oburgök" width="120"></td><td><b>Oburgök</b>, Dünya Yutan<br>Blokları da seni de kendine çeker. Bir duvarın ardına saklan, çapa kollarını kır, yere insin.</td></tr>
+<tr><td><img src="docs/dev-oburgok.webp" alt="Oburgök" width="120"></td><td><b>Oburgök</b>, Dünya Yutan<br>Blokları söküp yuttukça beş evrede büyür, seni de ağzına çeker. Bir duvarın ardına saklan ve çapa kollarını kır: yere düşer, yuttuğunu kusar, bir evre küçülür. Yenilince söktüğü dünya yerine gelir.</td></tr>
 </table>
+
+<p align="center"><img src="docs/oburgok.webp" alt="Beşinci evredeki Oburgök çölü yutuyor" width="100%"></p>
 
 <p align="center"><img src="docs/buz.webp" alt="Buz Tahtı'nda Buzboynuz ile karşılaşma" width="100%"></p>
 
 <img src="docs/b-gece.webp" alt="Dişli Ay" width="100%">
 
 Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaştıkça gökyüzü kızarır, çürükler ve ağcılar uyanır, müzik değişir. Şafakta ay çekilir, gece yaratıkları dağılır.
+
+<table><tr><td width="130"><img src="docs/dev-disliay.webp" alt="Dişli Ay" width="120"></td><td><b>Dişli Ay</b>, Geceyi Isıran<br>Eğlence modunda çağırırsan hava akşama döner ve ay üstüne iner. Isırığından yana kaç: dişi toprağa saplanır, o an vur.</td></tr></table>
 
 <img src="docs/b-zanaat.webp" alt="Zanaat ve Harita" width="100%">
 

@@ -11,11 +11,17 @@ a shell settings put global hide_error_dialogs 1; a shell settings put secure im
 echo "WebView: $(a shell dumpsys package com.google.android.webview | grep -m1 versionName) | GL: $(a shell dumpsys SurfaceFlinger | grep -m1 GLES)"
 timeout 120 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 # önce internetsiz aç: oyun eski sürümle açılmalı, bağlantı gelince güncellemeyi kendisi kurmalı
-ag() { a shell svc wifi "$1"; a shell svc data "$1"; }
+ag() { a shell cmd connectivity airplane-mode "$([ "$1" = disable ] && echo enable || echo disable)" > /dev/null 2>&1; a shell svc wifi "$1"; a shell svc data "$1"; }
 netvar() { a shell ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1 || a shell dumpsys connectivity | grep -qE 'Active default network: [0-9]+'; }
-# sanal telefon açılışta ağı kendisi geri açabiliyor: gerçekten kesilene kadar bekle
-for i in $(seq 1 20); do ag disable; sleep 3; netvar || { sleep 2; netvar || { echo '✓ ağ kesildi'; break; }; }; done; a logcat -c; a logcat -b events -c; a shell am start -W -n $P/.Oyun
-for i in $(seq 1 45); do canli; a logcat -d -s chromium | grep -qE 'eskisurum hazır' && { echo '✓ internetsiz açıldı'; break; }; sleep 2; done; ag enable; echo 'internet açıldı'
+# sanal telefon ağı kendisi geri açabiliyor: gerçekten kesilene kadar bekle. Kesikken yeni sürüm indiyse ağ geri gelmiş demektir;
+# o tur internetsiz açılışı ölçmedi, baştan kurup yeniden ölç. Hiçbir turda internetsiz "hazır" görülmezse deneme aşağıda kalır.
+for tur in 1 2 3 4; do gecersiz=0
+  for i in $(seq 1 20); do ag disable; sleep 3; netvar || { sleep 2; netvar || { echo '✓ ağ kesildi'; break; }; }; done; a logcat -c; a logcat -b events -c; a shell am start -W -n $P/.Oyun
+  for i in $(seq 1 45); do canli; a logcat -d -s chromium > deneme/kayit0.txt; grep -qE 'eskisurum hazır' deneme/kayit0.txt && { echo '✓ internetsiz açıldı'; break 2; }
+    grep -E 'DraBornSurvival .* (açıldı|hazır)' deneme/kayit0.txt | grep -qv eskisurum && { gecersiz=1; break; }; sleep 2; done
+  [ $gecersiz = 1 ] || break; echo "ağ kendiliğinden geri geldi, tur $tur sayılmadı"; a uninstall $P > /dev/null; timeout 120 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
+done
+ag enable; echo 'internet açıldı'
 for i in $(seq 1 60); do canli; a logcat -d -s chromium > deneme/kayit1.txt; grep -E 'DraBornSurvival .* hazır|Uncaught' deneme/kayit1.txt | grep -qv eskisurum && break; [ $((i % 10)) = 0 ] && cek "0-bekleme$i"; sleep 2; done
 cek 1-baslatici; a logcat -d > deneme/tum1.txt; grep -iE 'chromium|AndroidRuntime|libc  |DEBUG' deneme/tum1.txt | tail -200 > deneme/kayit1.txt
 grep -oE 'DraBornSurvival [0-9.]+ [a-z0-9]+ (açıldı|hazır)' deneme/tum1.txt | tee deneme/surumler.txt; rm deneme/tum1.txt
