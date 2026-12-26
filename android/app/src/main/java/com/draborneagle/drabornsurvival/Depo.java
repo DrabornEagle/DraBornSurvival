@@ -27,7 +27,7 @@ import java.util.Set;
  * değişen dosyalar GitHub'dan iner, SHA-256 ile doğrulanır ve hepsi tamamlanınca tek adımda etkinleşir.
  */
 final class Depo {
-    static final String KAYNAK = BuildConfig.KOK + "dist/";
+    private String kaynak = BuildConfig.KOK + "dist/";
     static final String APK = BuildConfig.KOK + "apk/DraBornSurvival-v%1$s.apk";
     private static final int ENFAZLA = 64 << 20;
 
@@ -89,11 +89,26 @@ final class Depo {
     /** Uzak sürümü okur. Dönen: null = güncel, aksi hâlde uzak sürüm bilgisi */
     JSONObject bak() throws Exception {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
-        indir(KAYNAK + "version.json", b, 4 << 20, null);
+        indir(kaynak + "version.json", b, 4 << 20, null);
         JSONObject u = new JSONObject(b.toString("UTF-8"));
         u.getInt("code"); u.getJSONObject("files"); u.getString("build");
         return u.getString("build").equals(yapi()) ? null : u;
     }
+
+    /**
+     * GitHub dosyaları birkaç dakika önbellekte tutar: yeni listeyle eski dosya gelirse özet tutmaz.
+     * O zaman en son gönderimin kendi adresine geçilir, orada bütün dosyalar aynı ana aittir.
+     */
+    boolean sabitle() {
+        try {
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); indir(BuildConfig.SONKAYIT, b, 4096, null);
+            String h = b.toString("UTF-8").trim();
+            if (!h.matches("[0-9a-f]{40}")) return false;
+            kaynak = BuildConfig.KOK.replace("/HEAD/", "/" + h + "/") + "dist/";
+            return true;
+        } catch (IOException e) { return false; }
+    }
+    void serbest() { kaynak = BuildConfig.KOK + "dist/"; }
 
     /** Değişen dosyaları indirir ve yeni sürümü etkinleştirir */
     void guncelle(JSONObject u, Ilerleme il) throws Exception {
@@ -111,7 +126,7 @@ final class Depo {
             if (hedef.exists()) continue;
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             try (FileOutputStream o = new FileOutputStream(gec)) {
-                indir(KAYNAK + y, new java.io.OutputStream() {
+                indir(kaynak + y, new java.io.OutputStream() {
                     @Override public void write(int b) throws IOException { write(new byte[]{(byte) b}, 0, 1); }
                     @Override public void write(byte[] b, int k, int n) throws IOException { o.write(b, k, n); md.update(b, k, n); }
                 }, ENFAZLA, n -> { bitti[0] += n; il.ol(Math.min(bitti[0], toplam), toplam); });
@@ -134,7 +149,7 @@ final class Depo {
 
     static void indir(String url, java.io.OutputStream o, long sinir, Adim adim) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(8000); c.setReadTimeout(20000); c.setUseCaches(false); c.setRequestProperty("Cache-Control", "no-cache");
+        c.setConnectTimeout(8000); c.setReadTimeout(20000); c.setUseCaches(false); c.setRequestProperty("Cache-Control", "no-cache"); if (url.equals(BuildConfig.SONKAYIT)) c.setRequestProperty("Accept", "application/vnd.github.sha");
         try {
             if (c.getResponseCode() != 200) throw new IOException("indirme yanıtı " + c.getResponseCode());
             long t = 0; byte[] b = new byte[65536]; int n;

@@ -21,6 +21,7 @@ android {
         versionCode((findProperty('dbsKod') ?: surum.code) as int)
         versionName((findProperty('dbsSurum') ?: surum.version) as String)
         buildConfigField 'String', 'KOK', "\"${findProperty('dbsKok') ?: 'https://raw.githubusercontent.com/DrabornEagle/DraBornSurvival/HEAD/'}\""
+        buildConfigField 'String', 'SONKAYIT', "\"${findProperty('dbsSha') ?: 'https://api.github.com/repos/DrabornEagle/DraBornSurvival/commits/HEAD'}\""
     }
     signingConfigs {
         yayin {

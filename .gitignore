@@ -17,3 +17,4 @@ anahtar.properties
 *.apk
 *.p12
 !apk/*.apk
+deneme-apk/
