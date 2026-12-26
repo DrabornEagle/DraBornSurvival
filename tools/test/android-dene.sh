@@ -30,7 +30,14 @@ tail -1 deneme/surumler.txt | grep -q 'hazır' || { echo 'HAZIR OLMADI'; s=1; }
 tail -1 deneme/surumler.txt | grep -q 'eskisurum' && { echo 'GÜNCELLEME İNMEDİ'; s=1; }
 grep -E 'FATAL|Uncaught' deneme/kayit1.txt && s=1
 neden 1; a uninstall $P > /dev/null; a logcat -c; a logcat -b events -c; canli
-timeout 120 adb install -r android/app/build/outputs/apk/debug/app-debug.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 420 node tools/test/android-oyna.mjs || { s=1; canli; }
+# sanal telefonun Google hizmetleri deneme sırasında yeniden başlarsa Android, WebView'ın yazı tipi bağı yüzünden oyunu da kapatır (am_kill "in dying proc com.google.android.gms").
+# Yalnız bu kayıt varsa bölüm sıfırdan yinelenir; bölümün geçmesi yine şarttır, başka her hata denemeyi düşürür.
+for tur in 1 2 3; do
+  timeout 120 adb install -r android/app/build/outputs/apk/debug/app-debug.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 420 node tools/test/android-oyna.mjs && break
+  canli; if [ $tur -lt 3 ] && a logcat -b events -d | grep am_kill | grep "$P" | grep -q 'in dying proc com.google.android.gms'; then
+    echo "Google hizmetleri yeniden başladı, sistem oyunu kapattı: bölüm yineleniyor (tur $tur)"; neden "gms$tur"; a uninstall $P > /dev/null; a logcat -c; a logcat -b events -c; continue; fi
+  s=1; break
+done
 # uygulama kendi kendini yeni APK'ya yükseltebiliyor mu; kayıtlar korunuyor mu. Kurma izni önceden verilmez: ilk kez güncelleyen oyuncu gibi ekrandan verilir
 a uninstall $P > /dev/null; (cd deneme-apk && exec python3 -m http.server 8790 > /dev/null 2>&1) & SRV=$!
 timeout 120 adb install -r deneme-apk/eski.apk && a shell am start -W -n $P/.Oyun && timeout -k 5 330 node tools/test/android-yukselt.mjs || { s=1; canli; }
