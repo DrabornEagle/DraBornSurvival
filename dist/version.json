@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "code": 1,
- "build": "4da34604",
+ "build": "e9df6aa9",
  "notes": [
   "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
   "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
@@ -12,12 +12,12 @@
  ],
  "files": {
   "app.css": {
-   "h": "2404f403eb250048812daf19896e7c0678be6d5d15a71db4ddf0fe553cf98c3b",
-   "s": 35160
+   "h": "b6246565062c3c12549ea37ed137e6ba46b2a91f7d2fa787ba5bf8ea3aaa823b",
+   "s": 30676
   },
   "app.js": {
-   "h": "de5f020838693d05da524df14694de0b277b0f1fa841c2c5419313cecccf5a39",
-   "s": 985403
+   "h": "74604e8e5d9211c10c0e456731982c6d93079fc307c900d776665843e671aceb",
+   "s": 1025940
   },
   "audio/boss_moon.mp3": {
    "h": "f70c5c2551aef661fa55728ef849144bc3f79acb19e3a272c64330baaa8b6142",
@@ -95,10 +95,6 @@
    "h": "66c719f4343b30b1945f07dbdd1bbd266f091eb14fc2d61e50bf53914b520ff9",
    "s": 1723324
   },
-  "img/dugme.webp": {
-   "h": "b12526ce0c7566e4e48ac0ce670653b4fc71ee71cf14c5a1441417e426f84c3d",
-   "s": 288172
-  },
   "img/icons.webp": {
    "h": "957d5263820f096e027a4595e7b8d048486e06297e76c7b5cfa95f8dddbdf300",
    "s": 718206
@@ -143,13 +139,9 @@
    "h": "1548295be40b04e020b8f35f97e2332fab83266d3a89f37283da3223099be780",
    "s": 559
   },
-  "model.bin": {
-   "h": "7b890baad9c7aa745f51549ca8e1e79d4e147388ddaccf6c524e86432972743f",
-   "s": 3424536
-  },
   "worker.js": {
-   "h": "e7e4e6fd6244605ef390a58aa231a6f4bb4d23afc80ea9ded7938d880e182728",
-   "s": 49595
+   "h": "a228d61545b0a2a94a9040f11670de38f7e15e4e54f7f854a2fe0938be7f7a31",
+   "s": 47461
   }
  }
 }
