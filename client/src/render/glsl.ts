@@ -2,8 +2,8 @@
 export const COMMON = /*glsl*/`
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform mat4 projectionMatrix,viewMatrix,modelMatrix;
-uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad;
-uniform vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint; uniform vec4 uPL[8]; uniform vec3 uPLc[8]; uniform int uPLn; uniform vec4 uPull;
+uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat;
+uniform vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint,uTint; uniform vec4 uPL[8]; uniform vec3 uPLc[8]; uniform int uPLn; uniform vec4 uPull;
 #define PI 3.14159265
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}

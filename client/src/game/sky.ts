@@ -1,5 +1,5 @@
 // Zaman, gökyüzü renkleri, hava olayları ve gece boyunca yaklaşan Dişli Ay
-import * as THREE from 'three'; import { U } from '../render/uniforms'; import { wxMat } from '../render/materials'; import { Engine } from '../render/engine'; import { clamp, lerp, smooth, hash2 } from '../core/noise'; import { World } from '../world/world'; import { Rig } from '../voxel/sculpt'; import { creature } from '../voxel/creatures'; import { SEA } from '../data/blocks';
+import * as THREE from 'three'; import { U } from '../render/uniforms'; import { wxMat } from '../render/materials'; import { Engine } from '../render/engine'; import { clamp, lerp, smooth, hash2 } from '../core/noise'; import { World } from '../world/world'; import { Rig } from '../voxel/sculpt'; import { creature } from '../voxel/paket'; import { SEA } from '../data/blocks';
 export const DAY = 1200, DUSK = .6, NIGHT = .645, DAWN = .955; // saniye ve oranlar
 const c3 = (r: number, g: number, b: number) => new THREE.Vector3(r, g, b);
 interface Key { t: number; zen: THREE.Vector3; hor: THREE.Vector3; glow: THREE.Vector3; sun: THREE.Vector3; as: THREE.Vector3; ag: THREE.Vector3 }

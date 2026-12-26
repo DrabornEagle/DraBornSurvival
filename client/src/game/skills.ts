@@ -1,5 +1,5 @@
 // 24 yetenek: görsel her istemcide, hasar yalnız atan oyuncuda
-import type { Game } from './game'; import { V, HitO } from './mobs'; import { hex } from './fx'; import { clamp } from '../core/noise'; import { itemModel } from '../voxel/props'; import { creature } from '../voxel/creatures'; import { Rig } from '../voxel/sculpt'; import type * as THREE from 'three';
+import type { Game } from './game'; import { V, HitO } from './mobs'; import { hex } from './fx'; import { clamp } from '../core/noise'; import { itemModel } from '../voxel/paket'; import { creature } from '../voxel/paket'; import { Rig } from '../voxel/sculpt'; import type * as THREE from 'three';
 const R = Math.random; const r1 = (v: number) => +v.toFixed(2);
 export function castSkill(g: Game, k: string) { const m = g.me, l = m.lock, y = m.dirYaw(); m.yaw = y; const a = m.aimP; const gd = Math.min(24, Math.hypot(a.x - m.p.x, a.z - m.p.z)), an = Math.atan2(a.x - m.p.x, a.z - m.p.z), tx = l && l.p.distanceTo(m.p) < 26 ? l.p.x : m.p.x + Math.sin(an) * gd, tz = l && l.p.distanceTo(m.p) < 26 ? l.p.z : m.p.z + Math.cos(an) * gd; const s = [k, r1(m.p.x), r1(m.p.y), r1(m.p.z), r1(y), r1(tx), r1(g.w.ground(tx, tz, m.p.y + 7)), r1(tz), l ? l.id : '']; g.ev('sk', s); play(g, g.id, s, true); m.combat = Math.min(m.combat, 3); }
 const L = (fn: () => void, ms: number) => setTimeout(fn, ms);

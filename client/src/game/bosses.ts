@@ -1,5 +1,5 @@
 // Beş kadim dev
-import * as THREE from 'three'; import { BOSSES, Boss as BD } from '../data/defs'; import { Ent, V, angD, biped, HitO, swing } from './mobs'; import { hex } from './fx'; import { itemModel } from '../voxel/props'; import type { Game } from './game'; import { clamp, lerp, smooth } from '../core/noise'; import { U } from '../render/uniforms';
+import * as THREE from 'three'; import { BOSSES, Boss as BD } from '../data/defs'; import { Ent, V, angD, biped, HitO, swing } from './mobs'; import { hex } from './fx'; import { itemModel } from '../voxel/paket'; import type { Game } from './game'; import { clamp, lerp, smooth } from '../core/noise'; import { U } from '../render/uniforms';
 const R = Math.random; type Q = [number, () => void];
 export class BossE extends Ent {
   def: BD; cd = 3.2; home = V(); ph = 0; stage = 1; intro = 2.6; k1 = 0; k2 = 0; k3 = 0; arms: { hp: number; p: THREE.Vector3 }[] = []; down = 0; alt = 0; hunt = false; seq = 0; atkN = 0; hid = 0; players = 1; vent = 0; downNet = false; mouth = V(); idleT = 0; dmgK = 1;
