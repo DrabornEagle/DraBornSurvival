@@ -2,12 +2,12 @@
 import * as THREE from 'three'; import { entMat, entDepth } from '../render/materials';
 export interface Bone { n: string; p: number; o: number[] }
 /** geo: yakın, lo: uzak ayrıntı düzeyi (aynı köşeleri paylaşır) */
-export interface Model { geo: THREE.BufferGeometry; lo: THREE.BufferGeometry; bones: Bone[]; idx: Record<string, number>; h: number; r: number }
+export interface Model { geo: THREE.BufferGeometry; lo: THREE.BufferGeometry; bones: Bone[]; idx: Record<string, number>; h: number; r: number; /** bazalt pullu yüzeyi var mı */ pul?: boolean }
 const I4 = new THREE.Matrix4(), QE = new THREE.Euler(0, 0, 0, 'YXZ'), QQ = new THREE.Quaternion(), QS = new THREE.Vector3(), QP = new THREE.Vector3();
 /** canlandırılabilir örnek; tek çizim çağrısı */
 export class Rig {
   mesh: THREE.Mesh; shadow: THREE.Mesh; mat: THREE.ShaderMaterial; m: THREE.Matrix4[]; rot: Float32Array; off: Float32Array; sc: Float32Array; root = new THREE.Matrix4(); u: any; x = 0; y = 0; z = 0; yaw = 0; pitch = 0; roll = 0; scale = 1; grp = new THREE.Group();
-  constructor(public md: Model, shadows = true) { this.mat = entMat(); this.u = this.mat.uniforms; this.m = this.u.uB.value; const n = md.bones.length; this.rot = new Float32Array(n * 3); this.off = new Float32Array(n * 3); this.sc = new Float32Array(n).fill(1); this.mesh = new THREE.Mesh(md.geo, this.mat); this.shadow = new THREE.Mesh(md.lo, entDepth(this.u.uB, this.u.uDis)); this.shadow.layers.set(1); this.shadow.visible = shadows; for (const o of [this.mesh, this.shadow]) { o.frustumCulled = false; o.matrixAutoUpdate = false; } this.grp.add(this.mesh, this.shadow); this.grp.matrixAutoUpdate = false; }
+  constructor(public md: Model, shadows = true) { this.mat = entMat(md.pul); this.u = this.mat.uniforms; this.m = this.u.uB.value; const n = md.bones.length; this.rot = new Float32Array(n * 3); this.off = new Float32Array(n * 3); this.sc = new Float32Array(n).fill(1); this.mesh = new THREE.Mesh(md.geo, this.mat); this.shadow = new THREE.Mesh(md.lo, entDepth(this.u.uB, this.u.uDis)); this.shadow.layers.set(1); this.shadow.visible = shadows; for (const o of [this.mesh, this.shadow]) { o.frustumCulled = false; o.matrixAutoUpdate = false; } this.grp.add(this.mesh, this.shadow); this.grp.matrixAutoUpdate = false; }
   /** uzaklığa göre ayrıntı düzeyi */
   lod(uzak: boolean) { if (this.md.lo === this.md.geo) return; const g = uzak ? this.md.lo : this.md.geo; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
   r(n: string, x: number, y = 0, z = 0) { const i = this.md.idx[n]; if (i === undefined) return; this.rot[i * 3] = x; this.rot[i * 3 + 1] = y; this.rot[i * 3 + 2] = z; }

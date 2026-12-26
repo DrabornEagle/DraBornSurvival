@@ -1,7 +1,7 @@
 // Işık yayılımı + mesh üretimi (worker). Köşe başına 8 bayt paketli kare yüzler, 3B çim ve yaprak kartları.
 import { B, BLOCKS, IDK, K, H, LIGHT, OPAQUE, LAYERS, bi, SEA } from '../data/blocks';
 import { BIOMES } from '../data/biomes';
-import { hash2, hash3 } from '../core/noise';
+import { hash2, hash3 } from '../core/noise'; import { YON } from './havuz';
 const W = 48, WH = W * W, N = WH * H; const vol = new Uint8Array(N), lgt = new Uint8Array(N), q = new Int32Array(1 << 20); const QM = q.length - 1;
 const vi = (x: number, y: number, z: number) => y * WH + z * W + x;
 const DIRS = [1, -1, WH, -WH, W, -W], MS = 256 * H, MA = new Uint32Array(6 * MS), MB = new Uint8Array(6 * MS);
@@ -11,7 +11,7 @@ const FN = F.map(f => vi(f.n[0], f.n[1], f.n[2])), FU = F.map(f => vi(f.u[0], f.
 class Buf { a = new Uint32Array(1 << 14); n = 0; push2(x: number, y: number) { if (this.n + 2 > this.a.length) { const b = new Uint32Array(this.a.length * 2); b.set(this.a); this.a = b; } this.a[this.n++] = x; this.a[this.n++] = y; } get() { return this.a.slice(0, this.n); } }
 class FBuf { f = new Float32Array(1 << 13); u: Uint32Array; n = 0; constructor() { this.u = new Uint32Array(this.f.buffer); } v(x: number, y: number, z: number, c: number, l: number, t: number) { if (this.n + 6 > this.f.length) { const b = new Float32Array(this.f.length * 2); b.set(this.f); this.f = b; this.u = new Uint32Array(b.buffer); } const n = this.n; this.f[n] = x; this.f[n + 1] = y; this.f[n + 2] = z; this.u[n + 3] = c; this.u[n + 4] = l; this.u[n + 5] = t; this.n += 6; } get() { return this.f.slice(0, this.n); } }
 const rgba = (r: number, g: number, b: number, a: number) => (Math.max(0, Math.min(255, r)) | Math.max(0, Math.min(255, g)) << 8 | Math.max(0, Math.min(255, b)) << 16 | a << 24) >>> 0;
-export interface MeshOut { solid: Uint32Array; deep: Uint32Array; leaf: Uint32Array; cards: Float32Array; fol: Float32Array; water: Float32Array; models: Int32Array; light: Uint8Array; minY: number; maxY: number }
+export interface MeshOut { solid: Uint32Array; deep: Uint32Array; leaf: Uint32Array; cards: Float32Array; fol: Float32Array; water: Float32Array; models: Int32Array; light: Uint8Array; minY: number; maxY: number; say: Uint16Array; uc: Uint8Array }
 /** nb: 3x3 chunk (satır z, sütun x), tint: 16x16 biyom tonu (rgb) */
 /** lod 1: uzak parça — kart, çim ve yer altı yok; düz yüzeyler tek dörtgende birleşir */
 export function mesh(nb: Uint16Array[], tint: Uint8Array, cx: number, cz: number, fol: number, lod = 0): MeshOut {
@@ -24,10 +24,10 @@ export function mesh(nb: Uint16Array[], tint: Uint8Array, cx: number, cz: number
   h = t = 0; for (let o = 0, e = (maxY + 1) * WH; o < e; o++) { const l = LIGHT[vol[o]]; if (l) { lgt[o] = (lgt[o] & 240) | l; q[t++ & QM] = o; } }
   while (h !== t) { const o = q[h++ & QM], l = lgt[o] & 15; if (l < 2) continue; const x = o % W, z = ((o / W) | 0) % W; for (let d = 0; d < 6; d++) { if (d === 0 && x === W - 1 || d === 1 && x === 0 || d === 4 && z === W - 1 || d === 5 && z === 0) continue; const p = o + DIRS[d]; if (p < 0 || p >= N || OPAQUE[vol[p]]) continue; if (l - 1 > (lgt[p] & 15)) { lgt[p] = (lgt[p] & 240) | (l - 1); q[t++ & QM] = p; } } }
   let surf = H; for (let z = 16; z < 32; z++) for (let x = 16; x < 32; x++) surf = Math.min(surf, colTop[z * W + x]);
-  const solid = new Buf(), deep = new Buf(), leaf = new Buf(), cards = new FBuf(), fo = new FBuf(), wat = new FBuf(), models: number[] = []; let minY = H, topY = 0;
+  const alti = () => [0, 1, 2, 3, 4, 5].map(() => new Buf()), solid = alti(), deep = alti(), leaf = alti(), cards = new FBuf(), fo = new FBuf(), wat = new FBuf(), models: number[] = []; let minY = H, topY = 0;
   const aoC = [0, 0, 0, 0], sk = [0, 0, 0, 0], bl = [0, 0, 0, 0];
-  const lq = (dst: Buf, id: number, f: number, x: number, y: number, z: number, o: number) => {
-    const b = BLOCKS[id], fc = F[f], fn = o + FN[f], u = FU[f], v = FV[f], layer = f === 2 ? b.top : f === 3 ? b.bot : b.side;
+  const lq = (ds: Buf[], id: number, f: number, x: number, y: number, z: number, o: number) => {
+    const dst = ds[f], b = BLOCKS[id], fc = F[f], fn = o + FN[f], u = FU[f], v = FV[f], layer = f === 2 ? b.top : f === 3 ? b.bot : b.side;
     const e = [fn - u, fn + u, fn - v, fn + v].map(p => p >= 0 && p < N ? OPAQUE[vol[p]] : 0);
     for (let c = 0; c < 4; c++) { const su = c === 1 || c === 2 ? 1 : 0, sv = c >= 2 ? 1 : 0, s1 = e[su], s2 = e[2 + sv], pd = fn + (su ? u : -u) + (sv ? v : -v), cr = pd >= 0 && pd < N ? OPAQUE[vol[pd]] : 0; aoC[c] = s1 && s2 ? 0 : 3 - s1 - s2 - cr; let S = 0, L = 0, n = 0; for (const p of [fn, fn + (su ? u : -u), fn + (sv ? v : -v), pd]) if (p >= 0 && p < N && (!OPAQUE[vol[p]]) && !(p === pd && s1 && s2)) { S += lgt[p] >> 4; L += lgt[p] & 15; n++; } sk[c] = n ? S / n : 0; bl[c] = Math.max(n ? L / n : 0, LIGHT[id]); }
     let em = 0; for (let k = 0; k < 4; k++) { const p = o + [-u, u, -v, v][k]; if (!(p >= 0 && p < N && OPAQUE[vol[p]])) em |= 1 << k; }
@@ -35,7 +35,7 @@ export function mesh(nb: Uint16Array[], tint: Uint8Array, cx: number, cz: number
     if (id === B.snowneedles && f === 2) { r = g = 31; bb = 15; }
     const fr = b.fringe && f !== 3 && f !== 2 ? 1 : 0, tn = b.fix || b.tint && (f === 2 || b.k === K.LEAF) ? 1 : 0, flip = aoC[0] + aoC[2] > aoC[1] + aoC[3] ? 0 : 1;
     // düz ve komşularıyla aynı yüz: sonra birleştirilir
-    if (dst === solid && !em && (lod || !fr) && id !== B.lava && aoC[0] === aoC[1] && aoC[1] === aoC[2] && aoC[2] === aoC[3] && sk[0] === sk[1] && sk[1] === sk[2] && sk[2] === sk[3] && bl[0] === bl[1] && bl[1] === bl[2] && bl[2] === bl[3]) { const m = f * MS + (y << 8 | z << 4 | x); MA[m] = (layer | Math.round(sk[0] * 2) << 8 | Math.round(bl[0] * 2) << 13 | r << 18 | g << 23 | bb << 28) >>> 0; MB[m] = 1 | tn << 1 | fr << 2 | aoC[0] << 3; if (y < minY) minY = y; if (y + 1 > topY) topY = y + 1; return; }
+    if (ds === solid && !em && (lod || !fr) && id !== B.lava && aoC[0] === aoC[1] && aoC[1] === aoC[2] && aoC[2] === aoC[3] && sk[0] === sk[1] && sk[1] === sk[2] && sk[2] === sk[3] && bl[0] === bl[1] && bl[1] === bl[2] && bl[2] === bl[3]) { const m = f * MS + (y << 8 | z << 4 | x); MA[m] = (layer | Math.round(sk[0] * 2) << 8 | Math.round(bl[0] * 2) << 13 | r << 18 | g << 23 | bb << 28) >>> 0; MB[m] = 1 | tn << 1 | fr << 2 | aoC[0] << 3; if (y < minY) minY = y; if (y + 1 > topY) topY = y + 1; return; }
     for (let k = 0; k < 4; k++) { const c = (k + flip) & 3, su = c === 1 || c === 2 ? 1 : 0, sv = c >= 2 ? 1 : 0; const px = x + (fc.n[0] > 0 ? 1 : 0) + cor(fc.u[0], su) + cor(fc.v[0], sv), py = y + (fc.n[1] > 0 ? 1 : 0) + cor(fc.u[1], su) + cor(fc.v[1], sv), pz = z + (fc.n[2] > 0 ? 1 : 0) + cor(fc.u[2], su) + cor(fc.v[2], sv);
       dst.push2((px | py << 5 | pz << 13 | f << 18 | aoC[c] << 21 | c << 23 | em << 25 | fr << 29 | tn << 30) >>> 0, (layer | Math.round(sk[c] * 2) << 8 | Math.round(bl[c] * 2) << 13 | r << 18 | g << 23 | bb << 28) >>> 0); }
     if (y < minY) minY = y; if (y + 1 > topY) topY = y + 1;
@@ -58,9 +58,11 @@ export function mesh(nb: Uint16Array[], tint: Uint8Array, cx: number, cz: number
   }
   // birleştirme: yüz yönüne göre iki eksende genişlet
   for (let f = 0; f < 6; f++) { const fc = F[f], ua = fc.u[0] ? 0 : fc.u[1] ? 1 : 2, va = fc.v[0] ? 0 : fc.v[1] ? 1 : 2, st = [1, 256, 16], lim = [16, yT, 16], s1 = st[ua], s2 = st[va], o0 = f * MS; for (let i = 0, e = yT << 8; i < e; i++) { const mb = MB[o0 + i]; if (!mb) continue; const ma = MA[o0 + i], c = [i & 15, i >> 8, (i >> 4) & 15]; let w = 1, h2 = 1; while (c[ua] + w < lim[ua] && MB[o0 + i + w * s1] === mb && MA[o0 + i + w * s1] === ma) w++; if (!(mb & 4)) out: while (c[va] + h2 < lim[va]) { for (let q = 0; q < w; q++) { const n = o0 + i + h2 * s2 + q * s1; if (MB[n] !== mb || MA[n] !== ma) break out; } h2++; } for (let b = 0; b < h2; b++) for (let q = 0; q < w; q++) MB[o0 + i + b * s2 + q * s1] = 0;
-    const flags = (f << 18 | (mb >> 3 & 3) << 21 | (mb >> 2 & 1) << 29 | (mb >> 1 & 1) << 30) >>> 0; for (let k = 0; k < 4; k++) { const su = k === 1 || k === 2 ? 1 : 0, sv = k >= 2 ? 1 : 0, P = [c[0] + (fc.n[0] > 0 ? 1 : 0), c[1] + (fc.n[1] > 0 ? 1 : 0), c[2] + (fc.n[2] > 0 ? 1 : 0)]; P[ua] += (fc.u[ua] > 0 ? su : 1 - su) * w; P[va] += (fc.v[va] > 0 ? sv : 1 - sv) * h2; solid.push2((P[0] | P[1] << 5 | P[2] << 13 | k << 23 | flags) >>> 0, ma); } } }
+    const flags = (f << 18 | (mb >> 3 & 3) << 21 | (mb >> 2 & 1) << 29 | (mb >> 1 & 1) << 30) >>> 0; for (let k = 0; k < 4; k++) { const su = k === 1 || k === 2 ? 1 : 0, sv = k >= 2 ? 1 : 0, P = [c[0] + (fc.n[0] > 0 ? 1 : 0), c[1] + (fc.n[1] > 0 ? 1 : 0), c[2] + (fc.n[2] > 0 ? 1 : 0)]; P[ua] += (fc.u[ua] > 0 ? su : 1 - su) * w; P[va] += (fc.v[va] > 0 ? sv : 1 - sv) * h2; solid[f].push2((P[0] | P[1] << 5 | P[2] << 13 | k << 23 | flags) >>> 0, ma); } } }
   const light = new Uint8Array(256 * H); for (let y = 0; y < H; y++) for (let z = 0; z < 16; z++) { const o = vi(16, y, 16 + z); light.set(lgt.subarray(o, o + 16), bi(0, y, z)); }
-  return { solid: solid.get(), deep: deep.get(), leaf: leaf.get(), cards: cards.get(), fol: shuffleQuads(fo), water: wat.get(), models: Int32Array.from(models), light, minY: Math.min(minY, SEA - 1), maxY: Math.max(topY, SEA + 1) };
+  // yüzler yön sırasıyla dizilir; her yönün dörtgen sayısı ve düzlem aralığı da verilir (sırtı dönük yönler hiç çizilmesin)
+  const say = new Uint16Array(18), uc = new Uint8Array(36), top = (B: Buf[], g: number) => { let n = 0; for (const b of B) n += b.n; const a = new Uint32Array(n); let o = 0; YON.forEach((f, i) => { const b = B[f], s = f < 2 ? 0 : f < 4 ? 5 : 13, m = f < 2 || f > 3 ? 31 : 255; let lo = 255, hi = 0; for (let k = 0; k < b.n; k += 2) { const v = b.a[k] >>> s & m; if (v < lo) lo = v; if (v > hi) hi = v; } say[g * 6 + i] = b.n >> 3; uc[(g * 6 + i) * 2] = lo; uc[(g * 6 + i) * 2 + 1] = hi; a.set(b.a.subarray(0, b.n), o); o += b.n; }); return a; };
+  return { say, uc, solid: top(solid, 0), deep: top(deep, 1), leaf: top(leaf, 2), cards: cards.get(), fol: shuffleQuads(fo), water: wat.get(), models: Int32Array.from(models), light, minY: Math.min(minY, SEA - 1), maxY: Math.max(topY, SEA + 1) };
 }
 /** çim karelerini karıştır: uzaktaki chunk'larda yalnızca ilk %N çizilerek yoğunluk düşürülür */
 function shuffleQuads(b: FBuf) { const a = b.get(), n = a.length / 24, u = new Uint32Array(a.buffer), t = new Uint32Array(24); for (let i = n - 1; i > 0; i--) { const j = Math.floor(hash2(i, n, 3) * (i + 1)); if (i === j) continue; t.set(u.subarray(i * 24, i * 24 + 24)); u.copyWithin(i * 24, j * 24, j * 24 + 24); u.set(t, j * 24); } return a; }

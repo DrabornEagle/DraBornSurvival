@@ -24,13 +24,14 @@ vec3 ptL(vec3 w,vec3 N){vec3 c=vec3(0);for(int i=0;i<uPLn;i++){vec3 d=uPL[i].xyz
 vec3 ambL(vec3 N,float sky,float blk,float ao,vec3 w){float sk=sky*sky*(.4+.6*sky),b=blk*blk*(.35+.65*blk);return mix(uAmbG,uAmbS,N.y*.5+.5)*sk*ao+vec3(1.55,.86,.4)*b*2.1*(.55+.45*ao)*(.96+.04*sin(uTime*7.+w.x))+ptL(w,N)+.012*ao;}
 `;
 /** heykel yüzeyi: nesneye yapışık leke, çizik ve gözenek; oyuklar kirli, kenarlar aşınmış görünür */
-export const YUZ = /*glsl*/`
+/** pul: bazalt pullu devler için hücreli yüzey; öteki modellerin gölgelendiricisi bu yükü hiç taşımaz */
+export const YUZ = (pul: boolean) => /*glsl*/`
 void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,highp vec3 p){if(em>.2)return;float te=me>.01&&me<.055?.3:1.;
  mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35),b=texture(uNoise,vec2(p.z*.83-p.x*.52,p.y+p.x*.41)*5.3);
  float d=a.r*.62+b.g*.38;c*=mix(1.,mix(.62,1.3,d),te);c=mix(c*vec3(.5,.42,.4),c,smoothstep(.36,.92,ao));
  N=normalize(N+(vec3(b.b,a.b,b.a)-.5)*mix(.85,.3,me)*te);if(me>.055&&me<.078){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}else if(me>.078&&me<.1){float t=texture(uNoise,vec2((p.x+p.z)*1.15,p.y*.17)).g*.6+texture(uNoise,vec2((p.x-p.z)*2.9+.3,p.y*.4)).g*.4;t=smoothstep(.3,.7,t);c*=mix(.58,1.2,t);N=normalize(N+vec3(.7,0.,.7)*(t-.5)*.5);}
- else if(me>=.1&&me<.12){highp vec3 q=p*1.9,f0=floor(q-.5);float d1=9.,d2=9.;vec3 mr=vec3(0);float id=0.;for(int i=0;i<8;i++){highp vec3 g=f0+vec3(i&1,(i>>1)&1,i>>2);vec3 h=fract(sin(vec3(dot(g,vec3(12.7,31.1,7.4)),dot(g,vec3(26.9,18.3,24.6)),dot(g,vec3(11.3,27.1,12.4))))*437.58);vec3 r=g+.5+(h-.5)*.62-q;float l=dot(r,r);if(l<d1){d2=d1;d1=l;mr=r;id=h.x;}else if(l<d2)d2=l;}
- float e=sqrt(d2)-sqrt(d1),k=smoothstep(.03,.24,e);c*=mix(.34,.86+.42*id,k)*(1.+.35*smoothstep(.2,.5,e));N=normalize(N-vec3(mr.x*.35,mr.y,mr.z*.35)*(1.1-.5*k));ro=mix(.95,ro-.12,k);}
+${pul ? ` else if(me>=.1&&me<.12){highp vec3 q=p*1.9,f0=floor(q-.5);float d1=9.,d2=9.;vec3 mr=vec3(0);float id=0.;for(int i=0;i<8;i++){highp vec3 g=f0+vec3(i&1,(i>>1)&1,i>>2);vec3 h=fract(sin(vec3(dot(g,vec3(12.7,31.1,7.4)),dot(g,vec3(26.9,18.3,24.6)),dot(g,vec3(11.3,27.1,12.4))))*437.58);vec3 r=g+.5+(h-.5)*.62-q;float l=dot(r,r);if(l<d1){d2=d1;d1=l;mr=r;id=h.x;}else if(l<d2)d2=l;}
+ float e=sqrt(d2)-sqrt(d1),k=smoothstep(.03,.24,e);c*=mix(.34,.86+.42*id,k)*(1.+.35*smoothstep(.2,.5,e));N=normalize(N-vec3(mr.x*.35,mr.y,mr.z*.35)*(1.1-.5*k));ro=mix(.95,ro-.12,k);}` : ''}
  ro=clamp(ro+(a.g-.5)*.42+(b.r-.5)*.2,.1,1.);}
 `;
 export const FS = COM('mediump') + OUT + /*glsl*/`
@@ -38,11 +39,11 @@ float shF(highp vec4 s){return uShOn<.5?1.:mix(texture(uSh0,s.xyz),1.,s.w);}
 `;
 // ───── arazi ─────
 export const terrV = (leaf: boolean) => VS + /*glsl*/`
-in uvec2 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
+in uvec3 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 const vec3 FU[6]=vec3[6](vec3(0,0,-1),vec3(0,0,1),vec3(1,0,0),vec3(1,0,0),vec3(1,0,0),vec3(-1,0,0));
 const vec3 FV[6]=vec3[6](vec3(0,1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1),vec3(0,1,0),vec3(0,1,0));
 out highp vec2 vT; out highp vec4 vS; out highp vec3 vB; out mediump vec2 vC; out mediump vec4 vA,vF; flat out mediump vec4 vK,vE,vG; flat out mediump vec3 vTi;
-void main(){uint a=aD.x,b=aD.y,f=(a>>18)&7u;float ao=float((a>>21)&3u)/3.;uint c=(a>>23)&3u;vC=vec2(c==1u||c==2u?1.:0.,c>=2u?1.:0.);vec3 p=vec3(float(a&31u),float((a>>5)&255u),float((a>>13)&31u));vec3 w=(modelMatrix*vec4(p,1.)).xyz;w+=(FU[f]*(vC.x*2.-1.)+FV[f]*(vC.y*2.-1.))*.0007*length(w-uEye);
+void main(){uint a=aD.x,b=aD.y,f=(a>>18)&7u;float ao=float((a>>21)&3u)/3.;uint c=(a>>23)&3u;vC=vec2(c==1u||c==2u?1.:0.,c>=2u?1.:0.);vec3 p=vec3(float(a&31u),float((a>>5)&255u),float((a>>13)&31u));vec3 w=p+vec3(float(aD.z&255u)-64.,0.,float((aD.z>>8)&255u)-64.)*16.;w+=(FU[f]*(vC.x*2.-1.)+FV[f]*(vC.y*2.-1.))*.0007*length(w-uEye);
 #ifdef LEAF
  w+=windOff(w,.35,0.);
 #endif
@@ -106,7 +107,7 @@ in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `un
 out mediump vec3 vN,vC,vA; out mediump vec4 vM,vF,vV; out highp vec4 vS; out highp vec3 vO; ${inst ? '' : 'out highp vec3 vD;'}
 void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.35,1.,aC.a);vN=N;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,ao);vO=position*length(m[0].xyz);
  vA=ambL(N,lit.x,lit.y,1.,w);vV=vec4(normalize(uEye-w),smoothstep(.12,.7,lit.x));vS=shP(w,N);vF=fogL(w);${inst ? 'vM.x*=1.+aP.z;' : 'vD=w-uEye;vM.x*=uLit.z;'}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export const entF = (inst: boolean) => FS + YUZ + /*glsl*/`in mediump vec3 vN,vC,vA;in mediump vec4 vM,vF,vV;in highp vec4 vS;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
+export const entF = (inst: boolean, pul = false) => FS + YUZ(pul) + /*glsl*/`in mediump vec3 vN,vC,vA;in mediump vec4 vM,vF,vV;in highp vec4 vS;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
 void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<uDis)discard;}'}
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz);float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;yuzD(c,N,ro,me,vM.x,ao,vO);float nl=dot(N,uSunDir),sh=vV.w>.01?shF(vS)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv;fr*=fr*fr;
  vec3 su=uSunCol*sh;vec3 r=c*(1.-me*.75)*(vA*ao+su*max(nl*.88+.12,0.));
@@ -116,11 +117,14 @@ void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<u
  ${inst ? 'vec3 q=mix(r,vF.rgb,vF.a);' : 'vec3 q=mix(r,vF.rgb,vF.a);if(uLit.w>0.){vec3 d=normalize(vD);float h=max(d.y,0.);q=mix(q,r+mix(uHor,uZen,1.-exp(-h*3.4))*(.35+.65*(1.-uLit.w)),uLit.w);}'}
  o=vec4(outL(q),1.);}`;
 // ───── gökyüzü ─────
-export const skyF = FS + /*glsl*/`in highp vec2 v;out vec4 o;uniform highp mat4 uInv;
-void main(){highp vec4 p=uInv*vec4(v,1.,1.);highp vec3 d=normalize(p.xyz/p.w-uEye);if(uUnder>.5){o=vec4(outL(vec3(.015,.14,.2)*(.25+length(uAmbS))*(1.+max(d.y,0.)*2.)),1.);return;}
- float h=max(d.y,0.);vec3 c=mix(uHor,uZen,1.-exp(-h*3.4))+uFlashSky*vec3(.6,.7,1.);highp float s=max(dot(d,uSunDir),0.);float s2=s*s,s4=s2*s2,s8=s4*s4;float day=1.-uNight;c+=uGlow*(s4*s*.32*(1.-h*.6)+s8*s8*s8*s8*.5+pow(s,260.)*1.2*day);c+=vec3(1.6,1.25,.8)*smoothstep(.99915,.9996,s)*14.*day*step(-.03,d.y);
- if(uNight>.02&&d.y>-.05){highp vec3 q=d*130.,i=floor(q);highp float k=h13(i);if(k>.985){vec3 f=vec3(fract(q)-.5);float t=.6+.4*sin(uTime*(1.+k*40.)+k*600.);c+=mix(vec3(.6,.75,1.),vec3(1.,.8,.55),fract(k*777.))*smoothstep(.35,.0,length(f))*t*2.4*uNight*smoothstep(-.02,.25,d.y);}
-  if(uAurora>.01&&d.y>.04){highp vec2 u=d.xz/(d.y+.25);float n=texture(uNoise,u*.12+uTime*.004).r;float w=abs(fract(u.y*.35+n*1.6+uTime*.01)-.5);c+=mix(vec3(.1,1.,.6),vec3(.6,.25,1.),smoothstep(.1,.6,d.y))*smoothstep(.16,0.,w)*uAurora*uNight*smoothstep(.04,.2,d.y)*.75;}}
- if(d.y>.015){highp vec2 u=d.xz/(d.y+.09)*.55+uEye.xz*.0006,w=uTime*vec2(.0035,.0016);float n1=texture(uNoise,u*.09+w).r,n=n1*.62+texture(uNoise,u*.27+w*1.8).r*.36,cv=mix(.62,.3,uCloud),a=smoothstep(cv,cv+.2,n);
-  if(a>0.){vec2 sd=uSunDir.xz/(uSunDir.y+.4)*.05;float lt=clamp(.62+(n1-texture(uNoise,(u+sd*2.)*.09+w).r)*2.6,0.,1.);vec3 cc=mix(uAmbS*.62+uHor*.12,uSunCol*.42+uHor*.35,lt)+uGlow*s8*(1.-a*.6)*.9;cc*=mix(1.,.45,smoothstep(.7,1.,uCloud)*a);c=mix(c,cc,a*smoothstep(.015,.16,d.y)*.93);}}
+/** yön köşede hesaplanır; pikselde kalan iş: renk geçişi, güneş, bulut (gece: yıldız, kutup ışığı) */
+export const skyV = 'precision highp float;in vec3 position;out vec3 vD;uniform mat4 uInv;uniform vec3 uEye;void main(){vec4 p=uInv*vec4(position.xy,1.,1.);vD=(p.xyz/p.w-uEye)*.001;gl_Position=vec4(position.xy,1.,1.);}';
+export const skyF = FS + /*glsl*/`in highp vec3 vD;out vec4 o;
+void main(){highp vec3 d=normalize(vD);float y=d.y;if(uUnder>.5){o=vec4(outL(vec3(.015,.14,.2)*(.25+length(uAmbS))*(1.+max(y,0.)*2.)),1.);return;}
+ float h=max(y,0.);vec3 c=mix(uHor,uZen,1.-exp2(-h*4.9))+uFlashSky*vec3(.6,.7,1.);highp float s=max(dot(d,uSunDir),0.);float s2=s*s,s4=s2*s2,s8=s4*s4;c+=uGlow*(s4*s*.32*(1.-h*.6)+s8*s8*s8*s8*.5);
+ if(s>.97&&y>-.03){float day=1.-uNight;c+=(uGlow*pow(s,260.)*1.2+vec3(22.4,17.5,11.2)*smoothstep(.99915,.9996,s))*day;}
+ if(uNight>.02&&y>-.05){highp vec3 q=d*130.,i=floor(q);highp float k=h13(i);if(k>.985){vec3 f=vec3(fract(q)-.5);float t=.6+.4*sin(uTime*(1.+k*40.)+k*600.);c+=mix(vec3(.6,.75,1.),vec3(1.,.8,.55),fract(k*777.))*smoothstep(.35,.0,length(f))*t*2.4*uNight*smoothstep(-.02,.25,y);}
+  if(uAurora>.01&&y>.04){highp vec2 u=d.xz/(d.y+.25);float n=texture(uNoise,u*.12+uTime*.004).r;float w=abs(fract(u.y*.35+n*1.6+uTime*.01)-.5);c+=mix(vec3(.1,1.,.6),vec3(.6,.25,1.),smoothstep(.1,.6,y))*smoothstep(.16,0.,w)*uAurora*uNight*smoothstep(.04,.2,y)*.75;}}
+ if(y>.015){highp vec2 u=d.xz/(d.y+.09)*.55+uEye.xz*.0006,w=uTime*vec2(.0035,.0016);float n1=texture(uNoise,u*.09+w).r,n=n1*.62+texture(uNoise,u*.27+w*1.8).r*.36,cv=mix(.62,.3,uCloud),a=clamp((n-cv)*5.,0.,1.);a*=a*(3.-2.*a);
+  if(a>0.){vec2 sd=uSunDir.xz/(uSunDir.y+.4)*.009;float lt=clamp(.62+(n1-texture(uNoise,u*.09+w+sd).r)*2.6,0.,1.);vec3 cc=mix(uAmbS*.62+uHor*.12,uSunCol*.42+uHor*.35,lt)+uGlow*s8*(1.-a*.6)*.9;cc*=1.-.55*clamp(uCloud*3.33-2.33,0.,1.)*a;c=mix(c,cc,a*clamp(y*6.9-.1,0.,1.)*.93);}}
  o=vec4(outL(c),1.);}`;

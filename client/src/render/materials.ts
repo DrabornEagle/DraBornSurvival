@@ -7,14 +7,14 @@ const mk = ({ lv, lf, depth, ...o }: any) => { const m: any = new THREE.RawShade
 export const setLite = (b: boolean) => { if (b === LITE) return; LITE = b; for (const m of ALL as Set<any>) { [m.vertexShader, m.fragmentShader] = b ? m.L : m.F; m.needsUpdate = true; } };
 export const isLite = () => LITE;
 const TV = /*glsl*/`
-in uvec2 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
+in uvec3 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 uint fc; vec3 dec(out float ao,out vec2 cr){uint a=aD.x;fc=(a>>18)&7u;ao=float((a>>21)&3u)/3.;uint c=(a>>23)&3u;cr=vec2(c==1u||c==2u?1.:0.,c>=2u?1.:0.);return vec3(float(a&31u),float((a>>5)&255u),float((a>>13)&31u));}`;
 /** uzak: dolu yaprak (eleme yok, telefonda gizli yüzey elemesi çalışır) */
 export const terrainMat = (leaf: boolean, depth = false, uzak = false) => mk({ depth, lv: LT.terrV(leaf), lf: LT.terrF(leaf ? uzak ? 2 : 1 : 0),
   defines: { ...(leaf ? { LEAF: 1 } : {}) }, side: leaf ? THREE.DoubleSide : THREE.FrontSide,
   vertexShader: COMMON + TV + /*glsl*/`
 flat out uint vA,vB; out vec3 vW; out vec3 vP; out vec2 vC; out vec3 vLt;
-void main(){float ao;vec2 c;vec3 p=dec(ao,c);vec4 w=modelMatrix*vec4(p,1.);
+void main(){float ao;vec2 c;vec3 p=dec(ao,c);vec4 w=vec4(p+vec3(float(aD.z&255u)-64.,0.,float((aD.z>>8)&255u)-64.)*16.,1.);
 #ifdef LEAF
  w.xyz+=windOff(w.xyz,.35,0.);
 #endif
@@ -96,15 +96,15 @@ export const BONES = 32;
 const EV = (inst: boolean) => COMMON + /*glsl*/`
 in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform mat4 uB[${BONES}];`} out vec3 vW,vN,vC,vO; out vec4 vM; ${inst ? 'out vec4 vP;' : ''}
 void main(){${inst ? 'mat4 m=aI;vP=aP;' : 'mat4 m=uB[int(aM.w*255.+.5)];'}vec4 w=${inst ? 'modelMatrix*' : ''}m*vec4(position,1.);vN=normalize(mat3(m)*normal);vW=w.xyz;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,aC.a);vO=position*length(m[0].xyz);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const EF = (inst: boolean) => COMMON + LIGHT + LT.YUZ + /*glsl*/`in vec3 vW,vN,vC,vO;in vec4 vM;${inst ? 'in vec4 vP;' : ''}out vec4 o;uniform vec4 uLit;uniform vec4 uFlash;uniform float uDis;uniform vec3 uRim,uDisC;
+const EF = (inst: boolean, pul = false) => COMMON + LIGHT + LT.YUZ(pul) + /*glsl*/`in vec3 vW,vN,vC,vO;in vec4 vM;${inst ? 'in vec4 vP;' : ''}out vec4 o;uniform vec4 uLit;uniform vec4 uFlash;uniform float uDis;uniform vec3 uRim,uDisC;
 void main(){float dn=h13(floor(vO*18.));float D=uDis;${inst ? 'vec2 lit=vP.xy;vec4 fl=vec4(1,1,1,0);float eg=1.+vP.z;' : 'vec2 lit=uLit.xy;vec4 fl=uFlash;float eg=uLit.z;'}if(dn<D)discard;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);
  vec3 c=vC;float ao=mix(.35,1.,vM.a),ro=vM.y;yuzD(c,N,ro,vM.z,vM.x,ao,vO);vec3 r=shade(c,N,vW,ro,vM.z,lit.x,lit.y,ao,.12);r+=c*vM.x*eg*2.6;float rim=pow(1.-max(dot(N,V),0.),3.);r+=uRim*rim;r=mix(r,fl.rgb*2.2,fl.a);if(D>0.)r+=uDisC*smoothstep(.12,0.,dn-D)*6.;vec3 fg=fogIt(r,vW);o=vec4(${inst ? 'fg' : 'uLit.w>0.?mix(fg,r+skyBase(normalize(vW-uEye))*(.35+.65*(1.-uLit.w)),uLit.w):fg'},1.);}`;
 const EU = () => ({ uLit: { value: new THREE.Vector4(1, 0, 1, 0) }, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDis: { value: 0 }, uRim: { value: new THREE.Vector3() }, uDisC: { value: new THREE.Vector3(1, .4, .1) } });
-export const entMat = () => mk({ lv: LT.entV(false, BONES), lf: LT.entF(false), uniforms: { ...EU(), uB: { value: Array.from({ length: BONES }, () => new THREE.Matrix4()) } }, vertexShader: EV(false), fragmentShader: EF(false) });
+export const entMat = (pul = false) => mk({ lv: LT.entV(false, BONES), lf: LT.entF(false, pul), uniforms: { ...EU(), uB: { value: Array.from({ length: BONES }, () => new THREE.Matrix4()) } }, vertexShader: EV(false), fragmentShader: EF(false, pul) });
 export const entDepth = (b: any, dis: any) => mk({ depth: true, uniforms: { uB: b, uDis: dis }, vertexShader: EV(false), fragmentShader: COMMON + 'in vec3 vO;out vec4 o;uniform float uDis;void main(){if(h13(floor(vO*18.))<uDis)discard;o=vec4(1);}' });
 export const instMat = () => mk({ lv: LT.entV(true, BONES), lf: LT.entF(true), uniforms: EU(), vertexShader: EV(true), fragmentShader: EF(true) });
 export const instDepth = () => mk({ depth: true, vertexShader: EV(true), fragmentShader: COMMON + 'out vec4 o;void main(){o=vec4(1);}' });
-export const skyMat = () => mk({ lf: LT.skyF, depthWrite: false, depthFunc: THREE.LessEqualDepth, uniforms: { uInv: { value: new THREE.Matrix4() } }, vertexShader: 'precision highp float;in vec3 position;out vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: COMMON + LIGHT + /*glsl*/`in vec2 v;out vec4 o;uniform mat4 uInv;
+export const skyMat = () => mk({ lv: LT.skyV, lf: LT.skyF, depthWrite: false, depthFunc: THREE.LessEqualDepth, uniforms: { uInv: { value: new THREE.Matrix4() } }, vertexShader: 'precision highp float;in vec3 position;out vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: COMMON + LIGHT + /*glsl*/`in vec2 v;out vec4 o;uniform mat4 uInv;
 void main(){vec4 p=uInv*vec4(v,1.,1.);vec3 d=normalize(p.xyz/p.w-uEye);vec3 c=skyBase(d);float s=dot(d,uSunDir);
  if(uUnder>.5){o=vec4(vec3(.015,.14,.2)*(.25+length(uAmbS))*(1.+max(d.y,0.)*2.),1.);return;}
  float day=1.-uNight;c+=vec3(1.6,1.25,.8)*smoothstep(.99915,.9996,s)*14.*day*step(-.03,d.y);c+=uGlow*pow(max(s,0.),260.)*1.2*day;
