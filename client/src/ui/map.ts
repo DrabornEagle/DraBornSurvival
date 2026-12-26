@@ -1,7 +1,7 @@
 // Harita: tüm kıtanın canlı görünümü + yakın çevrenin blok çözünürlüğünde karoları + işaretler
 import type { Game } from '../game/game'; import { BLOCKS, K, SEA } from '../data/blocks'; import { BIOMES } from '../data/biomes'; import { BOSSES } from '../data/defs'; import { Site } from '../world/gen'; import { svg } from './svg';
 export const paths = new Map<string, Path2D>(); export const P = (n: string) => { let p = paths.get(n); if (!p) { p = new Path2D(/ d="([^"]+)"/.exec(svg(n))![1]); paths.set(n, p); } return p; };
-export const SICO: Record<string, string> = { village: 'home', camp: 'camp', ruin: 'tower', bones: 'bones' }; export const siteIco = (s: Site) => s.boss ? { buzboynuz: 'frost', akrepsah: 'crown', kozkabuk: 'flame', vorlun: 'moon', oburgok: 'eye', disliay: 'moon' }[s.boss] || 'skull' : SICO[s.type]; export const siteCol = (s: Site) => s.boss ? BOSSES[s.boss].col : { village: '#ffd166', camp: '#7ed957', ruin: '#c9b8e8', bones: '#f3e6c8' }[s.type as string] || '#fff';
+export const SICO: Record<string, string> = { village: 'home', camp: 'camp', ruin: 'tower', bones: 'bones' }; export const siteIco = (s: Site) => s.boss ? { buzboynuz: 'frost', akrepsah: 'crown', kozkabuk: 'flame', vorlun: 'moon', oburgok: 'eye', disliay: 'moon', volkarth: 'skull' }[s.boss] || 'skull' : SICO[s.type]; export const siteCol = (s: Site) => s.boss ? BOSSES[s.boss].col : { village: '#ffd166', camp: '#7ed957', ruin: '#c9b8e8', bones: '#f3e6c8' }[s.type as string] || '#fff';
 export class Tiles {
   t = new Map<number, { c: HTMLCanvasElement; v: number; h: Uint8Array }>(); /** 3B harita için gölgesiz renk + yükseklik */ yeni = new Set<number>(); q: number[] = []; constructor(public g: Game) {}
   /** her çağrıda en çok bir-iki karoyu yeniler */

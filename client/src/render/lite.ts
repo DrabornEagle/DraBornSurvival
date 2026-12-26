@@ -29,6 +29,8 @@ void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,hi
  mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35),b=texture(uNoise,vec2(p.z*.83-p.x*.52,p.y+p.x*.41)*5.3);
  float d=a.r*.62+b.g*.38;c*=mix(1.,mix(.62,1.3,d),te);c=mix(c*vec3(.5,.42,.4),c,smoothstep(.36,.92,ao));
  N=normalize(N+(vec3(b.b,a.b,b.a)-.5)*mix(.85,.3,me)*te);if(me>.055&&me<.078){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}else if(me>.078&&me<.1){float t=texture(uNoise,vec2((p.x+p.z)*1.15,p.y*.17)).g*.6+texture(uNoise,vec2((p.x-p.z)*2.9+.3,p.y*.4)).g*.4;t=smoothstep(.3,.7,t);c*=mix(.58,1.2,t);N=normalize(N+vec3(.7,0.,.7)*(t-.5)*.5);}
+ else if(me>=.1&&me<.12){highp vec3 q=p*1.9,f0=floor(q-.5);float d1=9.,d2=9.;vec3 mr=vec3(0);float id=0.;for(int i=0;i<8;i++){highp vec3 g=f0+vec3(i&1,(i>>1)&1,i>>2);vec3 h=fract(sin(vec3(dot(g,vec3(12.7,31.1,7.4)),dot(g,vec3(26.9,18.3,24.6)),dot(g,vec3(11.3,27.1,12.4))))*437.58);vec3 r=g+.5+(h-.5)*.62-q;float l=dot(r,r);if(l<d1){d2=d1;d1=l;mr=r;id=h.x;}else if(l<d2)d2=l;}
+ float e=sqrt(d2)-sqrt(d1),k=smoothstep(.03,.24,e);c*=mix(.34,.86+.42*id,k)*(1.+.35*smoothstep(.2,.5,e));N=normalize(N-vec3(mr.x*.35,mr.y,mr.z*.35)*(1.1-.5*k));ro=mix(.95,ro-.12,k);}
  ro=clamp(ro+(a.g-.5)*.42+(b.r-.5)*.2,.1,1.);}
 `;
 export const FS = COM('mediump') + OUT + /*glsl*/`

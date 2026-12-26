@@ -5,7 +5,7 @@ const R = Math.random; type Q = [number, () => void];
 const yer = (b: BossE, x: number, z: number, t: Tgt | null) => { const w = b.g.w, k = b.r * .6, u = (t ? t.p.y : b.home.y - b.r - 8) + 9; let y = 0; for (const [i, j] of [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]]) y = Math.max(y, Math.min(w.topAt(x + i, z + j), u)); return Math.max(43, y); };
 const zemin = (b: BossE, x: number, z: number, y = 200) => Math.max(41, b.g.w.ground(x, z, y));
 /** küre içindeki blokları söker: dövüş bitince dünya kendini onarır */
-function kemir(b: BossE, c: THREE.Vector3, r: number, alt: number, n: number) {
+export function kemir(b: BossE, c: THREE.Vector3, r: number, alt: number, n: number) {
   const g = b.g, w = g.w, out: number[][] = []; if (w.rips.length > 5200) return; for (let i = 0; i < n * 5 && out.length < n; i++) { const u = R() * 2 - 1, a = R() * 6.28, q = Math.cbrt(R()) * r, s = Math.sqrt(1 - u * u), x = Math.floor(c.x + Math.cos(a) * s * q), y = Math.floor(c.y + u * q), z = Math.floor(c.z + Math.sin(a) * s * q); if (y < Math.max(40, alt) || g.safe(x, z)) continue; const v = w.get(x, y, z); if (!(v & 255) || w.liquid(x, y, z) || out.some(o => o[0] === x && o[1] === y && o[2] === z)) continue; out.push([x, y, z, v]); } if (out.length) { g.rip(out); g.ev('rip', out); }
 }
 export const sapli = (b: BossE) => b.act?.k === 'isir' && b.act.t > 1.75 && b.act.t < 5.2;

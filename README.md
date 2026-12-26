@@ -59,7 +59,10 @@ Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünüm
 <tr><td><img src="docs/dev-kozkabuk.webp" alt="Közkabuk" width="120"></td><td><b>Közkabuk</b>, Yürüyen Yanardağ<br>Kabuğa kapanınca uzak dur; boynu uzayınca başına vur.</td></tr>
 <tr><td><img src="docs/dev-vorlun.webp" alt="Vorlun" width="120"></td><td><b>Vorlun</b>, Ay Canavarı<br>İkinci geceden sonra kızıl gözleriyle seni kendi bulur. Uluduğunda koş.</td></tr>
 <tr><td><img src="docs/dev-oburgok.webp" alt="Oburgök" width="120"></td><td><b>Oburgök</b>, Dünya Yutan<br>Blokları söküp yuttukça beş evrede büyür, seni de ağzına çeker. Bir duvarın ardına saklan ve çapa kollarını kır: yere düşer, yuttuğunu kusar, bir evre küçülür. Yenilince söktüğü dünya yerine gelir.</td></tr>
+<tr><td><img src="docs/dev-volkarth.webp" alt="Volkarth" width="120"></td><td><b>Volkarth</b>, Dağ Ezen<br>Otuz blok boyunda. Ormanı ezerek yürür, kuyruğuyla süpürür, sırt yelkenlerinde topladığı mor korla ufku biçer. Isırınca başı yere iner: asıl fırsatın o an.</td></tr>
 </table>
+
+<p align="center"><img src="docs/volkarth.webp" alt="Volkarth çölde mor ışınını savuruyor" width="100%"></p>
 
 <p align="center"><img src="docs/oburgok.webp" alt="Beşinci evredeki Oburgök çölü yutuyor" width="100%"></p>
 
@@ -157,5 +160,5 @@ npm test         # sunucu, oyun verisi ve dünya testleri
 
 ---
 
-<p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), MuseScore General ve FluidR3 GM ses bankaları (MIT). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
+<p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), MuseScore General ve FluidR3 GM ses bankaları (MIT), VSCO 2 orkestra örnekleri ve OpenGameArt ses kayıtları (CC0). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
 <p align="center"><b>DrabornEagle</b> · <a href="https://www.draborneagle.com">draborneagle.com</a></p>

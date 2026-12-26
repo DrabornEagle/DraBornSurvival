@@ -91,7 +91,7 @@ S['level'] = oda(kat((0, tini('arp', *[(j * .07, p, 1.4, 90) for j, p in enumera
 S['quest'] = oda(kat((0, tini('arp', (0, 'A4', .8, 90), (.1, 'D5', .8, 92), (.2, 'F#5', 1.2, 96))), (.2, tini('cln', (0, 'A6', .9, 84)) * .3)), 1.2, .4)
 S['craft'] = kat((0, tini('per', (0, 67, .5, 88), (.17, 67, .7, 100), son=.7) * .7), (0, al(f'{R1}/slam_04.ogg', .5)), (.17, al(f'{R1}/slam_04.ogg', .5, 1.1))); S['upgrade'] = oda(kat((0, S['craft'] / np.abs(S['craft']).max() * .8), (.3, tini('arp', *[(j * .05, p, 1.2, 88) for j, p in enumerate(('E4', 'B4', 'E5', 'G#5', 'B5', 'E6'))]) * .8), (.4, tini('cln', (0, 'B6', 1, 90)) * .3)), 1.2, .4)
 S['eat'] = kat((0, al(f'{CR}/eat_01.ogg', .8, lp=7000)), (.3, al(f'{CR}/eat_04.ogg', .6, lp=7000))); S['drink'] = kat(*[(j * .19, al(f'40-cc0-water/bubble_0{1 + j % 2}.ogg', .8, 1.5 + j * .08, sure=.3, son=.1)) for j in range(3)]); S['pop'] = al(f'{R1}/plop_02.ogg', .8, 1.2)
-# ── Kargadon: dev ──
+# ── Volkarth: dev ──
 S['dev_kukre'] = oda(kat((0, al(f'{MR}/monster_roar.wav', 1, .5, bas=.1, sure=2.3, son=1, lp=4600)), (.06, al(f'{TR}/troll-roars_0.ogg', .75, .44, bas=1.9, sure=1.6, son=.8, gir=.08, lp=4200)), (.1, al('monster-snarls/monster-snarls_0.ogg', .5, .5, bas=9.9, sure=1.6, son=.7, gir=.1, lp=3600)), (0, al('battle/ship_ram_ship_shortened.ogg', .5, .7, bas=.3, sure=2.6, son=1.2, gir=.2, lp=1100))), 2.8, .38)
 S['dev_hirilti'] = oda(kat((0, al(f'{AR}/Beast Growl 4.wav', .9, .6, sure=1.8, son=.8, lp=2600, gir=.1)), (.1, al(f'{CR2}/grunt_06.ogg', .6, .5, lp=2600))), 1.4, .4)
 S['dev_adim'] = kat((0, al('muffled/NenadSimic_-_Muffled_Distant_Explosion.wav', 1, 1.35, sure=1.1, son=.5)), (0, al(f'{CR2}/stomp_01.ogg', .9, .8)), (0, al(f'{PU}/hit19', .5, .55)), (.05, al(f'{BF}/bfh1_rock_falling_02.ogg', .3, .7)))

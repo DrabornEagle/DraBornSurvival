@@ -1,16 +1,28 @@
 {
-  "version": "0.4.0",
-  "code": 4,
+  "version": "0.5.0",
+  "code": 5,
   "notes": [
-    "Launcher yeni destansı ana temayla açılır, dev savaşlarının müziği yenilendi",
-    "Her kahramanın kendi yüzü var: farklı yüz hatları ve yeni saç kesimleri",
-    "Uçarken kılıç, çekiç, mızrak ve asayla saldır: yukarı da aşağı da vurursun",
-    "1. şahıs görünümü baştan yapıldı, eldeki eşya ve bloklar düzgün durur",
-    "Bloklar gerçekten çatlayıp parça parça kırılır",
-    "Yetenek düğmeleri açılıp kapanır, görüş açısı 57 ile başlar",
-    "Eğlence: yeni eşya ve sınıf ekranı, Çevreyi temizle devi de gönderir"
+    "Volkarth, Dağ Ezen uyandı: otuz blok boyunda, mor ışınıyla ufku biçer",
+    "Müzik gerçek orkestra kayıtlarıyla yeniden bestelendi: köy, savaş ve dev temaları",
+    "Silah, vuruş, büyü ve canavar sesleri baştan yapıldı, cızırtı giderildi",
+    "Rüzgâr ve yağmur artık tekrar ettiği belli olmadan akar",
+    "Dostlarınla aynı dünyada saat herkeste aynı",
+    "Devler akıcı yürür ve döner, bloklar daha ağır kırılır",
+    "Uç düğmesi yalnız Eğlence modunda, Gizlilik Politikası Ayarlar'da"
   ],
   "gecmis": [
+    {
+      "version": "0.4.0",
+      "notes": [
+        "Launcher yeni destansı ana temayla açılır, dev savaşlarının müziği yenilendi",
+        "Her kahramanın kendi yüzü var: farklı yüz hatları ve yeni saç kesimleri",
+        "Uçarken kılıç, çekiç, mızrak ve asayla saldır: yukarı da aşağı da vurursun",
+        "1. şahıs görünümü baştan yapıldı, eldeki eşya ve bloklar düzgün durur",
+        "Bloklar gerçekten çatlayıp parça parça kırılır",
+        "Yetenek düğmeleri açılıp kapanır, görüş açısı 57 ile başlar",
+        "Eğlence: yeni eşya ve sınıf ekranı, Çevreyi temizle devi de gönderir"
+      ]
+    },
     {
       "version": "0.3.0",
       "notes": [
