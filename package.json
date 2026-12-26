@@ -1,0 +1,21 @@
+{
+  "name": "drabornsurvival",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "check": "tsc --noEmit -p client",
+    "build": "node tools/build.mjs",
+    "test": "node --test tools/test"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^6.0.0",
+    "@fontsource/skranji": "^6.0.0",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

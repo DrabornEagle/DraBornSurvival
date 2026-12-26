@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.dev.vars
+tools/.tmp*
+.play*
+*.keystore
+*.jks
+keystore*
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/oyun/
+*.log
+.DS_Store

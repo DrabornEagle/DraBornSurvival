@@ -1,0 +1,8 @@
+{
+  "name": "drabornsurvival",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-15",
+  "durable_objects": { "bindings": [{ "name": "REALM", "class_name": "Realm" }, { "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Realm", "World"] }],
+  "vars": { "DIST": "https://raw.githubusercontent.com/DrabornEagle/DraBornSurvival/HEAD/dist/" }
+}
