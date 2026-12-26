@@ -12,7 +12,9 @@ echo "WebView: $(a shell dumpsys package com.google.android.webview | grep -m1 v
 timeout 120 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 # önce internetsiz aç: oyun eski sürümle açılmalı, bağlantı gelince güncellemeyi kendisi kurmalı
 ag() { a shell svc wifi "$1"; a shell svc data "$1"; }
-ag disable; sleep 4; a logcat -c; a logcat -b events -c; a shell am start -W -n $P/.Oyun
+netvar() { a shell ping -c 1 -W 2 8.8.8.8 > /dev/null 2>&1 || a shell dumpsys connectivity | grep -qE 'Active default network: [0-9]+'; }
+# sanal telefon açılışta ağı kendisi geri açabiliyor: gerçekten kesilene kadar bekle
+for i in $(seq 1 20); do ag disable; sleep 3; netvar || { sleep 2; netvar || { echo '✓ ağ kesildi'; break; }; }; done; a logcat -c; a logcat -b events -c; a shell am start -W -n $P/.Oyun
 for i in $(seq 1 45); do canli; a logcat -d -s chromium | grep -qE 'eskisurum hazır' && { echo '✓ internetsiz açıldı'; break; }; sleep 2; done; ag enable; echo 'internet açıldı'
 for i in $(seq 1 60); do canli; a logcat -d -s chromium > deneme/kayit1.txt; grep -E 'DraBornSurvival .* hazır|Uncaught' deneme/kayit1.txt | grep -qv eskisurum && break; [ $((i % 10)) = 0 ] && cek "0-bekleme$i"; sleep 2; done
 cek 1-baslatici; a logcat -d > deneme/tum1.txt; grep -iE 'chromium|AndroidRuntime|libc  |DEBUG' deneme/tum1.txt | tail -200 > deneme/kayit1.txt
