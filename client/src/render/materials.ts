@@ -11,7 +11,7 @@ const TV = /*glsl*/`
 in uvec3 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 uint fc; vec3 dec(out float ao,out vec2 cr){uint a=aD.x;fc=(a>>18)&7u;ao=float((a>>21)&3u)/3.;uint c=(a>>23)&3u;cr=vec2(c==1u||c==2u?1.:0.,c>=2u?1.:0.);return vec3(float(a&31u),float((a>>5)&255u),float((a>>13)&31u));}`;
 /** uzak: dolu yaprak (eleme yok, telefonda gizli yüzey elemesi çalışır) */
-export const terrainMat = (leaf: boolean, depth = false, uzak = false) => mk({ depth, lv: LT.terrV(leaf), lf: LT.terrF(leaf ? uzak ? 2 : 1 : 0),
+export const terrainMat = (leaf: boolean, depth = false, uzak = false) => mk({ depth, lv: LT.terrV(leaf, uzak), lf: LT.terrF(leaf ? uzak ? 2 : 1 : 0),
   defines: { ...(leaf ? { LEAF: 1 } : {}) }, side: leaf ? THREE.DoubleSide : THREE.FrontSide,
   vertexShader: COMMON + TV + /*glsl*/`
 const float DT[${LAYERS.names.length}]=float[${LAYERS.names.length}](${LAYERS.dt.map(v => v + '.').join(',')});flat out float vDt;
@@ -95,7 +95,7 @@ void main(){vec3 V=normalize(uEye-vW);float dist=length(uEye-vW);vec3 c;float a;
 export const farWaterMat = () => mk({ lv: LT.watV(true), lf: LT.watF(true), transparent: true, depthWrite: true, vertexShader: COMMON + `in vec3 position;out vec3 vW;out vec4 vC,vL;flat out float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vC=vec4(.9,0,0,0);vL=vec4(1,0,0,0);vF=0.;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: (COMMON + LIGHT + 'uniform sampler2D uMask;' + WATERF()).replace('void main(){vec3 V=', 'void main(){vec2 mk=texture(uMask,vW.xz/2048.+.5).rg;if(mk.r>.5||mk.g<.5)discard;vec3 V=') });
 // ufuk arazisi
 export const farMat = () => mk({ lv: LT.farV, lf: LT.farF, vertexShader: COMMON + `in vec3 position,normal,aCol;out vec3 vW,vN,vC;uniform sampler2D uMask;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vC=aCol*aCol;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader: COMMON + LIGHT + `in vec3 vW,vN,vC;out vec4 o;uniform sampler2D uMask;void main(){if(texture(uMask,vW.xz/2048.+.5).r>.5)discard;vec3 N=normalize(vN);float n=texture(uNoise,vW.xz*.021).r,m=texture(uNoise,vW.xz*.09).g;vec3 c=vC*(.72+.35*n+.22*m);N=normalize(N+vec3(m-.5,0,n-.5)*.9);float nl=max(dot(N,uSunDir),0.);vec3 r=c*(uSunCol*nl+mix(uAmbG,uAmbS,N.y*.5+.5));o=vec4(fogIt(r,vW),1.);}` });
+  fragmentShader: COMMON + LIGHT + LT.UFUK + `in vec3 vW,vN,vC;out vec4 o;uniform sampler2D uMask;void main(){if(texture(uMask,vW.xz/2048.+.5).r>.5)discard;vec3 N;float ao;vec3 c=ufukC(vC,vW,normalize(vN),length(vW-uEye),N,ao);vec3 r=c*(uSunCol*max(dot(N,uSunDir),0.)*bulG(vW)+mix(uAmbG,uAmbS,N.y*.5+.5)*ao);o=vec4(fogIt(r,vW),1.);}` });
 // voxel heykel (karakter, canavar, eşya, model blok)
 export const BONES = 32;
 const EV = (inst: boolean) => COMMON + /*glsl*/`

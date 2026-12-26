@@ -49,16 +49,14 @@ float shF(highp vec4 a,highp vec4 b){if(uShOn<.5)return 1.;float n=1.,f=1.;highp
 float par(vec3 N,vec3 H,float lh,float ro){highp float a=ro*ro,q=a*a,nh=max(dot(N,H),0.),d=nh*nh*(q-1.)+1.;return min(q/(3.14159*d*d)*.25/max(lh,.1),14.);}
 `;
 // ───── arazi ─────
-export const terrV = (leaf: boolean) => VS + /*glsl*/`
+export const terrV = (leaf: boolean, uzak = false) => VS + /*glsl*/`
 in uvec3 aD; const vec3 FN[6]=vec3[6](vec3(1,0,0),vec3(-1,0,0),vec3(0,1,0),vec3(0,-1,0),vec3(0,0,1),vec3(0,0,-1));
 const vec3 FU[6]=vec3[6](vec3(0,0,-1),vec3(0,0,1),vec3(1,0,0),vec3(1,0,0),vec3(1,0,0),vec3(-1,0,0));
 const vec3 FV[6]=vec3[6](vec3(0,1,0),vec3(0,1,0),vec3(0,0,-1),vec3(0,0,1),vec3(0,1,0),vec3(0,1,0));
 const float DT[${LAYERS.names.length}]=float[${LAYERS.names.length}](${LAYERS.dt.map(v => v + '.').join(',')});
 out highp vec2 vT; out highp vec4 vS,vS2; out highp vec3 vB,vV; out mediump vec2 vC; out mediump vec4 vA,vF; flat out mediump vec4 vK,vE; flat out mediump vec3 vTi,vL,vUp,vSg;
 void main(){uint a=aD.x,b=aD.y,f=(a>>18)&7u;float ao=float((a>>21)&3u)/3.;uint c=(a>>23)&3u;vC=vec2(c==1u||c==2u?1.:0.,c>=2u?1.:0.);vec3 p=vec3(float(a&31u),float((a>>5)&255u),float((a>>13)&31u));vec3 w=p+vec3(float(aD.z&255u)-64.,0.,float((aD.z>>8)&255u)-64.)*16.;w+=(FU[f]*(vC.x*2.-1.)+FV[f]*(vC.y*2.-1.))*.0007*length(w-uEye);
-#ifdef LEAF
- w+=windOff(w,.35,0.);
-#endif
+${leaf && !uzak ? ' w+=windOff(w,.35,0.);' : ''}
  vec3 N=FN[f],T,B;if(f<2u){vT=vec2(p.z,-p.y);T=vec3(0,0,1);B=vec3(0,-1,0);}else if(f<4u){vT=p.xz;T=vec3(1,0,0);B=vec3(0,0,1);}else{vT=vec2(p.x,-p.y);T=vec3(1,0,0);B=vec3(0,-1,0);}vT*=.25;
  float ly=float(b&255u),sky=float((b>>8)&31u)/30.,blk=float((b>>13)&31u)/30.;vec3 tn=vec3(float((b>>18)&31u)/31.,float((b>>23)&31u)/31.,float((b>>28)&15u)/15.);tn*=tn*1.32;
  float A=mix(.24,1.,ao*(.5+.5*ao));
@@ -114,8 +112,16 @@ ${uzak ? '' : ` if(vK>.5){float n=texture(uNoise,vec2((vW.x+vW.z)*.22,vW.y*.05+u
  float wv=sin(uTime*1.1-vC.g*7.+t0.r*6.)*.5+.5,fo=max(smoothstep(.62,1.05,vC.g*(.55+.5*t0.r+.28*wv)),vC.a*.35);c=mix(c,(uAmbS*.8+uSunCol*.3*sh)*vL.x+vec3(1.,.6,.3)*vL.y*.6,fo*.85);
  o=vec4(outL(mix(c,vF.rgb,vF.a)),clamp(1.-vL.w*.92+fr+fo,.35,1.));}`;
 // ───── ufuk ─────
-export const farV = VS + /*glsl*/`in vec3 position,normal,aCol;out mediump vec3 vC;out mediump vec4 vF;out highp vec2 vX;void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;vX=w.xz;vec3 N=normalize(normal);vC=aCol*aCol*(uSunCol*max(dot(N,uSunDir),0.)*bulG(w)+mix(uAmbG,uAmbS,N.y*.5+.5));vF=fogL(w);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export const farF = FS + /*glsl*/`in mediump vec3 vC;in mediump vec4 vF;in highp vec2 vX;out vec4 o;uniform mediump sampler2D uMask;void main(){if(texture(uMask,vX/2048.+.5).r>.5)discard;vec2 n=texture(uNoise,vX*.06).rg;o=cik(mix(vC*(.6+.45*n.x+.3*n.y),vF.rgb,vF.a));}`;
+/** uzak arazi rengi: blok basamakları, ağaç kümeleri, sarp yerde kaya; parlak düz renk yerine doğal, solgun ton */
+export const UFUK = /*glsl*/`
+vec3 ufukC(vec3 c,highp vec3 w,vec3 N,float l,out vec3 n2,out float ao){vec4 a=texture(uNoise,w.xz*.0043),b=texture(uNoise,w.xz*.021),d=texture(uNoise,w.xz*.083);float g=dot(c,vec3(.3,.6,.1));c=mix(vec3(g),c,.84);
+ float k=smoothstep(.93,.74,N.y),yk=1.-smoothstep(260.,620.,l);highp float st=fract(w.y*.31+b.r*1.7+d.r*.5);float cz=smoothstep(.0,.35,st)*smoothstep(1.,.75,st);
+ float ag=smoothstep(.5,.62,b.g*.62+d.r*.38+(a.r-.5)*.5)*(1.-k);c*=mix(1.,.5+.35*d.g,ag*.8);c*=.52+.38*a.g+.3*b.r;vec3 ky=vec3(g)*vec3(.95,.9,.86)*(.6+.5*d.b);c=mix(c,ky,k*.45);c*=mix(1.,.8+.24*cz,yk*(.2+.8*k));
+ n2=normalize(N+vec3(b.b-.5,0.,b.a-.5)*1.1+vec3(d.b-.5,0.,d.a-.5)*(.5+ag*.9)*yk);ao=1.-ag*.25;return c;}
+`;
+export const farV = VS + /*glsl*/`in vec3 position,normal,aCol;out mediump vec3 vC,vN;out mediump vec4 vF;out highp vec4 vX;void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;vX=vec4(w,length(w-uEye));vN=normalize(normal);vC=aCol*aCol;vF=fogL(w);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+export const farF = FS + UFUK + /*glsl*/`in mediump vec3 vC,vN;in mediump vec4 vF;in highp vec4 vX;out vec4 o;uniform mediump sampler2D uMask;void main(){if(texture(uMask,vX.xz/2048.+.5).r>.5)discard;vec3 n;float ao;vec3 c=ufukC(vC,vX.xyz,normalize(vN),vX.w,n,ao);
+ float bu=uIs<.5?1.:1.-.5*smoothstep(.5,.68,texture(uNoise,(vX.xz-uSunDir.xz*vX.y)*.0019+uTime*vec2(.0021,.0011)).r+(uCloud-.34)*.35)*(1.-uNight);o=cik(mix(c*(uSunCol*max(dot(n,uSunDir),0.)*bu+mix(uAmbG,uAmbS,n.y*.5+.5)*ao),vF.rgb,vF.a));}`;
 // ───── karakter, canavar, eşya ─────
 export const entV = (inst: boolean, bones: number) => VS + /*glsl*/`
 in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform highp mat4 uB[${bones}]; uniform highp vec4 uLit,uFlash;`}
