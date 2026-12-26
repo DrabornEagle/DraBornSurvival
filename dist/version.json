@@ -1,23 +1,23 @@
 {
- "version": "0.2.0",
- "code": 2,
- "build": "0276b767",
+ "version": "0.3.0",
+ "code": 3,
+ "build": "035d2d99",
  "notes": [
-  "Çok daha net görüntü, dünya sen ilerledikçe yüklenir, telefonda daha akıcı",
-  "3B harita: dağlar, köyler ve dostların kabartma arazide",
-  "Yuvarlak mini harita ve dost işaretleri: birbirinizi kolayca bulun",
-  "Dişli Ay artık çağrılıyor: gökten iner, ısırır, seni içine çeker",
-  "1. şahıs kamera, görüş açısı ayarı ve dikey uçuş",
-  "Yeni 3B düğmeler, isimler, hasar sayıları ve görev işaretleri"
+  "Kahramanlar baştan yontuldu, zırhları katman katman",
+  "Devler ve canavarlar destansı yeni bedenlerinde",
+  "Oburgök blok yutup beş evrede büyür, seni de çeker",
+  "Çapa kollarını kır: düşer, kusar, bir evre küçülür",
+  "Bütün silahlar ve kalkanlar yeniden dövüldü",
+  "1. şahısta kolunu ve silahını görürsün"
  ],
  "files": {
   "app.css": {
-   "h": "8e4cd9c702720ddda0ea4dbfcf075a8ba7dfa24bf2373843723f4b6555856e87",
-   "s": 53951
+   "h": "04cbafee77d3f3b6709358b7d077f18b694e6ee3442d0c2f30efac336da0122f",
+   "s": 54714
   },
   "app.js": {
-   "h": "27cc85875b68010479542bc01821ab29aa6de82bde4f1ac02b388d29e02fff30",
-   "s": 1022707
+   "h": "3d93a4fde04bdcd6daa4f1127abaf45ee1f4b8231404cdda229d775031352f33",
+   "s": 1038687
   },
   "audio/boss_moon.mp3": {
    "h": "f70c5c2551aef661fa55728ef849144bc3f79acb19e3a272c64330baaa8b6142",
@@ -100,8 +100,8 @@
    "s": 310192
   },
   "img/icons.webp": {
-   "h": "6b433af7b09d584cf58f24897a8c157bbe38057ee4930310deb398a97bd93457",
-   "s": 489644
+   "h": "90e495678e44f1e8153e5ab7ac909894beeae013616f119166c3bece15cddf1b",
+   "s": 546642
   },
   "img/ikon192.png": {
    "h": "f1a57030322d1d9ec25a648f71e08e29021a99ae8d9d46040f2907394ae16cd0",
@@ -116,16 +116,16 @@
    "s": 211214
   },
   "img/kapak.webp": {
-   "h": "56e5ffa386f5612927f84ba11fd9a2954f738f6aa497d66f83bb8a96cf1ee2ab",
-   "s": 198662
+   "h": "48e17dbfaef07f5414fb132fca5e0665e10c2617f24be2061779de0aa34adf5a",
+   "s": 165212
   },
   "img/logo.webp": {
    "h": "c37ae263511694a6286237bfc04e469a3f755a5b622eaeaef9292542968080a9",
    "s": 80890
   },
   "img/portre.webp": {
-   "h": "2a5b9931e589b587a97aa4b29905481fe3146b31711738075cd0825fca751c7c",
-   "s": 186366
+   "h": "11477836816516eee87a6b799d7ea1a3b9b4370fb167b65fb12bbcf23bfcef29",
+   "s": 254660
   },
   "img/surface.webp": {
    "h": "ac4d000f8e5ee5be3a0f5e8bdf308e30a07b781c1a2604a819278be23e3bec95",
@@ -144,8 +144,8 @@
    "s": 559
   },
   "model.bin": {
-   "h": "32b9877b381a79d7edc2a56b0163b1251acd128aef4875904969480167a8eeca",
-   "s": 3430538
+   "h": "4c3969842c102f4af7dbf276e29122fc83c58fae7675a16674e11a96eb476d2d",
+   "s": 4403095
   },
   "worker.js": {
    "h": "e7e4e6fd6244605ef390a58aa231a6f4bb4d23afc80ea9ded7938d880e182728",
