@@ -49,8 +49,6 @@ Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, 
 
 Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünümünü de Kahraman ekranındaki Görünüm düğmesiyle değiştirebilirsin.
 
-<img src="docs/yuzler.webp" alt="Sekiz kahraman yüzü ve yeni saç kesimleri" width="100%">
-
 <img src="docs/b-devler.webp" alt="Beş Kadim Dev" width="100%">
 
 <table>
