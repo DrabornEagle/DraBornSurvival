@@ -1,7 +1,7 @@
 {
  "version": "0.1.0",
  "code": 1,
- "build": "cedaff1c",
+ "build": "b026251e",
  "notes": [
   "İlk sürüm: 4 kilometrekarelik diyar, 11 iklim, mağaralar",
   "Altı sınıf, her birine dört yetenek ve kendi dövüş tarzı",
@@ -16,7 +16,7 @@
    "s": 30676
   },
   "app.js": {
-   "h": "660bab373fc40dcebedc3a7a32d217b6aadc8124d06d4dfb16b3d15d040dd076",
+   "h": "e462e7495d4555064b80ed793fea041c95c1df0559619ce060f62e5d97da8dad",
    "s": 1024292
   },
   "audio/boss_moon.mp3": {
@@ -54,6 +54,10 @@
   "audio/win.mp3": {
    "h": "c883c6b806fcb68b744202339da6c1adfac805baa3e7d3f30da4f154b6dc7f03",
    "s": 83427
+  },
+  "eski.js": {
+   "h": "b0810cbf051a967f9cc5a9133b383138688a42ad2aa4782471a0c00d0f1e9625",
+   "s": 533
   },
   "font/barlow-semi-condensed-latin-500.woff2": {
    "h": "d267ddb72fa7de81ccd1e42b3994e527b5ad50c99e5e04a00361229fd9ab6a5d",
@@ -124,8 +128,8 @@
    "s": 2824554
   },
   "index.html": {
-   "h": "35868ba06be55b273a5800ee6d5f10fd4157627744a31552344df7cd2583cc5f",
-   "s": 2709
+   "h": "4be2b5a581d9723ad4eab18b62161d67b8292463f8d78b47504c6a0031273ba0",
+   "s": 2191
   },
   "lisanslar.txt": {
    "h": "70bd4f069ccd1b8da2ad74bc6b7669519b80b3fc5ee5fa1f55ed6e0e48a2f224",
