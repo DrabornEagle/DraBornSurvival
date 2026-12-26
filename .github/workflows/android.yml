@@ -20,8 +20,8 @@ jobs:
       matrix:
         include:
           - { ad: android14, api: 34, gpu: swangle_indirect }
-          - { ad: android15, api: 35, gpu: swiftshader_indirect }
-          - { ad: android13, api: 33, gpu: swiftshader_indirect }
+          - { ad: android15, api: 35, gpu: swangle_indirect }
+          - { ad: android12, api: 31, gpu: swangle_indirect }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5

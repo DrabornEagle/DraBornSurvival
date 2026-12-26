@@ -4,7 +4,7 @@ set -u; mkdir -p deneme; P=com.draborneagle.drabornsurvival; s=0
 a() { timeout 25 adb "$@"; }
 canli() { [ "$(timeout 10 adb get-state 2>/dev/null)" = device ] || { echo 'TAKLİTÇİ ÇÖKTÜ (uygulama değil, sanal telefon)'; ls -la deneme; exit 3; }; }
 cek() { a exec-out screencap -p > "deneme/$1.png"; }
-a shell wm size 540x1200; a shell wm density 200
+a shell settings put secure immersive_mode_confirmations confirmed; a shell wm size 540x1200; a shell wm density 200
 echo "WebView: $(a shell dumpsys package com.google.android.webview | grep -m1 versionName) | GL: $(a shell dumpsys SurfaceFlinger | grep -m1 GLES)"
 timeout 120 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 a logcat -c; a shell am start -W -n $P/.Oyun

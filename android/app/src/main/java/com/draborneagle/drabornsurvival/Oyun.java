@@ -133,9 +133,9 @@ public final class Oyun extends Activity {
                 String[] p = ar.substring(6).split("-");
                 long a = Long.parseLong(p[0]), z = p.length > 1 ? Math.min(Long.parseLong(p[1]), k.boy - 1) : k.boy - 1;
                 if (a > z) { k.in.close(); bas.put("Content-Range", "bytes */" + k.boy); return new WebResourceResponse(tur, kod, 416, "Aralik disi", bas, new ByteArrayInputStream(new byte[0])); }
-                long atla = a; while (atla > 0) { long n = k.in.skip(atla); if (n <= 0) { if (k.in.read() < 0) break; n = 1; } atla -= n; }
+                // WebView parça isteğinde akışı baştan 'a' kadar kendisi atlar; bu yüzden akış dosyanın başından, z'ye dek verilir
                 bas.put("Content-Range", "bytes " + a + "-" + z + "/" + k.boy); bas.put("Content-Length", String.valueOf(z - a + 1));
-                return new WebResourceResponse(tur, kod, 206, "Partial Content", bas, new Sinirli(k.in, z - a + 1));
+                return new WebResourceResponse(tur, kod, 206, "Partial Content", bas, new Sinirli(k.in, z + 1));
             }
             bas.put("Content-Length", String.valueOf(k.boy));
             return new WebResourceResponse(tur, kod, 200, "OK", bas, k.in);
@@ -196,6 +196,7 @@ public final class Oyun extends Activity {
         Sinirli(InputStream in, long kalan) { this.in = in; this.kalan = kalan; }
         @Override public int read() throws IOException { if (kalan <= 0) return -1; int b = in.read(); if (b >= 0) kalan--; return b; }
         @Override public int read(byte[] b, int o, int n) throws IOException { if (kalan <= 0) return -1; int r = in.read(b, o, (int) Math.min(n, kalan)); if (r > 0) kalan -= r; return r; }
+        @Override public long skip(long n) throws IOException { long r = in.skip(Math.min(n, kalan)); kalan -= r; return r; }
         @Override public int available() throws IOException { return (int) Math.min(in.available(), kalan); }
         @Override public void close() throws IOException { in.close(); }
     }
