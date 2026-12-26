@@ -8,7 +8,7 @@ uniform vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint,uTint; un
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(t*1.7+w.x*.35+w.z*.21+ph)+.5*sin(t*3.1+w.z*.9+ph*2.),0.,cos(t*1.3+w.z*.31+ph)*.6)*k*(.05+.1*uWind);
- if(uPull.w>.01){vec3 d=uPull.xyz-w;float l=length(d);o+=d/l*k*uPull.w*smoothstep(120.,10.,l)*(.7+.3*sin(uTime*9.+ph));}return o;}
+ if(uPull.w>.01){vec3 d=uPull.xyz-w;float l=length(d);o+=d/l*k*min(uPull.w*.06,2.)*smoothstep(120.,10.,l)*(.7+.3*sin(uTime*9.+ph));}return o;}
 `;
 export const LIGHT = /*glsl*/`
 uniform sampler2DShadow uSh0,uSh1; uniform mat4 uShM0,uShM1; uniform sampler2D uNoise;

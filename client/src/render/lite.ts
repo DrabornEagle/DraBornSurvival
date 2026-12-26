@@ -15,7 +15,7 @@ export const OUT = /*glsl*/`
 vec3 outL(vec3 x){x*=uTint*.68;x=clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);x=mix(vec3(dot(x,vec3(.2126,.7152,.0722))),x,uSat);x=clamp(mix(x,x*x*(3.-2.*x),.22),0.,1.);x=sqrt(x);return x*(1.16-.16*x);}
 `;
 export const VS = COM('highp') + /*glsl*/`
-vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(t*1.7+w.x*.35+w.z*.21+ph),0.,cos(t*1.3+w.z*.31+ph)*.6)*k*(.06+.11*uWind);if(uPull.w>.01){vec3 d=uPull.xyz-w;float l=length(d);o+=d/l*k*uPull.w*smoothstep(120.,10.,l)*(.7+.3*sin(uTime*9.+ph));}return o;}
+vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(t*1.7+w.x*.35+w.z*.21+ph),0.,cos(t*1.3+w.z*.31+ph)*.6)*k*(.06+.11*uWind);if(uPull.w>.01){vec3 d=uPull.xyz-w;float l=length(d);o+=d/l*k*min(uPull.w*.06,2.)*smoothstep(120.,10.,l)*(.7+.3*sin(uTime*9.+ph));}return o;}
 vec3 skyL(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,1.-exp(-h*3.4));float s=max(dot(d,uSunDir),0.),q=s*s;c+=uGlow*(q*q*s*.32*(1.-h*.6)+pow(s,40.)*.5);return c+uFlashSky*vec3(.6,.7,1.);}
 vec4 fogL(vec3 w){vec3 v=w-uEye;float l=length(v);vec3 d=v/max(l,.001);if(uUnder>.5)return vec4(vec3(.015,.14,.2)*(.25+length(uAmbS)),1.-exp(-l*.055));float f=1.-exp(-pow(l*uFog,1.6));float hf=uFogH*exp(-max(w.y-46.,0.)*.045)*(1.-exp(-l*.011));f=clamp(f+hf*(1.-f),0.,1.);vec3 sk=skyL(normalize(vec3(d.x,max(d.y,0.)*.6+.02,d.z)));return vec4(mix(sk,uFogTint*(uHor*.7+uZen*.3+.02),min(uFogH*.6,.75)),f);}
 /** gölge haritası konumu; w: kenarda solma (1 = gölgesiz) */
