@@ -53,7 +53,8 @@ jobs:
         run: |
           O=android/app/build/outputs/apk; mkdir -p deneme-apk/HEAD/apk deneme-apk/HEAD/dist
           K="-PdbsKok=http://10.0.2.2:8790/HEAD/ -PdbsSha=http://10.0.2.2:8790/sha"
-          gradle -p android assembleDebug $K -PdbsKod=2 -PdbsSurum=0.1.1 --console=plain; cp $O/debug/app-debug.apk deneme-apk/HEAD/apk/DraBornSurvival-v0.1.1.apk
+          KOD=$(node tools/test/sonraki.mjs kod); SURUM=$(node tools/test/sonraki.mjs surum) # bugünkü sürümden bir sonrası: başlatıcı bunu yeni bulmalı
+          gradle -p android assembleDebug $K -PdbsKod=$KOD -PdbsSurum=$SURUM --console=plain; cp $O/debug/app-debug.apk deneme-apk/HEAD/apk/DraBornSurvival-v$SURUM.apk
           gradle -p android assembleDebug $K --console=plain; cp $O/debug/app-debug.apk deneme-apk/eski.apk
           node tools/test/karisik.mjs
           gradle -p android assembleRelease assembleDebug lintRelease --console=plain
