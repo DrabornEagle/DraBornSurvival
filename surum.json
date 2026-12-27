@@ -7,7 +7,8 @@
     "Pencere açıkken arkadaki dünya dinlenir, sayfa zemini telefonu yormaz",
     "Karakterler ve devler uzaklığa göre üç ayrıntı düzeyinde çizilir; görüş dışındaki eşyalar hiç çizilmez",
     "Yetenek düğmeleri ve göstergeler artık her karede yeniden boyanmıyor",
-    "Kare hızı düşerse oyun önce görünmeyen yükü azaltır, netliğe en son dokunur"
+    "Kare hızı düşerse oyun önce görünmeyen yükü azaltır, netliğe en son dokunur",
+    "Oyun arka plandayken telefon grafik belleğini geri alırsa dünya artık kararmadan geri geliyor"
   ],
   "gecmis": [
     {

@@ -10,8 +10,8 @@ for (const k of J.l) {
   const s16 = new Int16Array(V.buffer), s8 = new Int8Array(V.buffer), q = k.q[0] / 32767, p = new Float32Array(k.n * 3), A = new Float32Array(k.n * 5); let R = 0; for (let i = 0; i < k.n; i++) { for (let e = 0; e < 3; e++) { p[i * 3 + e] = s16[i * 8 + e] * q; R = Math.max(R, Math.abs(p[i * 3 + e])); A[i * 5 + e] = s8[i * 16 + 8 + e] / 127; } A[i * 5 + 3] = V[i * 16 + 11] / 255; A[i * 5 + 4] = V[i * 16 + 12] / 128; }
   /* ayrı kemiklerin parçaları birbirini kilitlemesin */ const pb = p.slice(); for (let i = 0; i < k.n; i++) pb[i * 3] += V[i * 16 + 6] * R * 2.2;
   const sade = (ind, err, w = .5) => S.simplifyWithAttributes(ind, pb, 3, A, 5, [err * w, err * w, err * w, err * w * .8, err * w * .7], null, 0, err, ['ErrorAbsolute', 'Prune'])[0];
-  const blok = k.k.startsWith('b_'), err = k.k.startsWith('c_') ? Math.max(.0065, (k.h || 1.8) * .0034) : .006;
-  let m = k.i > 900 && !blok ? sade(a, err) : new Uint32Array(0); if (m.length > k.i * .82) m = new Uint32Array(0);
+  const blok = k.k.startsWith('b_'), err = k.k.startsWith('c_') ? Math.max(.006, (k.h || 1.8) * .0021) : /* ince kumaş ve halka: daha sıkı sınır */ /^h_(pe|g|ge)_|^h_mg/.test(k.k) ? .0035 : .006;
+  let m = k.i > 900 && !blok ? sade(a, err, 1) : new Uint32Array(0); if (m.length > k.i * .82) m = new Uint32Array(0);
   /* blok modelleri uzakta: bazılarının uzak düzeyi yok ya da yakınla aynı */ if (blok && (!k.j || k.j > k.i * .45)) { const u = sade(a, .022, .2); if (u.length < (k.j || k.i) * .8 && u.length) { const r = sira(u); jb = E.encodeIndexBuffer(new Uint8Array(r.buffer), r.length, 4); jn = r.length; } }
   const mr = m.length ? sira(m) : m, mb = mr.length ? E.encodeIndexBuffer(new Uint8Array(mr.buffer), mr.length, 4) : new Uint8Array(0); hi += k.i / 3; or += (mr.length || k.i) / 3; lo0 += (k.j || k.i) / 3; lo += (jn || k.i) / 3;
   if (process.env.AYR && k.i > (+process.env.AYR || 3000)) console.log(k.k.padEnd(18), k.i / 3, '→', (mr.length || k.i) / 3, '→', (jn || k.i) / 3);
