@@ -168,7 +168,7 @@ Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen 
 
 Telefonda düğmeler sana göre: **Ayarlar → Düğmeleri taşı** ile her birini sürükleyip yerini, boyutunu ve görünürlüğünü seç.
 
-Görüntü de öyle: aynı sayfada kaliteyi, görüş mesafesini, kare hızını ve görüş açısını ayarla; **Gölgeler** ile **Gelişmiş ışıklandırma**'yı tek dokunuşla aç ya da kapat. *Oto*, telefonuna göre en iyi ayarı kendi bulur.
+Görüntü de öyle: aynı sayfada kaliteyi, görüş mesafesini, kare hızını ve görüş açısını ayarla. *Oto*, telefonuna göre en iyi ayarı kendi bulur.
 
 <img src="docs/b-gelistirme.webp" alt="Geliştirme" width="100%">
 

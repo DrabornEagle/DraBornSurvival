@@ -1,16 +1,26 @@
 {
-  "version": "0.7.1",
-  "code": 8,
+  "version": "0.7.2",
+  "code": 9,
   "notes": [
-    "Telefonda çizim baştan elden geçti: aynı görüntü, çok daha az yük",
-    "Gölgeler ve Gelişmiş ışıklandırma artık kapalı gelir; Ayarlar'dan istediğin an açabilirsin",
-    "Pencere açıkken arkadaki dünya dinlenir, sayfa zemini telefonu yormaz",
-    "Karakterler ve devler uzaklığa göre üç ayrıntı düzeyinde çizilir; görüş dışındaki eşyalar hiç çizilmez",
-    "Yetenek düğmeleri ve göstergeler artık her karede yeniden boyanmıyor",
-    "Kare hızı düşerse oyun önce görünmeyen yükü azaltır, netliğe en son dokunur",
-    "Oyun arka plandayken telefon grafik belleğini geri alırsa dünya artık kararmadan geri geliyor"
+    "Oyunun görüntüsü birebir 0.4.0 sürümüne döndü: çözünürlük, ışık, gölge, gökyüzü, blok dokuları ve çimen rengi",
+    "Bütün sayfalarda mor zemin geri geldi",
+    "0.5.0'dan bu yana yapılan bütün grafik ve optimizasyon değişiklikleri geri alındı",
+    "Ayarlar 0.4.0 düzeninde: Görüntü kalitesi, Kare hızı ve Görüş mesafesi; Gölgeler ve Gelişmiş ışıklandırma düğmeleri kalktı",
+    "Yeni devler, yedi ay türü, doğal afetler, müzikler, kahraman modelleri ve düğme yerleşimi yerinde duruyor"
   ],
   "gecmis": [
+    {
+      "version": "0.7.1",
+      "notes": [
+        "Telefonda çizim baştan elden geçti: aynı görüntü, çok daha az yük",
+        "Gölgeler ve Gelişmiş ışıklandırma artık kapalı gelir; Ayarlar'dan istediğin an açabilirsin",
+        "Pencere açıkken arkadaki dünya dinlenir, sayfa zemini telefonu yormaz",
+        "Karakterler ve devler uzaklığa göre üç ayrıntı düzeyinde çizilir; görüş dışındaki eşyalar hiç çizilmez",
+        "Yetenek düğmeleri ve göstergeler artık her karede yeniden boyanmıyor",
+        "Kare hızı düşerse oyun önce görünmeyen yükü azaltır, netliğe en son dokunur",
+        "Oyun arka plandayken telefon grafik belleğini geri alırsa dünya artık kararmadan geri geliyor"
+      ]
+    },
     {
       "version": "0.7.0",
       "notes": [

@@ -2,24 +2,9 @@
 export const COMMON = /*glsl*/`
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform mat4 projectionMatrix,viewMatrix,modelMatrix;
-uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uKap,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat,uGokk;
+uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat,uGokk;
 uniform vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint,uTint; uniform vec4 uPL[8]; uniform vec3 uPLc[8]; uniform int uPLn; uniform vec4 uPull;
 #define PI 3.14159265
-/* telefon sürümünde (SADE) kapalı ayarların kodu derlenmez */
-#ifdef SADE
-#ifdef ISIK
-const float uIs=1.;
-#else
-const float uIs=0.;
-#endif
-#ifdef GOLGE
-uniform float uShOn;
-#else
-const float uShOn=0.;
-#endif
-#else
-uniform float uShOn,uIs;
-#endif
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(t*1.7+w.x*.35+w.z*.21+ph)+.5*sin(t*3.1+w.z*.9+ph*2.),0.,cos(t*1.3+w.z*.31+ph)*.6)*k*(.05+.1*uWind);
@@ -37,12 +22,10 @@ float shTap(sampler2DShadow s,vec3 p,float r){float a=0.;a+=texture(s,p+vec3(-.4
 float shadow(vec3 w,vec3 N){if(uShOn<.5)return 1.;vec3 o=w+N*.06;vec3 p=(uShM0*vec4(o,1.)).xyz;vec2 e=abs(p.xy-.5);float m=max(e.x,e.y);
  if(m<.48&&p.z<1.){float a=shTap(uSh0,p-vec3(0,0,.0007),.00085);if(uShOn<1.5||m<.42)return uShOn<1.5?mix(a,1.,smoothstep(.4,.48,m)):a;}
  if(uShOn<1.5)return 1.;p=(uShM1*vec4(w+N*.22,1.)).xyz;e=abs(p.xy-.5);m=max(e.x,e.y);if(m>.49||p.z>1.)return 1.;return mix(shTap(uSh1,p-vec3(0,0,.0012),.0007),1.,smoothstep(.42,.49,m));}
-/** gökte kayan bulutların yere düşen gölgesi */
-float bulG(vec3 w){return uIs<.5?1.:1.-.5*smoothstep(.5,.68,textureLod(uNoise,(w.xz-uSunDir.xz*w.y)*.0019+uTime*vec2(.0021,.0011),0.).r+(uCloud-.34)*.35)*(1.-uNight);}
 float ggx(vec3 N,vec3 V,vec3 L,float r){vec3 H=normalize(V+L);float a=r*r,nh=max(dot(N,H),0.),d=nh*nh*(a*a-1.)+1.;return min(a*a/(PI*d*d)*.25/(max(dot(L,H),.1)),12.);}
 vec3 shade(vec3 al,vec3 N,vec3 w,float ro,float me,float sky,float blk,float ao,float sss){
  vec3 V=normalize(uEye-w);float sk=sky*sky*(.4+.6*sky);float nl=dot(N,uSunDir);float sv=smoothstep(.12,.7,sky);
- float sh=sv>0.&&(nl>0.||sss>0.)?shadow(w,N)*sv*bulG(w):0.;
+ float sh=sv>0.&&(nl>0.||sss>0.)?shadow(w,N)*sv:0.;
  al*=1.-.3*smoothstep(.35,.95,dot(al,vec3(.3,.5,.2)));vec3 F0=mix(vec3(.04),al,me);vec3 df=al*(1.-me);
  vec3 c=df*uSunCol*(max(nl,0.)*sh);
  if(sss>0.)c+=df*uSunCol*sh*sss*(.35*max(-nl,0.)+pow(max(dot(-V,uSunDir),0.),4.)*.8);
