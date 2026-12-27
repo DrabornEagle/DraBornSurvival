@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uygulama açılırken, oyunun kendi açılış ekranı gelene dek görünen zemin (Android 12 ve üstünde sistem aynı simgeyi kendisi gösterir) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/zemin" />
+    <item><bitmap android:src="@drawable/simge_on" android:gravity="center" /></item>
+</layer-list>

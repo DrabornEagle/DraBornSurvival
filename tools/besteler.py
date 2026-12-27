@@ -324,7 +324,13 @@ def yolculuk():
     zemin(s, 10, A, 2, R); yatak(s, 10, A, 48); soyle(s, mA, 10, {'flt': (0, 74), 'kem': (0, 72)}); orta(s, 10, A, 'kor', 64, 52, 65); zemin(s, 18, B, 3, R); yatak(s, 18, B, 54); soyle(s, mB, 18, {'kem': (0, 92), 'kor': (-1, 86)}); uyum(s, mB, 18, B, {'viy': (0, 76)}); koro(s, 22, B[4:], 52, 'insano')
     zemin(s, 26, A, 2, R); yatak(s, 26, A, 48); soyle(s, mA, 26, {'obo': (0, 80)}); orta(s, 26, A, 'cel', 64, 45, 60); zemin(s, 34, ['C', 'G', 'D'], 0, R); yatak(s, 34, ['C', 'G', 'D', 'G'], 44); soyle(s, 'E5:1.5 D5:.5 C5:1 G4:1 | B4:2 D5:2 | A4:2 F#4:2 | G4:4', 34, {'solo': (0, 74)}); s.nota('kon', nt('G1'), s.t(37), 4 * s.b, 54)
     return s.cal('yolculuk', kanal(celk=dict(db=-25), viyk=dict(db=-27), dum=dict(db=-26), tek=dict(db=-37), solo=dict(db=-19.5), dav=dict(db=-25)), 2.1, -18.5, .45, '128k', bit=4)
-HEPSI = ['menu', 'ocak', 'day', 'night', 'desert', 'cave', 'win', 'dev', 'firtina', 'ay', 'kaiju', 'kral', 'agac', 'anka', 'zeval', 'afet', 'safak', 'yolculuk']
+def acilis():
+    """Açılış ekranı: re, 80. Üç saniyelik yükseliş; logo tam ikinci ölçünün başında (3,0. saniye) iner"""
+    s = eser(80, 2); yatak(s, 0, ['Dm'], 40); s.nota('kon', nt('D1'), 0, 3.1, 62); soyle(s, 'D4:1 F4:1 G4:1 A4:.5 C5:.5', 0, {'kor': (0, 92), 'trb': (-1, 84)}); koro(s, 0, ['Bb'], 46, 'insano'); yuksel(s, 1, 'A', 1, 112); dav(s, 0, 74, 34, 'tko', 2); dav(s, s.t(0, 2), 84, 34, 'tko', 2)
+    karar(s, 1, 'D', 116, True, .95); s.nota('kem', nt('D6'), s.t(1), 3 * s.b, 88); s.nota('trp', nt('A5'), s.t(1), 3.2 * s.b, 92); [dav(s, s.t(1, v), g, 36, 'tko', 2) for v, g in ((1.5, 70), (2, 88))]
+    return s.cal('acilis', kanal(), 3, -15.5, .6, '160k', bit=2)
+
+HEPSI = ['menu', 'ocak', 'day', 'night', 'desert', 'cave', 'win', 'dev', 'firtina', 'ay', 'kaiju', 'kral', 'agac', 'anka', 'zeval', 'afet', 'safak', 'yolculuk', 'acilis']
 if __name__ == '__main__':
     a = sys.argv[1:] or HEPSI
     with Pool(min(3, len(a))) as h: [print(r.get(), flush=True) for r in [h.apply_async(globals()[x]) for x in a]]

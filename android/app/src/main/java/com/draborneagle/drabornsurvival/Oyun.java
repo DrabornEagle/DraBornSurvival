@@ -49,6 +49,7 @@ public final class Oyun extends Activity {
     private final ExecutorService is = Executors.newSingleThreadExecutor();
     private FrameLayout kok;
     private WebView web;
+    private volatile boolean sayfa;
     private Depo depo;
     private final Kabuk kabuk = new Kabuk(this);
 
@@ -69,6 +70,16 @@ public final class Oyun extends Activity {
         setContentView(kok);
         try { depo = new Depo(this); } catch (Exception e) { throw new IllegalStateException("Oyun dosyaları açılamadı", e); }
         kur();
+        // Sistem açılışı, sayfa kendi açılış ekranını çizmeye hazır olana dek durur: arada boş ekran görünmez
+        final long enGec = android.os.SystemClock.uptimeMillis() + 2600;
+        kok.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (!sayfa && android.os.SystemClock.uptimeMillis() < enGec) return false;
+                kok.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setOnExitAnimationListener(v -> v.animate().alpha(0f).setDuration(240).withEndAction(v::remove).start());
         tamEkran();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::geri);
     }
@@ -105,6 +116,7 @@ public final class Oyun extends Activity {
                 if ("https".equals(u.getScheme())) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception yok) { /* tarayıcı yok */ }
                 return true;
             }
+            @Override public void onPageFinished(WebView v, String u) { sayfa = true; }
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 // Bellek yetmediğinde Android görüntüyü kapatabilir: oyunu baştan aç, kayıt sunucuda ve cihazda durur
                 if (v == web) { kok.removeView(v); v.destroy(); kur(); }
@@ -178,6 +190,9 @@ public final class Oyun extends Activity {
     /** Oyunun çağırabildiği yerel işlevler */
     private final class Yerel {
         @JavascriptInterface public String surum() { return BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"; }
+
+        /** Açılış ekranının betiği çalıştı: sistem açılışı kalkabilir */
+        @JavascriptInterface public void acildi() { sayfa = true; }
 
         @JavascriptInterface public void denetle() {
             is.execute(() -> {

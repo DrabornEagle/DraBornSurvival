@@ -1,0 +1,19 @@
+// Açılış ekranının görselleri oyunun kendi modellerinden ve dünyasından üretilir → client/public/img/acilis-*.webp
+//   FHD=1 node tools/acilis.mjs <ay|ejder|vadi>   ·   node tools/acilis.mjs blok   ·   python3 tools/besteler.py acilis && node tools/acilis.mjs ses
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; const [, , ad] = process.argv, G = 'client/public/img/', py = (kod, ...a) => execFileSync('python3', ['-I', '-c', kod, ...a], { stdio: 'inherit' });
+if (ad === 'blok') { /* logoyla birlikte saçılan bloklar: simge sayfasından sekiz hücre */ const I = JSON.parse(fs.readFileSync('client/src/data/icons.json', 'utf8')), n = ['grass', 'moonrock', 'redbrick', 'crystal', 'goldblock', 'roofblue', 'deepstone', 'planks'].map(k => I.names.indexOf(k)); py(`import sys,json
+from PIL import Image
+n,c=json.loads(sys.argv[1]),int(sys.argv[2]);im=Image.open(sys.argv[3]).convert('RGBA');w=im.width//c;o=Image.new('RGBA',(len(n)*96,96))
+for i,k in enumerate(n): o.paste(im.crop((k%c*w,k//c*w,k%c*w+w,k//c*w+w)).resize((96,96),Image.LANCZOS),(i*96,0))
+o.save(sys.argv[4],quality=86,method=6);print(sys.argv[4],o.size)`, JSON.stringify(n), String(I.cols), G + 'icons.webp', G + 'acilis-blok.webp'); process.exit(); }
+if (ad === 'ses') { /* müziğe kanat, kükreme ve patlama eklenir; logo 3,0. saniyede iner */ const J = JSON.parse(fs.readFileSync('client/src/data/sfx.json', 'utf8')), A = 'client/public/audio/', T = [['kanat_cirp0', 1.35, -9], ['kanat_cirp1', 1.8, -8], ['kanat_cirp0', 2.2, -9], ['roar_moon', 2.12, -7], ['fire', 2.72, -7], ['explode', 2.97, -4]], C = `/tmp/acilis_${process.pid}.mp3`;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', A + 'acilis.mp3', ...T.flatMap(([k]) => ['-ss', String(J[k][0]), '-t', String(J[k][1]), '-i', A + 'sfx.mp3']), '-filter_complex', T.map(([, t, v], i) => `[${i + 1}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${v}dB,adelay=${t * 1000 | 0}:all=1[a${i}]`).join(';') + `;[0:a]${T.map((_, i) => `[a${i}]`).join('')}amix=inputs=${T.length + 1}:normalize=0,afade=t=out:st=5.2:d=1.6,atrim=0:6.8,alimiter=limit=.84:level=0`, '-b:a', '160k', '-map_metadata', '-1', C]); fs.copyFileSync(C, A + 'acilis.mp3'); fs.unlinkSync(C); console.log('acilis.mp3', fs.statSync(A + 'acilis.mp3').size / 1024 | 0, 'KB'); process.exit(); }
+const B = { ay: [720, 640], ejder: [620, 490], vadi: [1600, 740] }[ad]; if (!B) throw new Error('ay, ejder, vadi, blok ya da ses');
+const O = `/tmp/acilis_${process.pid}.js`; fs.writeFileSync(O, fs.readFileSync('tools/acilis/ortak.js', 'utf8') + fs.readFileSync(`tools/acilis/${ad}.js`, 'utf8'));
+const o = execFileSync('node', ['tools/play.mjs', O, ...B.map(String)], { encoding: 'utf8', maxBuffer: 1 << 28 }), i = o.lastIndexOf('sonuç '); fs.unlinkSync(O); let r; try { r = JSON.parse(o.slice(i + 6)); } catch { throw new Error(o.slice(-1500)); } if (typeof r === 'string') throw new Error(r);
+for (const [k, u] of Object.entries(r)) { const p = `/tmp/acilis_${process.pid}_${k}.png`, h = G + `acilis-${k}.webp`; fs.writeFileSync(p, Buffer.from(u.split(',')[1], 'base64')); py(`import sys
+from PIL import Image
+im=Image.open(sys.argv[1]);k=int(sys.argv[3])
+if k>1:  # kareler ortak dolu alana kırpılır
+    w,h=im.width//k,im.height//2;F=[im.crop((i%k*w,i//k*h,i%k*w+w,i//k*h+h)) for i in range(k*2)];b=[f.getchannel('A').point(lambda v:255*(v>24)).getbbox() for f in F];b=(max(0,min(q[0] for q in b)-4),max(0,min(q[1] for q in b)-4),min(w,max(q[2] for q in b)+4),min(h,max(q[3] for q in b)+4));cw,ch=b[2]-b[0],b[3]-b[1];o=Image.new('RGBA',(cw*k,ch*2));[o.paste(f.crop(b),(i%k*cw,i//k*ch)) for i,f in enumerate(F)];im=o;print('kare',cw,ch)
+im.save(sys.argv[2],quality=84,method=6);print(sys.argv[2],im.size)`, p, h, ad === 'ejder' ? '4' : '1'); fs.unlinkSync(p); console.log((fs.statSync(h).size / 1024 | 0) + ' KB'); }
