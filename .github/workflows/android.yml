@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       yalniz_dene: { description: 'Yalnız dene, yayınlama', type: boolean, default: false }
-      kapat: { description: 'Çökme ararken cihaz başına kapatılacak çizim adımları (android12=..;android14=..;android15=..)', type: string, default: '' }
+      kapat: { description: 'Çökme ararken cihaz başına boşa alınacak WebGL çağrıları (android12=a+b;android14=c)', type: string, default: '' }
 permissions:
   contents: write
 concurrency:
@@ -100,6 +100,14 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: 'android-deneme-${{ matrix.ad }}', path: deneme/, if-no-files-found: warn }
+  kapi:
+    # bütün sanal telefonlar çöktüyse oyun hiç denenmemiştir: yeşil görünmesin
+    needs: dene
+    if: ${{ !cancelled() && !contains(join(needs.dene.outputs.*, ','), 'tamam') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo '::error::Hiçbir sanal telefonda deneme tamamlanamadı, APK yayınlanmadı'; exit 1
   yayin:
     # en az bir sanal telefonda deneme geçmeli, hiçbirinde uygulama hatası çıkmamalı
     needs: dene

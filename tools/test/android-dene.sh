@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Taklitçide 1) imzalı yayın derlemesi internetsiz açılır, bağlantı gelince güncelini kendi kurar mı 2) deneme derlemesiyle açılışta güncellenip dünyaya girilir mi
-set -u; mkdir -p deneme; rm -f deneme/sonuc.txt; P=com.draborneagle.drabornsurvival; s=0
+set -u; mkdir -p deneme; rm -f deneme/sonuc.txt deneme/dondu.txt; P=com.draborneagle.drabornsurvival; s=0
 # makinenin belleği: sanal telefon çökerse bellekten mi olduğu buradan görülür
-(while sleep 2; do echo "$(date +%T) boş $(free -m | awk '/Mem/{print $7}') MB, qemu $(ps -eo rss,comm | awk '/qemu/{t+=$1}END{print int(t/1024)}') MB"; done > deneme/bellek.txt) & BLK=$!; trap 'kill $BLK' EXIT
+(while sleep 2; do echo "$(date +%T) boş $(free -m | awk '/Mem/{print $7}') MB, qemu $(ps -eo rss,comm | awk '/qemu/{t+=$1}END{print int(t/1024)}') MB"; done > deneme/bellek.txt) & BLK=$!
+# sanal telefonun kendi uygulaması (ör. ana ekranı) donarsa penceresi oyunun üstünü örter: o uygulama kapatılır. Donan oyunsa deneme kalır.
+(while sleep 4; do for p in $(timeout 10 adb shell dumpsys window windows 2>/dev/null | grep -oE 'Application Not Responding: [A-Za-z0-9_.]+' | awk '{print $NF}' | sort -u); do
+  if [ "$p" = "$P" ]; then echo "OYUN DONDU $(date +%T)" | tee -a deneme/dondu.txt; else echo "sanal telefonun uygulaması dondu, kapatıldı: $p"; timeout 10 adb shell am force-stop "$p"; fi; done; done) & DON=$!; trap 'kill $BLK $DON 2>/dev/null' EXIT
 a() { timeout 25 adb "$@"; }
 canli() { [ "$(timeout 10 adb get-state 2>/dev/null)" = device ] || { echo 'TAKLİTÇİ ÇÖKTÜ (uygulama değil, sanal telefon)'; echo coktu > deneme/sonuc.txt; exit 3; }; }
 cek() { a exec-out screencap -p > "deneme/$1.png"; }
@@ -49,5 +52,6 @@ for t in 1 2 3 4 5; do canli; a shell am force-stop $P; a logcat -c; a shell am 
   if [ -n "$(a shell pidof $P)" ] && a shell dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' | grep -q $P; then echo "✓ soğuk açılış $t"; else echo "✗ soğuk açılış $t: oyun kapandı"; neden "acilis$t"; s=1; fi; done
 canli; a logcat -d | grep -iE 'chromium|AndroidRuntime' | tail -300 > deneme/kayit2.txt; grep -E 'FATAL|Uncaught' deneme/kayit2.txt && s=1
 neden 2
+[ -s deneme/dondu.txt ] && s=1
 [ $s = 0 ] && echo tamam > deneme/sonuc.txt || echo bozuk > deneme/sonuc.txt
 exit $s
