@@ -2,9 +2,24 @@
 export const COMMON = /*glsl*/`
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform mat4 projectionMatrix,viewMatrix,modelMatrix;
-uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uShOn,uIs,uKap,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat,uGokk;
+uniform float uTime,uWet,uSnowA,uNight,uFog,uFogH,uKap,uWind,uFlashSky,uUnder,uCloud,uAurora,uRad,uSat,uGokk;
 uniform vec3 uSunDir,uSunCol,uAmbS,uAmbG,uZen,uHor,uGlow,uEye,uFogTint,uTint; uniform vec4 uPL[8]; uniform vec3 uPLc[8]; uniform int uPLn; uniform vec4 uPull;
 #define PI 3.14159265
+/* telefon sürümünde (SADE) kapalı ayarların kodu derlenmez */
+#ifdef SADE
+#ifdef ISIK
+const float uIs=1.;
+#else
+const float uIs=0.;
+#endif
+#ifdef GOLGE
+uniform float uShOn;
+#else
+const float uShOn=0.;
+#endif
+#else
+uniform float uShOn,uIs;
+#endif
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 vec3 windOff(vec3 w,float k,float ph){float t=uTime*(1.1+uWind);vec3 o=vec3(sin(t*1.7+w.x*.35+w.z*.21+ph)+.5*sin(t*3.1+w.z*.9+ph*2.),0.,cos(t*1.3+w.z*.31+ph)*.6)*k*(.05+.1*uWind);

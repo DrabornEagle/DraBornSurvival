@@ -1,16 +1,27 @@
 {
-  "version": "0.7.0",
-  "code": 7,
+  "version": "0.7.1",
+  "code": 8,
   "notes": [
-    "Üç yeni dev: Mordahan, Ulukoru ve küllerinden doğan Alazka, her biri kendi müziğiyle",
-    "Yedi ay canavarı baştan yontuldu: gerçekçi alev, lav, buz, kum, şimşek ve küf",
-    "Kahramanlar ve devler epik zırhları, pelerinleri ve yeni malzemeleriyle yenilendi",
-    "Doğal afetler: hortum kendi müziği ve uğultusuyla gelir, deprem yeri yarar, göktaşları yağar",
-    "Işık, gölge, gökyüzü ve blok dokuları baştan işlendi; sis kaldırıldı, ufuk çok daha uzakta",
-    "Launcher, ana üs ve dev müziklerinin hepsi sıfırdan bestelendi",
-    "Ayarlar'da gölge ve gelişmiş ışık aç/kapat; bütün sayfalarda hareketli kor zemini"
+    "Telefonda çizim baştan elden geçti: aynı görüntü, çok daha az yük",
+    "Gölgeler ve Gelişmiş ışıklandırma artık kapalı gelir; Ayarlar'dan istediğin an açabilirsin",
+    "Pencere açıkken arkadaki dünya dinlenir, sayfa zemini telefonu yormaz",
+    "Karakterler ve devler uzaklığa göre üç ayrıntı düzeyinde çizilir; görüş dışındaki eşyalar hiç çizilmez",
+    "Yetenek düğmeleri ve göstergeler artık her karede yeniden boyanmıyor",
+    "Kare hızı düşerse oyun önce görünmeyen yükü azaltır, netliğe en son dokunur"
   ],
   "gecmis": [
+    {
+      "version": "0.7.0",
+      "notes": [
+        "Üç yeni dev: Mordahan, Ulukoru ve küllerinden doğan Alazka, her biri kendi müziğiyle",
+        "Yedi ay canavarı baştan yontuldu: gerçekçi alev, lav, buz, kum, şimşek ve küf",
+        "Kahramanlar ve devler epik zırhları, pelerinleri ve yeni malzemeleriyle yenilendi",
+        "Doğal afetler: hortum kendi müziği ve uğultusuyla gelir, deprem yeri yarar, göktaşları yağar",
+        "Işık, gölge, gökyüzü ve blok dokuları baştan işlendi; sis kaldırıldı, ufuk çok daha uzakta",
+        "Launcher, ana üs ve dev müziklerinin hepsi sıfırdan bestelendi",
+        "Ayarlar'da gölge ve gelişmiş ışık aç/kapat; bütün sayfalarda hareketli kor zemini"
+      ]
+    },
     {
       "version": "0.6.0",
       "notes": [
