@@ -72,7 +72,7 @@ void main(){uint f=(vA>>18)&7u;float ly=float(vB&255u);vec3 N=FN[f],T,B;vec2 uv;
 export const folMat = (depth = false, kart = false) => mk({ depth, lv: LT.folV(kart), lf: LT.folF(kart), side: THREE.DoubleSide, vertexShader: COMMON + /*glsl*/`
 in vec3 position; in vec4 aC,aL,aT; out vec3 vC,vW,vN; out vec4 vL; out vec2 vU; flat out float vLy;
 void main(){vec4 w=modelMatrix*vec4(position,1.);float card=step(254.5/255.,aT.w)*step(.499,aT.z)*step(aT.z,.503);float s=aC.a;w.xyz+=windOff(w.xyz,s*(card>.5?1.6:2.6),aL.w*9.);
- float d=length(w.xyz-uEye);if(card<.5){vec2 pd=w.xz-uEye.xz;}
+ float d=length(w.xyz-uEye);if(card<.5)w.y-=2.2*(1.-smoothstep(.7,1.8,d));
  vC=aC.rgb*aC.rgb;vW=w.xyz;vL=aL;vU=aT.xy*255./128.;vLy=card>.5?floor(aL.z*255.+.5):-1.;vec2 n=(aT.zw-.502)*2.1;vN=card>.5?vec3(0,1,0):normalize(vec3(n.x,1.,n.y));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: COMMON + LIGHT + /*glsl*/`in vec3 vC,vW,vN;in vec4 vL;in vec2 vU;flat in float vLy;out vec4 o;uniform sampler2DArray uAlb;
 void main(){vec3 c=vC;float ss=.7,ao=1.;vec3 N=vN;if(vLy>=0.){vec4 a=texture(uAlb,vec3(vU,vLy));float lod=length(vW-uEye);if(a.a<.45-min(lod*.002,.2))discard;c*=a.rgb*1.32;N=normalize(vec3(sin(vW.x*3.),1.6,cos(vW.z*3.)));ss=.8;}

@@ -100,7 +100,7 @@ ${kip ? '' : ` if(uIs>.5){vec3 H=normalize(V+vL);float lh=dot(vL,H),nv=max(dot(n
 // ───── çim, çiçek (kart yok: eleme yapılmaz) ve yaprak kartları ─────
 export const folV = (kart: boolean) => VS + /*glsl*/`
 in vec3 position; in vec4 aC,aL,aT; out mediump vec3 vC; out mediump vec4 vF; ${kart ? 'out highp vec2 vU; flat out mediump float vLy; out highp vec4 vS,vS2; out mediump vec3 vSn;' : ''}
-void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;w+=windOff(w,aC.a*${kart ? '1.6' : '2.6'},aL.w*9.);vec2 n=(aT.zw-.502)*2.1;vec3 N=${kart ? 'vec3(0.,1.,0.)' : 'normalize(vec3(n.x,1.,n.y))'};vec3 c=aC.rgb*aC.rgb;
+void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;w+=windOff(w,aC.a*${kart ? '1.6' : '2.6'},aL.w*9.);${kart ? '' : 'w.y-=2.2*(1.-smoothstep(.7,1.8,length(w-uEye)));'}vec2 n=(aT.zw-.502)*2.1;vec3 N=${kart ? 'vec3(0.,1.,0.)' : 'normalize(vec3(n.x,1.,n.y))'};vec3 c=aC.rgb*aC.rgb;
  vec3 am=ambL(N,aL.x,aL.y,1.,w);vec4 S,S2;shP(w,N,S,S2);float sv=smoothstep(.12,.7,aL.x)*bulG(w),nl=max(dot(N,uSunDir),0.);vec3 V=normalize(uEye-w);vec3 su=uSunCol*sv*(nl*.85+.7*(.25+.8*pow(max(dot(-V,uSunDir),0.),4.))*.5);
 ${kart ? ' vLy=floor(aL.z*255.+.5);vU=aT.xy*255./128.;vC=c*1.32*am;vSn=c*1.32*su;vS=S;vS2=S2;' : ' float sh=1.;if(uShOn>.5){float f=uShOn>1.5&&S2.w<1.?mix(textureLod(uSh1,S2.xyz,0.),1.,S2.w):1.;sh=S.w<1.?mix(textureLod(uSh0,S.xyz,0.),f,S.w):f;}vC=c*(am+su*sh);if(aL.x+aL.y>1.99)vC+=c*1.5;'}
  vF=fogL(w);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;

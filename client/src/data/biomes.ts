@@ -1,5 +1,7 @@
 export interface Biome { id: number; key: string; name: string; grass: number[]; map: number[]; weather: string; amp: number; music: string; desc: string }
-const b = (id: number, key: string, name: string, grass: number[], map: number[], weather: string, amp: number, music = 'day', desc = ''): Biome => ({ id, key, name, grass, map, weather, amp, music, desc });
+/** çiğ yeşili yumuşatır: parlaklığını koruyup doygunluğunu azaltır */
+const dogal = (c: number[]) => { const l = c[0] * .3 + c[1] * .59 + c[2] * .11, k = c[1] > c[0] && c[1] > c[2] ? .2 : .08; return c.map((v, i) => Math.round((v + (l - v) * k) * [1.03, .95, .96][i])); };
+const b = (id: number, key: string, name: string, grass: number[], map: number[], weather: string, amp: number, music = 'day', desc = ''): Biome => ({ id, key, name, grass: dogal(grass), map, weather, amp, music, desc });
 export const BIOMES: Biome[] = [
   b(0, 'meadow', 'Ejder Ovası', [122, 166, 80], [122, 186, 68], 'rain', 0, 'day', 'Ocağın yurdu, yumuşak tepeler'),
   b(1, 'forest', 'Kadim Orman', [82, 134, 70], [52, 124, 56], 'rain', 3, 'day', 'Dev ağaçlar ve sisli açıklıklar'),

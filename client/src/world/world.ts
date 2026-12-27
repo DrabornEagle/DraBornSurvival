@@ -88,9 +88,10 @@ export class World {
     if (!val && save) { const u = c.v[i + 256] & 255; if (IDK[u] === K.PLANT || (IDK[u] === K.MODEL && !SOLID[u])) this.set(x, y + 1, z, 0); }
     const lit = LIGHT[old & 255] !== LIGHT[val & 255], lx = x & 15, lz = z & 15; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const near = (a === 0 || (a < 0 ? lx < 1 : lx > 14)) && (b === 0 || (b < 0 ? lz < 1 : lz > 14)), ld = lit && (a === 0 || (a < 0 ? lx < 12 : lx > 3)) && (b === 0 || (b < 0 ? lz < 12 : lz > 3)); if (near || ld) { const n = this.chunks.get(ck(cx + a, cz + b)); if (n) { n.ver++; if (n.mver) this.urgent.add(n.k); } } } return true;
   }
-  ray(o: THREE.Vector3, d: THREE.Vector3, max: number, water = false): { x: number; y: number; z: number; f: number[]; t: number; id: number } | null {
+  /** kati: yalnız içinden geçilemeyen bloklar (ot, çiçek ve yaprak atlanır), kamera için */
+  ray(o: THREE.Vector3, d: THREE.Vector3, max: number, water = false, kati = false): { x: number; y: number; z: number; f: number[]; t: number; id: number } | null {
     let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z); const sx = Math.sign(d.x), sy = Math.sign(d.y), sz = Math.sign(d.z), tx = Math.abs(1 / d.x), ty = Math.abs(1 / d.y), tz = Math.abs(1 / d.z); let mx = sx > 0 ? (x + 1 - o.x) * tx : sx < 0 ? (o.x - x) * tx : 1e9, my = sy > 0 ? (y + 1 - o.y) * ty : sy < 0 ? (o.y - y) * ty : 1e9, mz = sz > 0 ? (z + 1 - o.z) * tz : sz < 0 ? (o.z - z) * tz : 1e9, t = 0; let f = [0, 0, 0];
-    for (let i = 0; i < 400 && t <= max; i++) { const id = this.id(x, y, z), k = IDK[id]; if (id && (k !== K.LIQUID || water) && !(i === 0 && k !== K.SOLID)) return { x, y, z, f, t, id }; if (mx < my && mx < mz) { x += sx; t = mx; mx += tx; f = [-sx, 0, 0]; } else if (my < mz) { y += sy; t = my; my += ty; f = [0, -sy, 0]; } else { z += sz; t = mz; mz += tz; f = [0, 0, -sz]; } } return null;
+    for (let i = 0; i < 400 && t <= max; i++) { const id = this.id(x, y, z), k = IDK[id]; if (id && (kati ? k !== K.LEAF && this.solid(x, y, z) : (k !== K.LIQUID || water) && !(i === 0 && k !== K.SOLID))) return { x, y, z, f, t, id }; if (mx < my && mx < mz) { x += sx; t = mx; mx += tx; f = [-sx, 0, 0]; } else if (my < mz) { y += sy; t = my; my += ty; f = [0, -sy, 0]; } else { z += sz; t = mz; mz += tz; f = [0, 0, -sz]; } } return null;
   }
   /** kutu çarpışmalı hareket; adım çıkma destekli */
   move(p: THREE.Vector3, v: THREE.Vector3, r: number, h: number, dt: number, step = 0): { g: boolean; wall: boolean; ceil: boolean } {

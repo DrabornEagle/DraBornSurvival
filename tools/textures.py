@@ -204,7 +204,7 @@ def tiles(r,cols):
     rows=16; ry=Y/S*rows; j=np.floor(ry).astype(int); fy=ry-j; xx=(X/S*16+(j%2)*.5)%16; i=np.floor(xx).astype(int); fx=xx-i; lv=r.random((rows,16))[j,i]; rd=np.sqrt(((fx-.5)*1.02)**2+((fy-.45).clip(0)*1.0)**2)
     e=ss(.52,.44,rd); h=nrm(e*(.4+.5*fy)+(1-(fx-.5)**2*3)*.2*e); c=ramp(lv*.6+fy*.35,cols); c*=(.35+.65*e)[...,None]; return c,h
 @layer
-def roof(r): c,h=tiles(r,['8e2340','b8324a','dd5350','f58063']); return out(paint(c,h,r,14,.22),h,.55,13)
+def roof(r): c,h=tiles(r,['6a2320','913528','b34e36','cf7650']); return out(paint(c,h,r,14,.22),h,.55,13)
 @layer
 def roofblue(r): c,h=tiles(r,['1d3f7d','28609f','3a8ac2','67bbdc']); return out(paint(c,h,r,14,.22),h,.5,13)
 @layer
