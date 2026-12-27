@@ -117,6 +117,7 @@ body.devli #bn{top:57%}body.devli #bn h2{font-size:clamp(1.3rem,3.3vw,2.3rem)}bo
 .lnk:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .gzl{position:fixed;inset:0;z-index:90;display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;background:#081014e0;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box;pointer-events:auto}
 .gzl>.fr{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;width:min(820px,100%);height:100%;max-height:100%;box-sizing:border-box;justify-items:center}
+.kck{align-items:center;overflow:auto}.kck>.fr{height:auto;width:min(480px,100%);grid-template-rows:auto auto}.kbl{display:flex;gap:10px;align-items:flex-start;line-height:1.35;font-size:.95rem;cursor:pointer}.kbl input{width:24px;height:24px;flex:none;margin:0;accent-color:#ff9a3c}.ndn{display:grid;grid-template-columns:1fr 1fr;gap:7px}#cht.yaz p span{pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
 .gzt{width:100%;overflow:auto;line-height:1.5;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;padding-right:10px;box-sizing:border-box}
 .gzt h1{font:700 1.7rem 'DraBorn Baslik';color:var(--gold);margin:.1em 0}.gzt h2{font:700 1.15rem 'DraBorn Baslik';color:var(--gold);margin:1.3em 0 .3em}.gzt a{color:#8fe4ff}
 .gzt .tarih{opacity:.75;margin:0 0 1em}.gzt .kutu{border-left:4px solid #ffb02e;background:#080e1280;padding:10px 14px}.gzt .dil{border-top:1px solid #ffffff30;margin-top:34px;padding-top:20px}
@@ -155,3 +156,5 @@ body.yn #me #nd{margin:9px 0 0 4px}
 /* HD / Full HD seçimi */
 .gpk{grid-column:1/-1;display:grid;gap:8px;justify-items:start}.gpk h3{color:var(--gold);font-size:1.05rem}.gks{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .gk{display:grid;gap:6px;align-content:space-between;justify-items:start;padding:12px 14px;border-radius:12px;background:#0006;box-shadow:inset 0 0 0 1.5px #ffffff24}.gk.on{box-shadow:inset 0 0 0 2px var(--gold);background:#ffd16614}.gk b{font-size:1.25rem;line-height:1}.gk span{font-size:.92rem;line-height:1.3;opacity:.85}.gk em{font-style:normal;font-weight:700;color:var(--gold);font-size:.95rem}.gk em.dim{color:var(--dim)}.gin{display:grid;gap:5px;width:100%}.gin .bar{height:12px;--c:linear-gradient(90deg,#ff7a2f,#ffd166)}
+/* zafer yazısı yalnız görüntüdür: dokunuşlar altındaki oyuna geçer */
+.vic,.vic *{pointer-events:none!important}
