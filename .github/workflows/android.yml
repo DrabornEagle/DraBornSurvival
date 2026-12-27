@@ -6,6 +6,9 @@ on:
   push:
     paths: ['android/**', 'tools/test/**', 'surum.json', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      yalniz_dene: { description: 'Yalnız dene, yayınlama', type: boolean, default: false }
+      kapat: { description: 'Çökme ararken cihaz başına kapatılacak çizim adımları (android12=..;android14=..;android15=..)', type: string, default: '' }
 permissions:
   contents: write
 concurrency:
@@ -69,6 +72,7 @@ jobs:
       - name: Taklitçide aç ve dene
         timeout-minutes: 18
         continue-on-error: true
+        env: { DBS_KAPAT: '${{ inputs.kapat }}', DBS_AD: '${{ matrix.ad }}' }
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -80,6 +84,11 @@ jobs:
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/test/android-dene.sh
+      - name: Sanal telefon çöktüyse nedeni (makinenin kendi kaydı)
+        if: always()
+        run: |
+          mkdir -p deneme; { sudo dmesg -T | grep -iE 'qemu|segfault|oom|killed|trap|general protection' | tail -30; coredumpctl list 2>/dev/null | tail -5; } > deneme/makine.txt || true
+          cat deneme/makine.txt; tail -25 deneme/bellek.txt 2>/dev/null || true
       - name: Sonuç
         id: son
         if: always()
@@ -94,7 +103,7 @@ jobs:
   yayin:
     # en az bir sanal telefonda deneme geçmeli, hiçbirinde uygulama hatası çıkmamalı
     needs: dene
-    if: ${{ !cancelled() && contains(join(needs.dene.outputs.*, ','), 'tamam') && !contains(join(needs.dene.outputs.*, ','), 'bozuk') }}
+    if: ${{ !cancelled() && !inputs.yalniz_dene && contains(join(needs.dene.outputs.*, ','), 'tamam') && !contains(join(needs.dene.outputs.*, ','), 'bozuk') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

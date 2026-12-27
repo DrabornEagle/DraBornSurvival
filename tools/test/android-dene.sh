@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Taklitçide 1) imzalı yayın derlemesi internetsiz açılır, bağlantı gelince güncelini kendi kurar mı 2) deneme derlemesiyle açılışta güncellenip dünyaya girilir mi
 set -u; mkdir -p deneme; rm -f deneme/sonuc.txt; P=com.draborneagle.drabornsurvival; s=0
+# makinenin belleği: sanal telefon çökerse bellekten mi olduğu buradan görülür
+(while sleep 2; do echo "$(date +%T) boş $(free -m | awk '/Mem/{print $7}') MB, qemu $(ps -eo rss,comm | awk '/qemu/{t+=$1}END{print int(t/1024)}') MB"; done > deneme/bellek.txt) & BLK=$!; trap 'kill $BLK' EXIT
 a() { timeout 25 adb "$@"; }
 canli() { [ "$(timeout 10 adb get-state 2>/dev/null)" = device ] || { echo 'TAKLİTÇİ ÇÖKTÜ (uygulama değil, sanal telefon)'; echo coktu > deneme/sonuc.txt; exit 3; }; }
 cek() { a exec-out screencap -p > "deneme/$1.png"; }
