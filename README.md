@@ -1,21 +1,26 @@
-<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: Dişli Ay’ın önünde Dünyayutan kılıcıyla bir şövalye, arkasında Oburgök" width="100%"></a></p>
+<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/afis.webp" alt="DraBornSurvival: alevli Kordiş ayının ve Mordahan’ın önünde Dünyayutan kılıcıyla Kor Şövalyesi" width="100%"></a></p>
 
-<h3 align="center">Aksamları Dikkatli ol, dostlarınla hayatta kal.</h3>
+<h3 align="center">Akşamları Dikkatli ol, dostlarınla hayatta kal.</h3>
 
 <p align="center">
-<a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="58"></a>&nbsp;&nbsp;
-<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.6.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="58"></a>
+<a href="https://www.draborneagle.com/DraBornSurvival/"><img src="docs/d-web.webp" alt="Tarayıcıda oyna" height="72"></a>&nbsp;&nbsp;
+<a href="https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.6.0.apk"><img src="docs/d-apk.webp" alt="Android’e indir" height="72"></a>
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/github/v/release/DrabornEagle/DraBornSurvival?label=s%C3%BCr%C3%BCm&color=ff6a36&labelColor=241236&style=for-the-badge" alt="Son sürüm">
-<img src="https://img.shields.io/github/actions/workflow/status/DrabornEagle/DraBornSurvival/derle.yml?label=derleme&labelColor=241236&style=for-the-badge" alt="Derleme durumu">
-<img src="https://img.shields.io/badge/Three.js-0.188-39d6b0?labelColor=241236&style=for-the-badge" alt="Three.js 0.188">
-<img src="https://img.shields.io/badge/Android-8.0%2B-7dd957?labelColor=241236&style=for-the-badge" alt="Android 8.0 ve üstü">
-<img src="https://img.shields.io/badge/%C3%A7evrimi%C3%A7i-Cloudflare-ffb02e?labelColor=241236&style=for-the-badge" alt="Çevrimiçi sunucu Cloudflare üzerinde">
+<img src="https://img.shields.io/github/v/release/DrabornEagle/DraBornSurvival?label=s%C3%BCr%C3%BCm&color=ff6a1e&labelColor=141d24&style=for-the-badge" alt="Son sürüm">
+<img src="https://img.shields.io/github/actions/workflow/status/DrabornEagle/DraBornSurvival/derle.yml?label=derleme&labelColor=141d24&style=for-the-badge" alt="Derleme durumu">
+<img src="https://img.shields.io/badge/Three.js-0.188-58b4ff?labelColor=141d24&style=for-the-badge" alt="Three.js 0.188">
+<img src="https://img.shields.io/badge/Android-8.0%2B-7dd957?labelColor=141d24&style=for-the-badge" alt="Android 8.0 ve üstü">
+<img src="https://img.shields.io/badge/%C3%A7evrimi%C3%A7i-Cloudflare-ffb02e?labelColor=141d24&style=for-the-badge" alt="Çevrimiçi sunucu Cloudflare üzerinde">
 </p>
 
 DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatta kalma RPG'si. Gündüz topla, üret ve inşa et. Akşam ocağına dön, çünkü ay her gece biraz daha yaklaşıyor. Dünyası, yaratıkları, dokuları, müzikleri ve voksel motoru bu oyun için sıfırdan yapıldı.
+
+<table>
+<tr><td width="50%"><img src="docs/alazka.webp" alt="Alazka alev kanatlarıyla göğü tutuşturuyor"></td><td width="50%"><img src="docs/volkarth.webp" alt="Volkarth çölde mor ışınını savuruyor"></td></tr>
+<tr><td align="center"><b>Alazka</b> göğü tutuşturuyor</td><td align="center"><b>Volkarth</b> ufku biçiyor</td></tr>
+</table>
 
 > Web sayfası açılmazsa aynı oyunun yedek adresi: **https://drabornsurvival.draborneagle.workers.dev**
 
@@ -34,37 +39,53 @@ DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatt
 
 Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, saç, renk ve kesim senin seçimin; takılan zırh karakterin üzerinde görünür. Beş efsanevi silahın her biri bir devin parçasından dövülür.
 
-<img src="docs/kadro.webp" alt="Altı kahraman efsanevi silahlarıyla yan yana" width="100%">
+<img src="docs/kadro.webp" alt="Altı kahraman efsanevi silahlarıyla Ejder Ocağı meydanında" width="100%">
 
+<div align="center">
 <table>
 <tr>
-<td align="center" width="16%"><img src="docs/sinif-sovalye.webp" alt="Kor Şövalyesi"><br><b>Kor Şövalyesi</b><br><sub>Öncü, savunma</sub></td>
-<td align="center" width="16%"><img src="docs/sinif-golge.webp" alt="Gölge Pençe"><br><b>Gölge Pençe</b><br><sub>Suikastçı, hız</sub></td>
-<td align="center" width="16%"><img src="docs/sinif-okcu.webp" alt="Fırtına Okçusu"><br><b>Fırtına Okçusu</b><br><sub>Menzil, kontrol</sub></td>
-<td align="center" width="16%"><img src="docs/sinif-bilge.webp" alt="Yıldız Bilgesi"><br><b>Yıldız Bilgesi</b><br><sub>Büyücü, alan</sub></td>
-<td align="center" width="16%"><img src="docs/sinif-yaban.webp" alt="Yaban Ruhu"><br><b>Yaban Ruhu</b><br><sub>Destek, şifa</sub></td>
-<td align="center" width="16%"><img src="docs/sinif-demirci.webp" alt="Rün Demircisi"><br><b>Rün Demircisi</b><br><sub>Ağır, yapı</sub></td>
+<td align="center" width="33%"><img src="docs/sinif-sovalye.webp" alt="Kor Şövalyesi" width="150"><br><b>Kor Şövalyesi</b><br><sub>Öncü, savunma</sub></td>
+<td align="center" width="33%"><img src="docs/sinif-golge.webp" alt="Gölge Pençe" width="150"><br><b>Gölge Pençe</b><br><sub>Suikastçı, hız</sub></td>
+<td align="center" width="33%"><img src="docs/sinif-okcu.webp" alt="Fırtına Okçusu" width="150"><br><b>Fırtına Okçusu</b><br><sub>Menzil, kontrol</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/sinif-bilge.webp" alt="Yıldız Bilgesi" width="150"><br><b>Yıldız Bilgesi</b><br><sub>Büyücü, alan</sub></td>
+<td align="center" width="33%"><img src="docs/sinif-yaban.webp" alt="Yaban Ruhu" width="150"><br><b>Yaban Ruhu</b><br><sub>Destek, şifa</sub></td>
+<td align="center" width="33%"><img src="docs/sinif-demirci.webp" alt="Rün Demircisi" width="150"><br><b>Rün Demircisi</b><br><sub>Ağır, yapı</sub></td>
 </tr>
 </table>
+</div>
 
 Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünümünü de Kahraman ekranındaki Görünüm düğmesiyle değiştirebilirsin.
 
-<img src="docs/b-devler.webp" alt="Beş Kadim Dev" width="100%">
+<img src="docs/b-devler.webp" alt="Dokuz Kadim Dev" width="100%">
+
+Her devin kendi bedeni, kendi saldırıları ve okunacak bir zayıf anı var; büyüklerin müziği de kendine ait. Kimi arenasındaki sunakta uyanır, kimi çağrı taşıyla açık arazide karşına dikilir.
 
 <table>
-<tr><td width="130"><img src="docs/dev-buzboynuz.webp" alt="Buzboynuz" width="120"></td><td><b>Buzboynuz</b>, Donuk Taç'ın Bekçisi<br>Hücumundan yana kaç; duvara toslayınca sersemler.</td></tr>
-<tr><td><img src="docs/dev-akrepsah.webp" alt="Akrepşah" width="120"></td><td><b>Akrepşah</b>, Altın Kumların Efendisi<br>Kuma gömülünce gölgesini izle, çıkacağı yerden kaç.</td></tr>
-<tr><td><img src="docs/dev-kozkabuk.webp" alt="Közkabuk" width="120"></td><td><b>Közkabuk</b>, Yürüyen Yanardağ<br>Kabuğa kapanınca uzak dur; boynu uzayınca başına vur.</td></tr>
-<tr><td><img src="docs/dev-vorlun.webp" alt="Vorlun" width="120"></td><td><b>Vorlun</b>, Ay Canavarı<br>İkinci geceden sonra kızıl gözleriyle seni kendi bulur. Uluduğunda koş.</td></tr>
-<tr><td><img src="docs/dev-oburgok.webp" alt="Oburgök" width="120"></td><td><b>Oburgök</b>, Dünya Yutan<br>Blokları söküp yuttukça beş evrede büyür, seni de ağzına çeker. Bir duvarın ardına saklan ve çapa kollarını kır: yere düşer, yuttuğunu kusar, bir evre küçülür. Yenilince söktüğü dünya yerine gelir.</td></tr>
-<tr><td><img src="docs/dev-volkarth.webp" alt="Volkarth" width="120"></td><td><b>Volkarth</b>, Dağ Ezen<br>Otuz blok boyunda. Ormanı ezerek yürür, kuyruğuyla süpürür, sırt yelkenlerinde topladığı mor korla ufku biçer. Isırınca başı yere iner: asıl fırsatın o an.</td></tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="docs/dev-buzboynuz.webp" alt="Buzboynuz" width="150"><br><b>Buzboynuz</b><br><sub><i>Donuk Taç'ın Bekçisi</i></sub><br><sub>Hücumundan yana kaç; duvara toslayınca sersemler.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-akrepsah.webp" alt="Akrepşah" width="150"><br><b>Akrepşah</b><br><sub><i>Altın Kumların Efendisi</i></sub><br><sub>Kuma gömülünce gölgesini izle, çıkacağı yerden kaç.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-kozkabuk.webp" alt="Közkabuk" width="150"><br><b>Közkabuk</b><br><sub><i>Yürüyen Yanardağ</i></sub><br><sub>Kabuğa kapanınca uzak dur; boynu uzayınca başına vur.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="docs/dev-vorlun.webp" alt="Vorlun" width="150"><br><b>Vorlun</b><br><sub><i>Ay Canavarı</i></sub><br><sub>İkinci geceden sonra kızıl gözleriyle seni kendi bulur. Uluduğunda koş.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-oburgok.webp" alt="Oburgök" width="150"><br><b>Oburgök</b><br><sub><i>Dünya Yutan</i></sub><br><sub>Blokları yuttukça beş evrede büyür, seni de çeker. Duvarın ardına saklan, çapa kollarını kır: düşer, kusar, bir evre küçülür.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-volkarth.webp" alt="Volkarth" width="150"><br><b>Volkarth</b><br><sub><i>Dağ Ezen</i></sub><br><sub>Otuz blok boyunda. Sırtında topladığı mor korla ufku biçer. Isırınca başı yere iner: fırsatın o an.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="docs/dev-mordahan.webp" alt="Mordahan" width="150"><br><b>Mordahan</b><br><sub><i>Tacı Kırık Hükümdar</i></sub><br><sub>Ruh aleviyle yanan kılıcıyla iki adımda yetişir. Diz çöküp ruh toplarken yeterince vurursan töreni bozar, sersemletirsin.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-ulukoru.webp" alt="Ulukoru" width="150"><br><b>Ulukoru</b><br><sub><i>Ormanın Öfkesi</i></sub><br><sub>Ayağa kalkmış bir orman. Dev yumruğu inince ayaklarının dibi güvenlidir; göğsünü açtığında yüreğine vur.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/dev-alazka.webp" alt="Alazka" width="150"><br><b>Alazka</b><br><sub><i>Küllerinden Doğan</i></sub><br><sub>Alev kanatlı anka. Yere konunca ağırlaşır, o an vur. Ölünce kor yumurtasına döner: zaman bitmeden kır, yoksa yeniden doğar.</sub></td>
+</tr>
 </table>
 
-<p align="center"><img src="docs/volkarth.webp" alt="Volkarth çölde mor ışınını savuruyor" width="100%"></p>
-
-<p align="center"><img src="docs/oburgok.webp" alt="Beşinci evredeki Oburgök çölü yutuyor" width="100%"></p>
-
-<p align="center"><img src="docs/buz.webp" alt="Buz Tahtı'nda Buzboynuz ile karşılaşma" width="100%"></p>
+<table>
+<tr><td width="50%"><img src="docs/mordahan.webp" alt="Mordahan ruh aleviyle yanan kılıcını savuruyor"></td><td width="50%"><img src="docs/ulukoru.webp" alt="Ulukoru dev yumruğunu yere indiriyor"></td></tr>
+<tr><td align="center"><b>Mordahan</b>, kılıç savuruşu</td><td align="center"><b>Ulukoru</b>, yeri titreten yumruk</td></tr>
+<tr><td><img src="docs/oburgok.webp" alt="Beşinci evredeki Oburgök çölü yutuyor"></td><td><img src="docs/buz.webp" alt="Buz Tahtı'nda Buzboynuz ile karşılaşma"></td></tr>
+<tr><td align="center"><b>Oburgök</b>, beşinci evre</td><td align="center"><b>Buzboynuz</b>, Buz Tahtı'nda</td></tr>
+</table>
 
 <img src="docs/b-gece.webp" alt="Dişli Ay" width="100%">
 
@@ -74,22 +95,39 @@ Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaşt�
 
 Gökte her akşam başka bir ay olabilir. Dişli Ay'ın altı akrabası daha var; yedi gecede yedisi de karışık sırayla doğar ve göğü, ışığı, havayı kendi rengine boyar.
 
+<p align="center"><img src="docs/kordis.webp" alt="Kordiş alevler içinde çöle iniyor, gökten kor yağıyor" width="100%"></p>
+
+<div align="center">
 <table>
 <tr>
-<td align="center" width="16%"><img src="docs/dev-ay-buz.webp" alt="Buzdiş"><br><b>Buzdiş</b><br><sub>Yerden buz dikenleri yürütür.</sub></td>
-<td align="center" width="16%"><img src="docs/dev-ay-alev.webp" alt="Kordiş"><br><b>Kordiş</b><br><sub>Gökten kor yağdırır.</sub></td>
-<td align="center" width="16%"><img src="docs/dev-ay-kum.webp" alt="Kumdiş"><br><b>Kumdiş</b><br><sub>Üç kum hortumu salar.</sub></td>
-<td align="center" width="16%"><img src="docs/dev-ay-lav.webp" alt="Lavdiş"><br><b>Lavdiş</b><br><sub>Tepesinden lav püskürtür.</sub></td>
-<td align="center" width="16%"><img src="docs/dev-ay-firtina.webp" alt="Gökdiş"><br><b>Gökdiş</b><br><sub>Koşanın önüne yıldırım indirir.</sub></td>
-<td align="center" width="16%"><img src="docs/dev-ay-kuf.webp" alt="Küfdiş"><br><b>Küfdiş</b><br><sub>Zehirli spor torbaları patlatır.</sub></td>
+<td align="center" width="33%"><img src="docs/dev-ay-buz.webp" alt="Buzdiş" width="150"><br><b>Buzdiş</b><br><sub>Yerden buz dikenleri yürütür.</sub></td>
+<td align="center" width="33%"><img src="docs/dev-ay-alev.webp" alt="Kordiş" width="150"><br><b>Kordiş</b><br><sub>Gökten kor yağdırır.</sub></td>
+<td align="center" width="33%"><img src="docs/dev-ay-kum.webp" alt="Kumdiş" width="150"><br><b>Kumdiş</b><br><sub>Üç kum hortumu salar.</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/dev-ay-lav.webp" alt="Lavdiş" width="150"><br><b>Lavdiş</b><br><sub>Tepesinden lav püskürtür.</sub></td>
+<td align="center" width="33%"><img src="docs/dev-ay-firtina.webp" alt="Gökdiş" width="150"><br><b>Gökdiş</b><br><sub>Koşanın önüne yıldırım indirir.</sub></td>
+<td align="center" width="33%"><img src="docs/dev-ay-kuf.webp" alt="Küfdiş" width="150"><br><b>Küfdiş</b><br><sub>Zehirli spor torbaları patlatır.</sub></td>
 </tr>
 </table>
+</div>
 
-<p align="center"><img src="docs/lavdis.webp" alt="Lavdiş çölde lav püskürtüyor, Kor Şövalyesi karşısında" width="100%"></p>
+<img src="docs/b-afet.webp" alt="Doğal Afetler" width="100%">
 
-**Hava da rakibin.** Fırtınada yıldırım düşmeden önce yerde halka belirir. Hortum çevresindekini döndürerek çeker, içine gireni havaya fırlatır. Çölde kum hortumu, dağda kar fırtınası, ovada dolu ve sis var; yağmur dinince gökkuşağı çıkar.
+**Hava da rakibin.** Afetler ortak saatten doğar: aynı dünyadaki herkes aynı fırtınayı, aynı anda yaşar.
 
-<p align="center"><img src="docs/hortum.webp" alt="Yağmur altında dev bir hortum ve Yıldız Bilgesi" width="100%"></p>
+<table>
+<tr><td width="50%"><img src="docs/hortum.webp" alt="Yağmur altında dev bir hortum ve Yıldız Bilgesi"></td><td width="50%"><img src="docs/goktasi.webp" alt="Çiçekli ovaya göktaşları yağıyor"></td></tr>
+<tr><td align="center"><b>Hortum</b></td><td align="center"><b>Göktaşı yağmuru</b></td></tr>
+</table>
+
+| Afet | Ne olur | Ne yaparsın |
+|---|---|---|
+| **Hortum** | Kendi müziği ve uğultusuyla gelir; blokları savurur, içine gireni göğe fırlatır | Sesin tersine koş, kapalı bir yere gir |
+| **Deprem** | Yer yarılır, çatlaklar ışıldar | Çatlakların üstünden çekil |
+| **Göktaşı yağmuru** | Alev kuyruklu taşlar iner, krater açar | Kızıl halkalardan kaç, soğuyan taştan gökçelik çıkar |
+| **Gök gürültülü fırtına** | Yıldırım yüksek yerlere düşer | Yer parlarsa kaç |
+| **Kum hortumu, kar fırtınası, dolu** | Çöl, dağ ve ovanın kendi havası | Ateşe ya da çatıya sığın |
 
 <img src="docs/b-zanaat.webp" alt="Zanaat ve Harita" width="100%">
 
@@ -108,7 +146,7 @@ Bir dünyada aynı anda en çok 10 oyuncu olabilir. Hesaplar, dostluklar ve orta
 
 <img src="docs/b-eglence.webp" alt="Eğlence Modu" width="100%">
 
-<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini ve havayı değiştir, istediğin ayı üstüne indir.</td></tr></table>
+<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini değiştir, fırtınayı, hortumu, depremi ya da göktaşı yağmurunu kendin başlat, istediğin ayı üstüne indir.</td></tr></table>
 
 <img src="docs/b-baslatici.webp" alt="Başlatıcı" width="100%">
 
@@ -116,7 +154,7 @@ Bir dünyada aynı anda en çok 10 oyuncu olabilir. Hesaplar, dostluklar ve orta
 
 Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen dosyaları indirir, her birini SHA-256 ile doğrular ve sonra oyunu açar. Bozuk ya da yarım inen güncelleme kurulmaz, çalışan sürüm yerinde kalır. Android'de uygulamanın kendisi yenilenirse yeni APK'yı da başlatıcı önerir.
 
-<img src="docs/b-tuslar.webp" alt="Tuşlar" width="100%">
+<img src="docs/b-tuslar.webp" alt="Tuşlar ve Ayarlar" width="100%">
 
 | Bilgisayar | Ne yapar | Telefon |
 |---|---|---|
@@ -129,6 +167,8 @@ Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen 
 | `I K J P M O` | Çanta, üretim, görev, karakter, harita, dostlar | Üstteki simgeler |
 
 Telefonda düğmeler sana göre: **Ayarlar → Düğmeleri taşı** ile her birini sürükleyip yerini, boyutunu ve görünürlüğünü seç.
+
+Görüntü de öyle: aynı sayfada kaliteyi, görüş mesafesini, kare hızını ve görüş açısını ayarla; **Gölgeler** ile **Gelişmiş ışıklandırma**'yı tek dokunuşla aç ya da kapat. *Oto*, telefonuna göre en iyi ayarı kendi bulur.
 
 <img src="docs/b-gelistirme.webp" alt="Geliştirme" width="100%">
 
@@ -172,7 +212,7 @@ npm test         # sunucu, oyun verisi ve dünya testleri
 | `client/src` | Oyun: voksel motoru, çizim, dünya üretimi, dövüş, devler, arayüz |
 | `server/src` | Çevrimiçi sunucu: hesaplar, dostlar, ortak dünyalar (Cloudflare Workers) |
 | `android` | Android uygulaması ve güncelleyici |
-| `tools` | Derleme, doku, müzik, ses, simge ve kapak üreticileri; denemeler |
+| `tools` | Derleme, doku, müzik, ses, simge ve bu sayfanın görsellerini üreten betikler; denemeler |
 | `dist` | Yayındaki oyun. Elle değiştirme, derleme üretir. |
 
 </details>

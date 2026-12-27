@@ -1,16 +1,28 @@
 {
-  "version": "0.6.0",
-  "code": 6,
+  "version": "0.7.0",
+  "code": 7,
   "notes": [
-    "Yedi ayrı ay: buz, kor, kum, lav, fırtına ve küf dişli aylar her gece karışık sırayla doğar",
-    "Yeni hava olayları: fırtına, yıldırım, hortum, kum hortumu, dolu, kar fırtınası, sis ve gökkuşağı",
-    "Ayarlar'da Düğmeleri taşı: düğmeleri sürükle, boyutunu ve görünürlüğünü seç",
-    "Ana ekran, launcher ve dev müzikleri yeniden bestelendi: çan sesi yok, daha epik ve modern",
-    "Karakter resmi, can göstergesi ve yetenek simgeleri baştan çizildi",
-    "Aynı netlikte daha akıcı: ormanda çizim yükü beşte bire indi",
-    "Web'de telefonu yan çevirince oyun tam ekran olur"
+    "Üç yeni dev: Mordahan, Ulukoru ve küllerinden doğan Alazka, her biri kendi müziğiyle",
+    "Yedi ay canavarı baştan yontuldu: gerçekçi alev, lav, buz, kum, şimşek ve küf",
+    "Kahramanlar ve devler epik zırhları, pelerinleri ve yeni malzemeleriyle yenilendi",
+    "Doğal afetler: hortum kendi müziği ve uğultusuyla gelir, deprem yeri yarar, göktaşları yağar",
+    "Işık, gölge, gökyüzü ve blok dokuları baştan işlendi; sis kaldırıldı, ufuk çok daha uzakta",
+    "Launcher, ana üs ve dev müziklerinin hepsi sıfırdan bestelendi",
+    "Ayarlar'da gölge ve gelişmiş ışık aç/kapat; bütün sayfalarda hareketli kor zemini"
   ],
   "gecmis": [
+    {
+      "version": "0.6.0",
+      "notes": [
+        "Yedi ayrı ay: buz, kor, kum, lav, fırtına ve küf dişli aylar her gece karışık sırayla doğar",
+        "Yeni hava olayları: fırtına, yıldırım, hortum, kum hortumu, dolu, kar fırtınası, sis ve gökkuşağı",
+        "Ayarlar'da Düğmeleri taşı: düğmeleri sürükle, boyutunu ve görünürlüğünü seç",
+        "Ana ekran, launcher ve dev müzikleri yeniden bestelendi: çan sesi yok, daha epik ve modern",
+        "Karakter resmi, can göstergesi ve yetenek simgeleri baştan çizildi",
+        "Aynı netlikte daha akıcı: ormanda çizim yükü beşte bire indi",
+        "Web'de telefonu yan çevirince oyun tam ekran olur"
+      ]
+    },
     {
       "version": "0.5.0",
       "notes": [
