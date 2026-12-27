@@ -1,5 +1,5 @@
 import L from './layers.json';
-export const LAYERS = L as { size: number; cols: number; names: string[]; avg: Record<string, number[]> };
+export const LAYERS = L as { size: number; cols: number; names: string[]; avg: Record<string, number[]>; dt?: number[] };
 const li: Record<string, number> = {}; LAYERS.names.forEach((n, i) => li[n] = i);
 export const enum K { AIR, SOLID, LEAF, GLASS, LIQUID, PLANT, MODEL }
 export interface Block { id: number; key: string; name: string; top: number; side: number; bot: number; k: K; hard: number; tool: string; lvl: number; drop: string; n: number; light: number; tint: number; snd: string; col: number[]; solid: boolean; fringe?: boolean; model?: string; plant?: string; fix?: number[]; hidden?: boolean }

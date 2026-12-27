@@ -1,7 +1,7 @@
 // Çizim altyapısı: ağ örgüsünün doğruluğu ve kalite uyarlaması
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { build } from 'esbuild';
 const src = `export { Uyar } from './client/src/render/engine'; export { mesh } from './client/src/world/mesher'; export { H, B, bi } from './client/src/data/blocks';`;
-const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error' });
+const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', define: { FHD: 'false' }, loader: { '.json': 'json' }, logLevel: 'error' });
 const { Uyar, mesh, H, B, bi } = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
 const N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /** taş arazi: inişli çıkışlı yüzey, ortada kapalı bir oyuk ve bir kuyu */

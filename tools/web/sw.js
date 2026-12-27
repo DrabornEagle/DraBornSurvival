@@ -1,13 +1,18 @@
 // Başlatıcının güncelleme katmanı: yalnızca değişen dosyaları indirir, SHA-256 ile doğrular, sonra yeni sürüme geçer.
-const B = '__BUILD__', F = __FILES__, C = 'dbs-' + B, KEY = f => new URL(f + '?h=' + F[f][0], registration.scope).href;
+// F: dosya → [özet, boy, tür]; tür 1 açılışta iner, 0 gerekince iner, 2 yalnızca Full HD paketi kuruluysa iner
+const B = '__BUILD__', F = __FILES__, PK = 'dbspaket', PV = new URL('paket/fhd', registration.scope).href, C = 'dbs-' + B, KEY = f => new URL(f + '?h=' + F[f][0], registration.scope).href;
 const tell = async m => { for (const c of await clients.matchAll({ includeUncontrolled: true, type: 'window' })) c.postMessage(m); };
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function pull(f) { const r = await fetch(KEY(f), { cache: 'no-store' }); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(); if (hex(await crypto.subtle.digest('SHA-256', b)) !== F[f][0]) throw new Error(f + ' doğrulanamadı'); return new Response(b, { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream', 'content-length': b.byteLength } }); }
 /** ses öğeleri parça ister: önbellekteki dosyadan 206 üret */
 async function part(q, r) { const g = /^bytes=(\d+)-(\d*)$/.exec(q.headers.get('range') || ''); if (!g) return r; const b = await r.arrayBuffer(), n = b.byteLength, s = +g[1], t = Math.min(n - 1, g[2] ? +g[2] : n - 1); if (s >= n) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${n}` } }); return new Response(b.slice(s, t + 1), { status: 206, headers: { 'content-type': r.headers.get('content-type') || 'audio/mpeg', 'content-length': String(t - s + 1), 'content-range': `bytes ${s}-${t}/${n}`, 'accept-ranges': 'bytes' } }); }
+const paketVar = async () => !!(await (await caches.open(PK)).match(PV));
+/** Full HD paketi: istenince iner, silinince yer açılır */
+async function paketIndir(say) { const c = await caches.open(C), need = []; let done = 0, total = 0, last = 0; for (const f in F) if (F[f][2] === 2) { total += F[f][1]; if (await c.match(KEY(f))) done += F[f][1]; else need.push(f); } say({ k: 'pk', done, total }); const one = async () => { for (let f; (f = need.shift());) { let r, i = 0; for (;;) try { r = await pull(f); break; } catch (x) { if (++i > 2) throw x; await new Promise(q => setTimeout(q, 800 * i)); } await c.put(KEY(f), r); done += F[f][1]; if (Date.now() - last > 60 || done === total) { last = Date.now(); say({ k: 'pk', done, total }); } } }; await Promise.all([one(), one(), one()]); await (await caches.open(PK)).put(PV, new Response('1')); }
+self.addEventListener('message', e => { const m = e.data || {}, say = o => e.source && e.source.postMessage(o); if (m.k === 'paketvar') e.waitUntil(paketVar().then(v => say({ k: 'pkvar', var: v }))); else if (m.k === 'paket') e.waitUntil(paketIndir(say).then(() => say({ k: 'pktamam' }), () => say({ k: 'pkhata', m: 'Paket indirilemedi. Bağlantını denetleyip yeniden dene.' }))); else if (m.k === 'paketsil') e.waitUntil((async () => { await caches.delete(PK); const c = await caches.open(C); for (const f in F) if (F[f][2] === 2) await c.delete(KEY(f)); say({ k: 'pksilindi' }); })()); });
 self.addEventListener('install', e => e.waitUntil((async () => {
-  const c = await caches.open(C), need = []; let done = 0, total = 0;
-  for (const f in F) { const k = KEY(f); if (await c.match(k)) continue; const old = await caches.match(k); if (old) await c.put(k, old); else if (F[f][2]) { need.push(f); total += F[f][1]; } }
+  const c = await caches.open(C), need = [], pk = await paketVar(); let done = 0, total = 0;
+  for (const f in F) { const k = KEY(f); if (await c.match(k)) continue; const old = await caches.match(k); if (old) await c.put(k, old); else if (F[f][2] === 1 || F[f][2] === 2 && pk) { need.push(f); total += F[f][1]; } }
   let last = 0; const one = async () => { for (let f; (f = need.shift());) { let r, i = 0; for (;;) try { r = await pull(f); break; } catch (x) { if (++i > 2) throw x; await new Promise(q => setTimeout(q, 800 * i)); } await c.put(KEY(f), r); done += F[f][1]; if (Date.now() - last > 60 || done === total) { last = Date.now(); tell({ k: 'dl', done, total }); } } };
   await Promise.all([one(), one(), one(), one()]); await self.skipWaiting();
 })()));

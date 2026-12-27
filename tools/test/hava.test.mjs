@@ -1,7 +1,7 @@
 // Gece ayları ve hava olayları: bütün oyuncular aynı sonucu bulur, türler sırayla değil karışık ama eksiksiz gelir
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { build } from 'esbuild';
 const src = `export { AYLAR, ayTuru, ayDef, ayYuz } from './client/src/game/aylar'; export { Sky, DILIM } from './client/src/game/sky'; export { SECENEK, OLAY } from './client/src/game/hava'; export { ITEMS } from './client/src/data/items'; export { MOBS, BOSSES } from './client/src/data/defs'; export { P as SVG } from './client/src/ui/svg';`;
-const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error' });
+const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', define: { FHD: 'false' }, loader: { '.json': 'json' }, logLevel: 'error' });
 const M = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')); const { AYLAR, ayTuru, ayDef, ayYuz, Sky, DILIM, SECENEK, OLAY, ITEMS, MOBS, BOSSES } = M;
 
 test('her yedi gecede bütün aylar birer kez çıkar, aynı ay iki gece üst üste gelmez', () => {

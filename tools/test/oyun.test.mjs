@@ -1,7 +1,7 @@
 // Oyun verisi ve dünya üretimi: eksik eşya, yapılamayan tarif, bitirilemeyen görev ve bozuk dünya burada yakalanır
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path';
 const src = `export * from './client/src/data/items'; export * from './client/src/data/defs'; export * from './client/src/data/blocks'; export * from './client/src/data/biomes'; export { Gen } from './client/src/world/gen'; export * from './client/src/game/state';`;
-const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error' });
+const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', define: { FHD: 'false' }, loader: { '.json': 'json' }, logLevel: 'error' });
 const D = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
 const { ITEMS, RECIPES, SHOP, MOBS, BOSSES, QUESTS, NPCS, CLASSES, BLOCKS, B, BIOMES, Gen, STN, match } = D;
 const icons = JSON.parse(fs.readFileSync('client/src/data/icons.json', 'utf8')); const var_ = k => k === 'coin' || !!ITEMS[k]; const uyar = k => Object.keys(ITEMS).some(i => match(i, k));
