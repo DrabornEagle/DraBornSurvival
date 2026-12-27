@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Yalnız GitHub'dan indirilen APK: zorunlu kabuk güncellemesinde uygulama kendi yeni APK'sını kurabilsin; onayı yine kullanıcı verir -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application>
+        <receiver android:name=".Kurulum" android:exported="false" />
+    </application>
+</manifest>

@@ -1,35 +1,12 @@
-"""DraBornSurvival müzikleri: keşif (0.5.0); ana tema, Ana Üs, boss savaşları ve afet (0.7.0). Özgün besteler; nota olarak burada yazılıdır, sesleri tools/orkestra.py çalar.
-Kullanım: VSCO=<açılmış örnek klasörü> python3 tools/besteler.py [menu ocak day night desert cave win dev firtina ay kaiju kral agac anka afet]"""
+"""DraBornSurvival müzikleri (0.7.3): bütün parçalar MMORPG temalı olarak baştan yazıldı. Özgün besteler; nota olarak burada yazılıdır, sesleri tools/orkestra.py çalar.
+Kural: çan, zil, gonk, timpani, piyano, marimba yok. Vuruşlar yalnız deri davuldur (gerçek büyük davul + tools/sentez.py tko/dum/tek). Orkestra: yaylı, bakır, tahta üflemeli, koro, gitar, org.
+Bütün parçalar 'Köz' motifini paylaşır: re mi fa la | si♭ (menüde açık açık, savaşlarda parçalanmış, keşifte majör, Zeval'de ters).
+Kullanım: VSCO=<açılmış örnek klasörü> python3 tools/besteler.py [menu ocak day ...]"""
 import re, sys
+from itertools import combinations
 from multiprocessing import Pool
+import numpy as np
 from orkestra import Eser, akor, kok, nt
-YAY = lambda s, c, o, v, ok=4: (s.tut('kemp', c, o, 1, ok, v), s.tut('viyp', c, o, 1, ok - 1, v, ses=(1, 2, 3)), s.tut('celp', c, o, 1, ok - 2, v, ses=(0, 2)))
-def day():
-    """Keşif: sol majör, ufka bakan korno teması, koşan pizzicato"""
-    s = Eser(104, 44); A = ['G', 'D', 'Em', 'C', 'G', 'Bm', 'C', 'D']; B = ['Em', 'C', 'G', 'D', 'Am', 'C', 'D', 'D']
-    mA = 'G3:1.5 D4:.5 D4:1 E4:1 | D4:1.5 C4:.5 A3:2 | B3:1.5 E4:.5 E4:1 F#4:1 | G4:2 E4:1 D4:1 | D4:1.5 G4:.5 B4:1 A4:1 | F#4:1.5 E4:.5 D4:2 | E4:1 G4:1 C5:1 B4:1 | A4:4'
-    mB = 'B4:2 G4:1 B4:1 | C5:1.5 B4:.5 A4:1 G4:1 | D5:2 B4:1 G4:1 | A4:2 F#4:1 D4:1 | C5:1.5 B4:.5 A4:1 C5:1 | E5:2 D5:1 C5:1 | D5:1.5 C5:.5 B4:1 A4:1 | D5:4'
-    kB = 'G4:4 | E4:4 | B4:4 | F#4:4 | E4:4 | G4:4 | F#4:2 G4:2 | F#4:4'
-    def zemin(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; YAY(s, c, b, 52 + g * 7); s.ost('arp', [0, 2, 3, 5, 4, 3, 2, 1], c, b, 3, 58 + g * 5, .5, 2); r = kok(c, 2); r = r if r < 44 else r - 12
-            if g: s.ost('viyz', [0, 1, 2, 1, 3, 2, 1, 2], c, b, 3, 62 + g * 5, .5, .8); s.nota('konz', r, s.t(b), 1, 80); s.nota('konz', r + 7, s.t(b, 2.5), .7, 66)
-            if g > 1: s.ost('kemk', [3, 2, 3, 4, 3, 2, 1, 2], c, b, 4, 60 + g * 5, .5, .9); s.nota('kon', r, s.t(b), s.v * s.b, 72); s.rit('X.....o.x...o...', b, lambda t, v: s.nota('tim', nt('G2') if c in ('G', 'Em', 'C') else nt('D2'), t, 1, 66 * v)); s.rit('..x...x...x...xx', b, lambda t, v: s.per(54, t, 46 * v, 'tef'))
-            if g > 2: s.tut('trb', c, b, 1, 3, 66, .95); s.rit('x..xx.x.x..xx.xx', b, lambda t, v: s.per(37, t, 58 * v, 'trm'))
-    zemin(0, ['G', 'C', 'G', 'D'], 0); s.ezgi('flt', 'D5:3 B4:1 | C5:2 E5:2 | D5:4 | A4:4', 0, 0, 66, .98)
-    zemin(4, A, 1); s.ezgi('kor', mA, 4, 0, 84); s.per(47, s.t(11, 1), 50, 'zil')
-    zemin(12, A, 2); s.ezgi('kem', mA, 12, 1, 84); s.ezgi('kor', 'D4:4 | A3:4 | E4:4 | E4:4 | D4:4 | F#4:4 | G4:4 | F#4:4', 12, 0, 66); s.ezgi('flt', 'D5:2 G5:2 | F#5:4 | G5:2 B5:2 | G5:4 | D5:2 G5:2 | F#5:4 | G5:2 E5:2 | F#5:4', 12, 0, 58)
-    zemin(20, B, 2); s.ezgi('obo', mB, 20, 0, 80, .98); s.ezgi('cel', kB, 20, -1, 80); s.ezgi('kla', kB, 20, 0, 58); s.per(48, s.t(26, 2), 62, 'zil')
-    zemin(28, A, 3); s.per(49, s.t(28), 66, 'zil'); s.ezgi('trp', mA, 28, 0, 78); s.ezgi('kor', mA, 28, 0, 92); s.ezgi('kem', mA, 28, 1, 90, 1, (12,)); s.ezgi('cel', 'G3:4 | F#3:4 | E3:4 | E3:4 | D3:4 | F#3:4 | G3:4 | F#3:4', 28, 0, 78)
-    zemin(36, B[:4], 1); s.ezgi('kem', mB[:mB.index('| C5:1.5 B4:.5 A4:1 C5:1')], 36, 0, 66)
-    zemin(40, ['C', 'D', 'G', 'D'], 0); s.ezgi('flt', 'E5:2 G5:2 | F#5:2 D5:2 | B4:4 | A4:4', 40, 0, 62, .98)
-    return s.cal('day', {'kemp': dict(db=-28, sal=.6), 'viyp': dict(db=-30, sal=.6, pan=.15), 'celp': dict(db=-29, sal=.5, pan=.25), 'arp': dict(db=-26, sal=.55, pan=-.3), 'viyz': dict(db=-27, sal=.4, pan=.18), 'konz': dict(db=-25, sal=.3, pan=.1), 'kon': dict(db=-29, sal=.3, pan=.2), 'kemk': dict(db=-28, sal=.4, pan=-.3), 'kor': dict(db=-21, sal=.75, pan=-.15), 'kem': dict(db=-21.5, sal=.55, pan=-.2), 'cel': dict(db=-24, sal=.45, pan=.28), 'flt': dict(db=-24, sal=.6, pan=-.1), 'obo': dict(db=-22, sal=.55, pan=.1), 'kla': dict(db=-28, sal=.5, pan=.2),
-        'trp': dict(db=-25, sal=.6, pan=.15), 'trb': dict(db=-29, sal=.6, pan=.25), 'tim': dict(db=-27, sal=.5), 'tef': dict(db=-39, sal=.4, pan=-.3, tiz=-3), 'trm': dict(db=-36, sal=.5, pan=.1), 'zil': dict(db=-34, sal=.6, pan=.2, tiz=-3)}, 2.4, -18.5, .5)
-KB = {'dav': dict(db=-17.5, sal=.35, hp=36), 'dav2': dict(db=-22, sal=.4, pan=.3), 'trm': dict(db=-28, sal=.4, pan=.1, tiz=-5), 'tim': dict(db=-21, sal=.45, pan=-.1), 'timr': dict(db=-25, sal=.5), 'zil': dict(db=-31, sal=.5, pan=.15, tiz=-5), 'gong': dict(db=-25, sal=.6), 'ors': dict(db=-31, sal=.45, pan=-.35), 'celk': dict(db=-19.5, sal=.3, pan=.25, tiz=2), 'viyk': dict(db=-22, sal=.32, pan=.1, tiz=2), 'kemk': dict(db=-23, sal=.35, pan=-.25), 'konk': dict(db=-19.5, sal=.25, pan=.15, tiz=3), 'kon': dict(db=-23, sal=.3, pan=.15),
-    'trbk': dict(db=-21, sal=.4, pan=.25), 'tubk': dict(db=-22, sal=.35, pan=.1), 'kork': dict(db=-23, sal=.5, pan=-.2), 'trpk': dict(db=-24, sal=.45, pan=.15), 'trb': dict(db=-22, sal=.5, pan=.25), 'tub': dict(db=-23.5, sal=.4, pan=.1), 'kor': dict(db=-18.5, sal=.6, pan=-.2), 'trp': dict(db=-20.5, sal=.5, pan=.12), 'kem': dict(db=-19.5, sal=.5, pan=-.25), 'viy': dict(db=-23, sal=.5, pan=.1), 'cel': dict(db=-20.5, sal=.4, pan=.25), 'kemt': dict(db=-26, sal=.5, pan=-.2), 'viyt': dict(db=-27, sal=.5, pan=.15), 'insan': dict(db=-21, sal=.65, gen=1.3), 'insano': dict(db=-23, sal=.7, gen=1.3),
-    'can': dict(db=-25, sal=.7, pan=-.2), 'org': dict(db=-25, sal=.6), 'orgp': dict(db=-23, sal=.5), 'arp': dict(db=-26, sal=.6, pan=-.3), 'solo': dict(db=-20, sal=.6, pan=-.1), 'pno': dict(db=-24, sal=.4, pan=-.2, tiz=2), 'cln': dict(db=-31, sal=.7, pan=.3), 'pik': dict(db=-29, sal=.5, pan=-.2), 'flt': dict(db=-26, sal=.5, pan=-.1), 'obo': dict(db=-25, sal=.5, pan=.1), 'kla': dict(db=-27, sal=.5, pan=.2), 'timp': dict(db=-22, sal=.4)}
-def kanal(**k): r = {a: dict(b) for a, b in KB.items()}; [r.setdefault(a, {}).update(b) for a, b in k.items()]; return r
-# ── 0.7.0: ana tema, Ana Üs, bosslar ve afet baştan yazıldı. Synth testere, çan, zil ve gonk yoktur: yalnız gerçek yaylı, bakır, koro, gitar, org ve davullar. Her parça salonda sönerek biter, sessizlikten başlar.
 PER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 def kay(tx, n):
     """ezgi metnini n yarım ses kaydırır"""
@@ -39,254 +16,315 @@ def kay(tx, n):
     return ' '.join(q(a) for a in tx.split())
 def kaya(ak, n): return [PER[(nt(re.match('[A-G][#b]*', c)[0] + '4') + n) % 12] + re.sub('^[A-G][#b]*', '', c) for c in ak]
 def alcak(c, ust=36): r = kok(c, 2); return r - 12 if r > ust else r
-def davul(s, b, tx, v=1., f=0, k=3, c='dav', adim=.25): s.rit(tx, b, lambda t, q: s.davul(t, q * v, f, k, c), adim)
-def vur(s, b, v=100, p=None):
-    """bölüm başı darbesi: dev davul, timpani ve derin alt ses"""
-    s.nota('drb', 36, s.t(b), 1, v * .9); s.davul(s.t(b), v / 92, -5, 4)
-    if p: s.nota('tim', p + 12 if p < 38 else p, s.t(b), 1.5, v)
-def kabar(s, b, p, d=1, v=88):
-    """bölüm öncesi timpani yükselişi (b ölçüsünde biter)"""
-    n = 6; q = d * s.v / n; [s.nota('timr', p, s.t(b) - (n - i) * q * s.b, q * s.b * 1.12, v * (.42 + .1 * i)) for i in range(n)]
-def yatak(s, c, b, v, d=1, ust=1):
-    """yaylı yatağı"""
-    s.tut('viyp', c, b, d, 3, v, ses=(1, 2, 3)); s.tut('celp', c, b, d, 2, v, ses=(0, 2)); ust and s.tut('kemp', c, b, d, 4, v)
-def dip(s, c, b, v, d=1): r = alcak(c, 38); s.nota('kon', r, s.t(b), d * s.v * s.b, v); s.nota('alt', r if r > 28 else r + 12, s.t(b), d * s.v * s.b * .96, v * .9)
-def karar(s, b, c, v=108, koro=True):
+def sesle(ak, alt, ust, n):
+    """akorları en az hareketle birbirine bağlar (gerçek partisyon yürüyüşü)"""
+    out, on, orta = [], None, (alt + ust) / 2
+    for c in ak:
+        pc = {p % 12 for p in akor(c, 4)}; ad = [p for p in range(alt, ust + 1) if p % 12 in pc]; eniyi = None
+        for b in combinations(ad, n):
+            if any(b[i + 1] - b[i] < 3 or b[i + 1] - b[i] > 10 for i in range(n - 1)): continue
+            m = 7 * (min(len(pc), n) - len({p % 12 for p in b})) + .25 * abs(sum(b) / n - orta) + (sum(abs(x - y) for x, y in zip(b, on)) if on else 0)
+            if eniyi is None or m < eniyi[0]: eniyi = (m, b)
+        on = eniyi[1]; out.append(on)
+    return out
+def soyle(s, tx, o, kan, ifade=9, bag=1.03):
+    """ezgi: cümle içinde kabarıp inen gürlük. kan: {çalgı: (oktav, güç)}"""
+    N = [(a, float(d)) for a, d in (q.split(':') for q in tx.split() if q != '|')]; T = sum(d for _, d in N); c4 = 4 * s.v
+    for ci, (ok, v) in kan.items():
+        x = 0
+        for a, d in N:
+            if a != '-': u = (x % c4) / c4; s.nota(ci, nt(a) + 12 * ok, s.t(o, x), d * s.b * bag, v - ifade * .4 + ifade * np.sin(np.pi * min(1, u * 1.15)) + (4 if x % s.v == 0 else 0))
+            x += d
+def uyum(s, tx, o, ak, kan, n=1):
+    """ezginin altına akor sesleriyle ikinci (ve üçüncü) ses"""
+    x = 0
+    for q in tx.split():
+        if q == '|': continue
+        a, d = q.split(':'); d = float(d)
+        if a != '-':
+            m = nt(a); pc = {p % 12 for p in akor(ak[min(len(ak) - 1, int(x // s.v))], 4)}; al = [p for p in range(m - 3, m - 17, -1) if p % 12 in pc][:n]
+            for ci, (ok, v) in kan.items(): [s.nota(ci, p + 12 * ok, s.t(o, x), d * s.b * 1.02, v) for p in al]
+        x += d
+def yatak(s, o, ak, v, ust=True, kan=('celp', 'viyp', 'kemp')):
+    """yaylı yatağı: sesler birbirine bağlı yürür"""
+    a = sesle(ak, 43, 72, 4)
+    for i, b in enumerate(a):
+        for k, p in enumerate(b): (k < 3 or ust) and s.nota(kan[0] if k == 0 else kan[1] if k < 3 else kan[2], p, s.t(o + i), s.v * s.b * 1.05, v)
+def koro(s, o, ak, v, c='insan', alt=55, ust=76, n=3):
+    for i, b in enumerate(sesle(ak, alt, ust, n)): [s.nota(c, p, s.t(o + i), s.v * s.b * 1.02, v) for p in b]
+def bakir(s, o, ak, v, bag=.96):
+    for i, b in enumerate(sesle(ak, 46, 65, 3)): s.nota('trb', b[0], s.t(o + i), s.v * s.b * bag, v); s.nota('trb', b[1], s.t(o + i), s.v * s.b * bag, v - 3); s.nota('kor', b[2], s.t(o + i), s.v * s.b * bag, v); s.nota('tub', alcak(ak[i], 38), s.t(o + i), s.v * s.b * bag, v)
+def orta(s, o, ak, c, v, alt, ust):
+    """tek sesli iç yürüyüş (karşı ezgi)"""
+    for i, b in enumerate(sesle(ak, alt, ust, 1)): s.nota(c, b[0], s.t(o + i), s.v * s.b * 1.03, v)
+def dav(s, t, v, p=40, c='tko', k=2):
+    for j in range(k): s.nota(c, p + s.rng.uniform(-.3, .3), t + abs(s.rng.normal(0, .006)), 1, min(118, v) - 7 * j)
+def darbe(s, b, v=100):
+    """bölüm başı: dev davullar ve derin alt ses birlikte iner"""
+    s.nota('drb', 36, s.t(b), 1, v * .88); s.davul(s.t(b), v / 100, -2, 3); dav(s, s.t(b), v, 34, 'tko', 3)
+def yuksel(s, b, c, d=1, v=96):
+    """bölüm öncesi kabarma: davul yuvarlanışı + titreyen yaylılar, b ölçüsünde patlar"""
+    n = int(round(d * s.v / s.dy)); q = d * s.v / n
+    for i in range(n): u = i / n; dav(s, s.t(b) - (n - i) * q * s.b, v * (.34 + .62 * u), 40 if i % 2 else 38, 'tko', 1)
+    m = 5; a = akor(c, 4)
+    for i in range(m): u = i / m; t = s.t(b) - (m - i) * d * s.v / m * s.b; L = d * s.v / m * s.b * 1.15; [s.nota('kemt', p, t, L, 34 + 58 * u) for p in (a[0] + 12, a[2])]; s.nota('viyt', a[1], t, L, 34 + 56 * u); s.nota('celt', a[0] - 12, t, L, 34 + 56 * u)
+def karar(s, b, c, v=106, kor=True, d=.8):
     """son akor: bütün topluluk vurur ve salonda söner"""
-    vur(s, b, v, alcak(c)); d = s.v * .8
-    for q, o in (('trb', 2), ('kor', 3), ('viy', 3), ('kem', 4)): [s.nota(q, p, s.t(b), d * s.b, v * .86) for p in akor(c, o)]
-    s.nota('kon', alcak(c), s.t(b), d * s.b, v * .9); s.nota('tub', alcak(c), s.t(b), d * s.b, v * .85); koro and [s.nota('insan', p, s.t(b), d * s.b, v * .84) for p in akor(c, 4)]
-YK = dict(viyp=dict(db=-28, sal=.6, pan=.15), celp=dict(db=-27, sal=.5, pan=.25), kemp=dict(db=-28, sal=.6, pan=-.2), alt=dict(db=-25, sal=0), drb=dict(db=-19, sal=.3, tiz=-4), git=dict(db=-21, sal=.4, pan=-.15), kav=dict(db=-22, sal=.7), ney=dict(db=-22, sal=.7), mar=dict(db=-23, sal=.45, pan=-.3), fag=dict(db=-22, sal=.4, pan=.2), konz=dict(db=-22, sal=.3, pan=.1), celz=dict(db=-23, sal=.35, pan=.25), viyz=dict(db=-25, sal=.4, pan=.1), kemz=dict(db=-26, sal=.4, pan=-.25), per2=dict(db=-27, sal=.35, pan=-.2), tom=dict(db=-22, sal=.4, pan=.2), celt=dict(db=-25, sal=.45, pan=.2), kont=dict(db=-24, sal=.35), insan2=dict(db=-22, sal=.6, gen=1.3), solo2=dict(db=-22, sal=.6, pan=.2))
-def takim(**k): r = kanal(**{a: dict(b) for a, b in YK.items()}); [r.setdefault(a, {}).update(b) for a, b in k.items()]; return r
+    darbe(s, b, v); L = d * s.v * s.b; r = alcak(c)
+    for q, o in (('trb', 2), ('kor', 3), ('viy', 3), ('kem', 4)): [s.nota(q, p, s.t(b), L, v * .84) for p in akor(c, o)]
+    s.nota('kon', r, s.t(b), L, v * .9); s.nota('tub', r, s.t(b), L, v * .84); s.nota('alt', r if r > 28 else r + 12, s.t(b), L, v * .8); kor and [s.nota('insan', p, s.t(b), L, v * .82) for p in akor(c, 4)]
+def zemin(s, o, ak, g, R):
+    """eşlik: R parçanın kendi ritim dilidir, g yoğunluk (0..4)"""
+    N = len(ak); al = lambda k: (R.get(k) or [None] * 5)[g]; ad = R.get('adim', .5); da = R.get('dadim', .25)
+    for i, c in enumerate(ak):
+        b = o + i; r = alcak(c, 38); vv = 54 + g * 9
+        for k, ch, ok in (('cel', 'celk', 2), ('viy', 'viyk', 3), ('kem', 'kemk', 4)):
+            p = al(k)
+            if p: p = p[i % len(p)] if isinstance(p[0], (list, tuple)) else p; s.ost(ch, p, c, b, R.get('ok', {}).get(k, ok), vv + (4 if k == 'cel' else 0), ad, .9, R.get('vurg', 4))
+        for k, ch, ok in (('git', 'git', 3), ('piz', 'viyz', 3), ('cpz', 'celz', 2)):
+            p = al(k)
+            if p: p = p[i % len(p)] if isinstance(p[0], (list, tuple)) else p; s.ost(ch, p, c, b, R.get('ok', {}).get(k, ok), 58 + g * 5, ad, 1.6, R.get('vurg', 4))
+        p = al('bas') or 'u'
+        if p == 'u': s.nota('kon', r, s.t(b), s.v * s.b * 1.02, vv); R.get('alt', 1) and s.nota('alt', r if r > 28 else r + 12, s.t(b), s.v * s.b * .97, vv * .92)
+        elif p == 'z': s.nota('konz', r if r > 28 else r + 12, s.t(b), 1.2, vv + 8)
+        elif p != '-': s.rit(p, b, lambda t, v: (s.nota('konk', r, t, .3, (vv + 14) * v), s.nota('alt', r if r > 28 else r + 12, t, .3 * s.b + .12, vv * .9 * v)), ad)
+        for k, ch, pr in (('dav', 'dav', 0), ('tko', 'tko', R.get('pt', 38)), ('tki', 'tko', R.get('pi', 46)), ('dum', 'dum', 43), ('tek', 'tek', 65)):
+            p = al(k)
+            if not p: continue
+            p = p if isinstance(p, str) else p[i % len(p)]
+            if i == N - 1 and N >= 4 and g > 1 and k in ('tko', 'tki') and R.get('dolgu'): p = R['dolgu'][k == 'tki']
+            f = 62 + g * 11
+            if ch == 'dav': s.rit(p, b, lambda t, v: s.davul(t, f * v / 104, 0, 2 + (g > 2)), da)
+            else: s.rit(p, b, lambda t, v: dav(s, t, f * v * (.86 if k == 'tki' else 1), pr, ch, 1 if ch != 'tko' else 1 + (g > 2)), da)
+        p = al('bak')
+        if p:
+            a = akor(c, 2); a = [q if q > 40 else q + 12 for q in a]; s.rit(p, b, lambda t, v: ([s.nota('trbk', q, t, .3, (76 + g * 7) * v) for q in a[:2]], s.nota('kork', a[2] + 12 if a[2] < 50 else a[2], t, .3, (74 + g * 7) * v), s.nota('tubk', r if r > 28 else r + 12, t, .3, (74 + g * 7) * v)), ad)
+# varsayılan karışım: 0 dB = tam, ses yönleri orkestra oturuşuna göre
+KB = {'dav': dict(db=-18, sal=.35, hp=36), 'tko': dict(db=-18.5, sal=.42, hp=40), 'dum': dict(db=-23, sal=.4, pan=.1), 'tek': dict(db=-31, sal=.4, pan=-.25, tiz=-6), 'drb': dict(db=-20, sal=.3, tiz=-6), 'alt': dict(db=-25, sal=0),
+    'celk': dict(db=-20.5, sal=.32, pan=.25, tiz=1), 'viyk': dict(db=-23.5, sal=.34, pan=.1, tiz=1), 'kemk': dict(db=-24.5, sal=.38, pan=-.25), 'konk': dict(db=-20.5, sal=.25, pan=.15, tiz=2), 'kon': dict(db=-24, sal=.32, pan=.15),
+    'trbk': dict(db=-22, sal=.42, pan=.25), 'tubk': dict(db=-23, sal=.35, pan=.1), 'kork': dict(db=-23, sal=.5, pan=-.2), 'trb': dict(db=-23, sal=.5, pan=.25), 'tub': dict(db=-24.5, sal=.4, pan=.1), 'kor': dict(db=-19, sal=.6, pan=-.2), 'trp': dict(db=-20.7, sal=.52, pan=.12, tiz=-1.5),
+    'kem': dict(db=-17.8, sal=.52, pan=-.25), 'viy': dict(db=-23, sal=.5, pan=.1), 'cel': dict(db=-20.5, sal=.42, pan=.25), 'kemt': dict(db=-27, sal=.5, pan=-.2), 'viyt': dict(db=-28, sal=.5, pan=.15), 'celt': dict(db=-27, sal=.45, pan=.2), 'viyp': dict(db=-28, sal=.6, pan=.12), 'celp': dict(db=-28, sal=.5, pan=.25), 'kemp': dict(db=-28.5, sal=.6, pan=-.2),
+    'insan': dict(db=-21.5, sal=.68, gen=1.3), 'insano': dict(db=-25, sal=.72, gen=1.3), 'insan2': dict(db=-21, sal=.65, gen=1.2), 'org': dict(db=-27, sal=.6), 'orgp': dict(db=-25, sal=.5), 'solo': dict(db=-20.5, sal=.6, pan=-.1), 'git': dict(db=-23, sal=.4, pan=-.18), 'konz': dict(db=-23, sal=.3, pan=.1), 'celz': dict(db=-24, sal=.35, pan=.25), 'viyz': dict(db=-26, sal=.4, pan=.1),
+    'flt': dict(db=-23.5, sal=.6, pan=-.1), 'obo': dict(db=-23, sal=.55, pan=.1), 'kla': dict(db=-24, sal=.55, pan=.2), 'fag': dict(db=-23.5, sal=.42, pan=.2), 'kav': dict(db=-23, sal=.7), 'ney': dict(db=-22.5, sal=.7)}
+def kanal(**k): r = {a: dict(b) for a, b in KB.items()}; [r.setdefault(a, {}).update(b) for a, b in k.items()]; return r
+def eser(bpm, olcu, v=4, dy=.25): s = Eser(bpm, olcu, v); s.dy = dy; return s
+KOZ = 'D4:1.5 E4:.5 F4:1 A4:1 | Bb4:2 A4:1 F4:1 | C5:1.5 Bb4:.5 A4:1 F4:1 | G4:3 A4:1 | A4:1.5 D5:.5 D5:1 E5:1 | F5:2 D5:1 Bb4:1 | Bb4:1 A4:1 G4:1 Bb4:1 | A4:3 C#5:1'
+KOZ2 = 'D5:2 C5:.5 D5:.5 F5:1 | E5:1.5 D5:.5 C5:1 G4:1 | A4:1 D5:1 F5:1 E5:.5 D5:.5 | C5:3 A4:1 | Bb4:1 D5:1 G5:1.5 F5:.5 | F5:1 E5:1 D5:1 A4:1 | G5:2 F5:1 Eb5:1 | E5:2 C#5:2'
+D4 = 'X.......x.x.....'
+
 def menu():
-    """Kül ve Taç: sol minör 6/8. Piyanoyla uyanan çello ezgisi, atlı yaylılar, koro ve bakırla doruk; son doruk la minöre yükselir"""
-    s = Eser(202, 47, 6); A = ['Gm', 'Eb', 'Bb', 'F', 'Gm', 'Eb', 'Cm', 'D']; B = ['Eb', 'F', 'Gm', 'Bb', 'Eb', 'F', 'Cm', 'D']; K = ['Eb', 'Bb', 'Cm', 'Gm', 'F', 'E']
-    mA = 'D4:3 G4:2 A4:1 | Bb4:3 G4:3 | F4:3 Bb4:2 C5:1 | A4:6 | D4:3 G4:2 A4:1 | Bb4:2 C5:1 D5:3 | Eb5:3 D5:2 C5:1 | A4:4 F#4:2'
-    mB = 'G5:3 F5:2 Eb5:1 | F5:3 C5:3 | D5:3 Bb4:2 C5:1 | D5:6 | G5:3 Bb5:2 A5:1 | A5:2 G5:1 F5:3 | Eb5:3 G5:2 F5:1 | D5:3 F#5:3'; kB = 'Bb4:6 | A4:6 | Bb4:6 | F4:6 | G4:6 | A4:6 | G4:3 C5:3 | A4:6'
-    kA = 'Bb3:6 | G3:6 | D4:6 | C4:6 | Bb3:6 | G3:3 Bb3:3 | C4:6 | D4:6'
-    def piy(o, ak, v): [s.ost('pno', [0, 2, 3, 4, 3, 2], c, o + i, 3, v, 1, 3.2, 3) or s.nota('pno', kok(c, 2), s.t(o + i), s.v * s.b, v) for i, c in enumerate(ak)]
-    def at(o, ak, g):  # dörtnala yaylılar
-        for i, c in enumerate(ak):
-            b = o + i; s.ost('celk', [0, 0, 0, 1, 0, 0, 2, 0, 0, 1, 0, 0], c, b, 2, 66 + g * 9, .5, .9, 6); s.ost('viyk', [0, 1, 2, 1, 0, 1, 2, 1, 3, 2, 1, 0], c, b, 3, 60 + g * 9, .5, .9, 6); dip(s, c, b, 62 + g * 8)
-            if g > 1: s.ost('kemk', [3, 2, 4, 3, 5, 4, 3, 2, 4, 3, 2, 1], c, b, 3, 62 + g * 8, .5, .9, 6)
-            davul(s, b, [['X...........', 'X.....o.....'], ['X.....x...x.', 'X.....x.x.xx'], ['X..x..X.x.x.', 'X..x..X.xxXx'], ['X.xx.xX.xx.x', 'X.xx.xXxXxXX']][g][i % 2], .74 + g * .08, 0, 3, 'dav', .5)
-            if g > 1: davul(s, b, 'o.x.o.o.x.x.', .7 + g * .08, 8, 2, 'dav2', .5); s.nota('tim', alcak(c) + (12 if alcak(c) < 33 else 0), s.t(b), 1, 84 + g * 6)
-            if g > 2: [s.nota('trb', p, s.t(b), 5.6 * s.b, 88) for p in akor(c, 2)]
-    piy(0, ['Gm', 'Eb', 'Bb', 'F'], 56); [yatak(s, c, i, 44, 1, 0) for i, c in enumerate(['Gm', 'Eb', 'Bb', 'F'])]
-    piy(4, A, 62); [yatak(s, c, 4 + i, 50, 1, 0) for i, c in enumerate(A)]; s.ezgi('cel', mA, 4, -1, 88, .99); s.ezgi('insano', kA, 4, 0, 50); kabar(s, 12, nt('D3'))
-    vur(s, 12, 92, nt('G2')); at(12, A, 1); piy(12, A, 58); s.ezgi('kor', mA, 12, 0, 92); s.ezgi('viy', mA, 12, 0, 76); s.ezgi('cel', kA, 12, 0, 74); kabar(s, 20, nt('D3'), 1.5, 100)
-    vur(s, 20, 108, nt('Eb3')); at(20, B, 2); s.ezgi('kem', mB, 20, 0, 100); s.ezgi('kor', mB, 20, -1, 102); s.ezgi('insan', mB, 20, -1, 94); s.ezgi('trp', kB, 20, 0, 84); s.ezgi('viy', kB, 20, 0, 82)
-    piy(28, K, 58); [yatak(s, c, 28 + i, 52 + i * 3) for i, c in enumerate(K)]; s.ezgi('solo', 'Bb4:3 G4:3 | F4:3 Bb4:2 D5:1 | Eb5:3 D5:2 C5:1 | D5:6 | C5:3 F5:3 | E5:6', 28, 0, 90, .99); s.ezgi('insano', 'G4:6 | F4:6 | G4:6 | G4:6 | A4:6 | G#4:6', 28, 0, 58); s.ezgi('cel', 'Eb3:6 | D3:6 | C3:6 | Bb2:6 | A2:6 | G#2:6', 28, 0, 70); kabar(s, 34, nt('E3'), 2, 108)
-    B2 = kaya(B, 2); m2 = kay(mB, 2); k2 = kay(kB, 2); vur(s, 34, 118, nt('F2')); at(34, B2, 3); s.ezgi('kem', m2, 34, 0, 108, 1, (-12,)); s.ezgi('trp', m2, 34, -1, 104); s.ezgi('kor', m2, 34, -1, 108); s.ezgi('insan', m2, 34, 0, 96, 1, (-12,)); s.ezgi('viy', k2, 34, 0, 92); s.ezgi('kork', k2, 34, 0, 80)
-    piy(42, ['F', 'G', 'Am', 'F', 'Am'], 56); [yatak(s, c, 42 + i, 54 - i * 4) for i, c in enumerate(['F', 'G', 'Am', 'F'])]; s.ezgi('cel', 'A3:3 G3:2 F3:1 | G3:3 D3:3 | E3:3 C3:2 D3:1 | E3:6', 42, 0, 82, .99); s.ezgi('insano', 'C4:6 | B3:6 | C4:6 | C4:6 | A3:6', 42, 0, 52); yatak(s, 'Am', 46, 40); s.nota('kon', nt('A1'), s.t(46), 5 * s.b, 62); s.nota('cel', nt('A2'), s.t(46), 5 * s.b, 66)
-    return s.cal('menu', takim(pno=dict(db=-21.5, sal=.45, pan=-.1, tiz=0), celk=dict(db=-23), viyk=dict(db=-25), kemk=dict(db=-26), dav=dict(db=-18.5), cel=dict(db=-19), insano=dict(db=-25), solo=dict(db=-20)), 2.8, -16.5, .5, bit=4.2)
+    """Külden Doğanlar: re minör, 92. Çello ve koroyla uyanan Köz teması; kornolar, sonra bütün orkestra; son doruk mi minörde"""
+    s = eser(92, 36); A = ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A']; B = ['Bb', 'C', 'Dm', 'F', 'Gm', 'Dm', 'Eb', 'A']
+    R = dict(adim=.25, vurg=4, cel=[None, [0, None, 0, 1, 0, None, 2, 0, 0, None, 0, 1, 2, 1, 0, 1], [0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 1, 0, 2, 1, 0, 1], [0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 1], [0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 1]], viy=[None, None, [2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 3, 2], [3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 4, 3, 2, 1], [3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 4, 3, 2, 1]], kem=[None, None, None, None, [2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 5, 4]],
+        dav=[None, 'X...............', 'X.......X.......', 'X.....x.X.......', 'X.....x.X...x...'], tko=[None, None, ['X..x..x.X..x....', 'X..x..x.X.x.x.x.'], ['X..xx.x.X..xx.xx', 'X..xx.x.X.xxX.xx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxX.xxXXXX']], tki=[None, None, None, '....x.......x.xx', '..x.x..x..x.x.xx'], dolgu=('X.xxX.xxX.X.XxXx', '..x.x.x..x.xx.xx'), bak=[None, None, None, 'X..x..x.........', 'X..x..x.X..x....'])
+    ks, bk = 'Dm Bb Gm A'.split(), kaya(B, 2); yatak(s, 0, ks, 48); koro(s, 0, ks, 44, 'insano'); soyle(s, 'D4:1.5 E4:.5 F4:1 A4:1 | Bb4:3 A4:1 | G4:2 Bb4:2 | A4:4', 0, {'cel': (-1, 86)}); [s.nota('kon', alcak(c, 38), s.t(i), s.v * s.b, 58) for i, c in enumerate(ks)]
+    zemin(s, 4, A, 1, R); yatak(s, 4, A, 48); soyle(s, KOZ, 4, {'kor': (0, 88)}); orta(s, 4, A, 'cel', 62, 45, 60); koro(s, 8, A[4:], 46, 'insano'); yuksel(s, 12, 'A')
+    darbe(s, 12, 98); zemin(s, 12, B, 2, R); soyle(s, KOZ2, 12, {'kem': (0, 96), 'viy': (-1, 84)}); orta(s, 12, B, 'kor', 74, 50, 65); koro(s, 12, B, 66); yuksel(s, 20, 'A', 1, 104)
+    darbe(s, 20, 108); zemin(s, 20, A, 3, R); soyle(s, KOZ, 20, {'trp': (0, 96), 'kor': (0, 100), 'kem': (1, 94)}); uyum(s, KOZ, 20, A, {'trb': (-1, 82)}); bakir(s, 20, A, 80); koro(s, 20, A, 80); yuksel(s, 28, 'B', 1.5, 110)
+    m = kay(KOZ2, 2); m6 = ' '.join(m.split('|')[:6]); darbe(s, 28, 116); zemin(s, 28, bk[:6], 4, R); soyle(s, m6, 28, {'kem': (0, 108), 'trp': (0, 98), 'kor': (-1, 104)}); soyle(s, m6, 28, {'kem': (1, 88)}); uyum(s, m6, 28, bk, {'trb': (-1, 86)}); bakir(s, 28, bk[:6], 86); koro(s, 28, bk[:6], 94, 'insan', 60, 79)
+    karar(s, 34, 'Em', 112); soyle(s, 'E4:1.5 F#4:.5 G4:1 B4:1', 35, {'solo': (0, 74)}); [s.nota('viyp', p, s.t(35), 4 * s.b, 44) for p in (52, 59, 64)]
+    return s.cal('menu', kanal(), 2.8, -16.5, .5, bit=4.2)
+
 def ocak():
-    """Ocak Başı: fa majör 3/4. Parmakla çalınan klasik gitar, solo keman, kaval ve sıcak yaylılar"""
-    s = Eser(106, 54, 3); A = ['F', 'C', 'Dm', 'Bb', 'F', 'Am', 'Bb', 'C']; A2 = A[:6] + ['Bb', 'F']; B = ['Dm', 'Bb', 'F', 'C', 'Gm', 'Dm', 'Bb', 'C']
-    mA = 'A4:1.5 C5:.5 F5:1 | E5:2 C5:1 | D5:1.5 C5:.5 A4:1 | Bb4:3 | A4:1.5 Bb4:.5 C5:1 | E5:1 C5:2 | D5:1 C5:1 Bb4:1 | G4:3'; mA2 = mA[:mA.index('| D5:1 C5:1 Bb4:1')] + '| D5:1 C5:.5 Bb4:.5 G4:1 | F4:3'
-    mB = 'F5:1.5 E5:.5 D5:1 | F5:2 D5:1 | C5:1.5 D5:.5 C5:1 | G4:3 | Bb4:1 D5:1 G5:1 | F5:1.5 E5:.5 D5:1 | D5:1 F5:1 D5:1 | E5:3'; kA = 'C4:3 | G4:3 | F4:3 | D4:3 | C4:3 | E4:3 | F4:3 | E4:3'; kB = 'A4:3 | D4:3 | F4:3 | E4:3 | D4:3 | A4:3 | F4:3 | G4:3'
-    def gitar(o, ak, v=78):
-        for i, c in enumerate(ak):
-            a = akor(c, 3)[:3]; a = [q - 12 if a[0] > 57 else q for q in a]; r = kok(c, 2); r = r if r > 39 else r + 12; s.nota('git', r, s.t(o + i), 3 * s.b, v + 6)
-            for j, q in enumerate([a[0] + 7 if False else a[2], a[0] + 12, a[1] + 12, a[0] + 12, a[2]] if i % 2 == 0 else [a[1], a[2], a[0] + 12, a[2], a[1]]): s.nota('git', q, s.t(o + i, .5 + j * .5), 2 * s.b, v - 8 + (4 if j == 1 else 0))
-    def ritm(o, n, g):
-        for i in range(n): davul(s, o + i, 'X.....o...o.' if i % 2 else 'X.......o...', .5 + g * .1, 6, 2); s.rit('....x...x.o.', o + i, lambda t, v: s.per(64, t, (50 + g * 8) * v, 'per2'))
-    def sicak(o, ak, v, u=1): [yatak(s, c, o + i, v, 1, u) or s.nota('konz', kok(c, 2) - (12 if kok(c, 2) > 44 else 0), s.t(o + i), 1.2, v + 18) for i, c in enumerate(ak)]
-    gitar(0, ['F', 'C', 'Bb', 'C'], 74); gitar(4, A, 76); s.ezgi('kav', mA, 4, 0, 80, .98); s.ezgi('celp', 'F3:3 | E3:3 | D3:3 | D3:3 | C3:3 | C3:3 | Bb2:3 | C3:3', 4, 0, 52)
-    gitar(12, A2, 74); sicak(12, A2, 46, 0); s.ezgi('solo', mA2, 12, 0, 86, .99); s.ezgi('kla', kA, 12, 0, 58); ritm(12, 8, 0)
-    gitar(20, B, 72); sicak(20, B, 50); s.ezgi('cel', mB, 20, -1, 88, .99); s.ezgi('flt', kB, 20, 1, 56, .98); ritm(20, 8, 1)
-    gitar(28, A2, 76); sicak(28, A2, 56); s.ezgi('kem', mA2, 28, 0, 84); s.ezgi('kav', mA2, 28, 0, 70, .98); s.ezgi('kor', kA, 28, 0, 66); ritm(28, 8, 2)
-    gitar(36, B, 74); sicak(36, B, 58); s.ezgi('kem', mB, 36, 0, 90); s.ezgi('viy', mB, 36, -1, 76); s.ezgi('kor', kB, 36, 0, 72); s.ezgi('insano', kB, 36, 0, 54); ritm(36, 8, 2)
-    gitar(44, A2, 72); sicak(44, A2, 44, 0); s.ezgi('solo', mA2, 44, 0, 80, .99); s.ezgi('kla', kA, 44, 0, 54)
-    gitar(52, ['Bb'], 64); yatak(s, 'Bb', 52, 40); yatak(s, 'F', 53, 38); [s.nota('git', nt(p), s.t(53, i * .12), 4 * s.b, 74 - i * 2) for i, p in enumerate(('F2', 'C3', 'F3', 'A3', 'C4', 'F4'))]
-    return s.cal('ocak', takim(git=dict(db=-19.5), solo=dict(db=-21), kav=dict(db=-22.5), cel=dict(db=-21.5), kem=dict(db=-22.5), dav=dict(db=-26, sal=.4), per2=dict(db=-33), kor=dict(db=-25), viyp=dict(db=-29), celp=dict(db=-28), kemp=dict(db=-29), flt=dict(db=-27), kla=dict(db=-26)), 2.2, -18, .5, bit=4)
-def dev():
-    """Demir Adım: fa diyez minör 7/8 (2+2+3). Zincir gibi ilerleyen alçak yaylı ve bakır, üstünde uzun korno ezgisi"""
-    s = Eser(328, 65, 7); A = ['F#m', 'F#m', 'D', 'E', 'F#m', 'F#m', 'Bm', 'C#']; B = ['D', 'E', 'F#m', 'A', 'D', 'E', 'C#', 'C#']
-    mA = 'F#4:4 A4:3 | B4:4 A4:2 G#4:1 | A4:4 F#4:3 | G#4:7 | F#4:4 A4:3 | C#5:4 B4:2 A4:1 | D5:4 B4:3 | C#5:4 E#5:3'; mB = 'F#5:4 E5:2 D5:1 | E5:4 B4:3 | C#5:4 A4:2 B4:1 | C#5:7 | A5:4 F#5:3 | G#5:4 E5:3 | E#5:4 C#5:3 | G#5:7'; kB = 'A4:7 | G#4:7 | A4:7 | E4:7 | F#4:7 | B4:7 | G#4:7 | E#4:7'
-    def yuru(o, ak, g, ince=1):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 40); rf = 'X.x.X.x.X.xx..' if i % 2 == 0 else 'X.x.X.xxX.x.x.'
-            s.rit(rf, b, lambda t, v: [s.nota(q, r + k, t, .24, (84 + g * 8) * v) for q, k in (('konk', 0), ('celk', 12), ('tubk', 0))] + ([s.nota('trbk', r + 12, t, .2, (78 + g * 9) * v), s.nota('kork', r + 19, t, .2, (70 + g * 9) * v)] if g > 0 else []), .5)
-            davul(s, b, ['X.....X.......', 'X...X...X.x...', 'X.x.X...X.xx.x', 'X.xxX.x.X.xxXx'][g], .74 + g * .08, 0, 3, 'dav', .5); s.nota('alt', r if r > 28 else r + 12, s.t(b), 3.6 * s.b, 78); s.nota('alt', r if r > 28 else r + 12, s.t(b, 4), 2.6 * s.b, 74)
-            if g and ince: s.ost('viyk', [0, 1, 2, 1, 3, 2, 1], c, b, 3, 70 + g * 7, 1, .7, 7); g > 1 and s.ost('kemk', [3, 4, 5, 4, 6, 5, 4], c, b, 3, 70 + g * 7, 1, .7, 7)
-            if g > 1: davul(s, b, 'o.x.o.x.o.xoxo' if i % 4 < 3 else 'o.x.x.x.xxXXXX', .84, 9, 2, 'dav2', .5); s.nota('tim', nt('F#2') if c in ('F#m', 'D', 'Bm') else nt('C#3'), s.t(b), 1, 92)
-            if g > 2: [s.nota('trb', p, s.t(b), 6.6 * s.b, 86) for p in akor(c, 2 if kok(c, 2) > 44 else 3)]
-    yuru(0, ['F#m'] * 4, 0); kabar(s, 4, nt('F#2')); vur(s, 4, 100, 30); yuru(4, A, 1, 0); s.ezgi('trb', mA, 4, -1, 92); s.ezgi('cel', mA, 4, -1, 84)
-    vur(s, 12, 106, 30); yuru(12, A, 2); s.ezgi('kor', mA, 12, 0, 102); s.ezgi('viy', mA, 12, 0, 88); s.ezgi('trp', mA, 12, 0, 82); kabar(s, 20, nt('C#3'), 2, 100)
-    vur(s, 20, 114, 38); yuru(20, B, 3); s.ezgi('kem', mB, 20, 0, 104); s.ezgi('kor', mB, 20, -1, 108); s.ezgi('insan', mB, 20, -1, 98); s.ezgi('trp', kB, 20, 0, 88)
-    for i, c in enumerate(['F#m', 'D', 'A', 'E', 'Bm', 'D', 'C#', 'C#']): yatak(s, c, 28 + i, 54 + i * 3); dip(s, c, 28 + i, 62 + i * 3); davul(s, 28 + i, 'X.......o.x...' if i < 6 else 'X.x.X.x.XxXxXX', .6 + i * .04, 0, 3, 'dav', .5)
-    s.ezgi('solo', 'C#5:4 A4:3 | F#4:4 A4:3 | C#5:4 E5:2 D5:1 | B4:7 | D5:4 F#5:3 | A5:4 F#5:2 E5:1 | E#5:7 | G#5:7', 28, 0, 92); s.ezgi('insano', 'A4:7 | A4:7 | E4:7 | G#4:7 | F#4:7 | F#4:7 | G#4:7 | G#4:7', 28, 0, 62); kabar(s, 36, nt('C#3'), 2, 108)
-    vur(s, 36, 112, 30); yuru(36, A, 3); s.ezgi('kor', mA, 36, 0, 108); s.ezgi('trp', mA, 36, 0, 100); s.ezgi('insan', mA, 36, 0, 96, 1, (-12,)); s.ezgi('kem', mA, 36, 1, 98); kabar(s, 44, nt('C#3'), 2, 108)
-    vur(s, 44, 120, 38); yuru(44, B, 3); s.ezgi('kem', mB, 44, 0, 110, 1, (-12,)); s.ezgi('trp', mB, 44, -1, 106); s.ezgi('kor', mB, 44, -1, 112); s.ezgi('insan', mB, 44, 0, 100, 1, (-12,)); s.ezgi('viy', kB, 44, 0, 92)
-    vur(s, 52, 108, 30); yuru(52, A, 1); s.ezgi('trb', mA, 52, -1, 98); s.ezgi('cel', mA, 52, 0, 90); yuru(60, ['D', 'E', 'C#', 'C#'], 3); s.ezgi('kor kem', 'F#4:4 A4:3 | B4:4 G#4:3 | G#4:4 E#4:3 | G#4:4 B4:3', 60, 0, 106); kabar(s, 64, nt('C#3'), 2, 108); karar(s, 64, 'F#m', 116)
-    return s.cal('boss_dev', takim(tubk=dict(db=-23.5), konk=dict(db=-21), celk=dict(db=-20.5), trbk=dict(db=-23), kork=dict(db=-25), viyk=dict(db=-25), kemk=dict(db=-26), dav=dict(db=-17.5)), 2.1, -15.5, .42, bit=3.4)
-def firtina():
-    """Göğün Dişleri: la minör, 172. Durmadan dönen kemanlar üstünde yarım tempoda dev koro; frigyen gök gürültüsü"""
-    s = Eser(172, 59); A = ['Am', 'Am', 'Bb', 'Bb', 'F', 'F', 'E', 'E']; B = ['Dm', 'Am', 'E', 'Am', 'Dm', 'F', 'Bb', 'E']
-    mA = 'A4:3 C5:1 | E5:4 | F5:2 E5:1 D5:1 | D5:2 Bb4:2 | C5:3 A4:1 | F4:2 A4:2 | B4:3 C5:1 | B4:2 G#4:2'; mB = 'D5:2 F5:2 | E5:3 C5:1 | B4:2 E5:2 | C5:4 | D5:2 A5:2 | A5:2 G5:1 F5:1 | F5:2 D5:2 | E5:2 G#5:2'; kB = 'F4:4 | E4:4 | G#4:4 | E4:4 | A4:4 | C5:4 | Bb4:4 | B4:4'
-    def don(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; s.ost('kemk', [3, 4, 5, 4, 3, 2, 1, 2] if i % 2 == 0 else [5, 4, 3, 2, 3, 4, 5, 6], c, b, 3, 68 + g * 8, .5, .85, 4); s.ost('viyk', [2, 1, 0, 1, 2, 3, 2, 1], c, b, 3, 62 + g * 8, .5, .85, 4); dip(s, c, b, 66 + g * 7)
-            if g > 0: s.ost('celk', [0, 0, 2, 0, 0, 2, 0, 2], c, b, 2, 70 + g * 8, .5, .85, 3)
-            davul(s, b, [['X...............', '........o.......'], ['X.......x.......', 'X.....x.x...x...'], ['X.....x.x.......', 'X...x...x.x.x.x.'], ['X..x..x.X.......', 'X..x..x.X.x.XxXX']][g][i % 2], .78 + g * .08)
-            if g > 1: davul(s, b, '....o.o.....o.xo', .8, 9, 2, 'dav2'); i % 2 == 0 and s.nota('tim', nt('A2') if c in ('Am', 'F', 'Dm') else nt('E3') if c == 'E' else nt('Bb2'), s.t(b), 1.4, 98)
-            if g > 2: [s.nota('trb', p, s.t(b), 3.7 * s.b, 88) for p in akor(c, 2 if kok(c, 2) > 44 else 3)]; s.nota('tub', alcak(c, 40), s.t(b), 3.6 * s.b, 90)
-    don(0, ['Am', 'Am', 'Bb', 'E'], 0); kabar(s, 4, nt('A2')); vur(s, 4, 104, 33); don(4, A, 1); s.ezgi('kor', mA, 4, -1, 96); s.ezgi('cel', mA, 4, -1, 90); kabar(s, 12, nt('E3'), 2, 100)
-    vur(s, 12, 112, 33); don(12, A, 2); s.ezgi('insan', mA, 12, 0, 98, 1, (-12,)); s.ezgi('kor', mA, 12, 0, 100); s.ezgi('viy', mA, 12, 0, 88); kabar(s, 20, nt('E3'), 2, 106)
-    vur(s, 20, 118, 38); don(20, B, 3); s.ezgi('kem', mB, 20, 0, 106); s.ezgi('trp', mB, 20, 0, 98); s.ezgi('insan', mB, 20, 0, 98, 1, (-12,)); s.ezgi('kor', mB, 20, -1, 108); s.ezgi('viy', kB, 20, 0, 88)
-    for i, c in enumerate(['F', 'F', 'Am', 'Am', 'Bb', 'Bb', 'E', 'E']): s.tut('kemt', c, 28 + i, 1, 4, 52 + i * 4); s.tut('viyt', c, 28 + i, 1, 3, 54 + i * 4); dip(s, c, 28 + i, 64 + i * 3); davul(s, 28 + i, 'X.......x...o...' if i < 6 else 'X...x...x.x.XxXX', .62 + i * .05)
-    s.ezgi('cel', 'A3:3 C4:1 | F4:4 | E4:3 D4:1 | C4:4 | D4:3 F4:1 | Bb4:4 | B4:4 | G#4:4', 28, 0, 96); s.ezgi('insano', 'F4:4 | F4:4 | E4:4 | E4:4 | F4:4 | F4:4 | E4:4 | D4:4', 28, 0, 60); kabar(s, 36, nt('E3'), 3, 112)
-    vur(s, 36, 120, 33); don(36, A, 3); s.ezgi('insan', mA, 36, 0, 104, 1, (-12,)); s.ezgi('trp', mA, 36, 0, 102); s.ezgi('kor', mA, 36, 0, 108); s.ezgi('kem', mA, 36, 1, 100); kabar(s, 44, nt('E3'), 2, 110)
-    vur(s, 44, 122, 38); don(44, B, 3); s.ezgi('kem', mB, 44, 0, 110, 1, (12,)); s.ezgi('trp', mB, 44, 0, 106); s.ezgi('insan', mB, 44, 0, 104, 1, (-12,)); s.ezgi('kor', mB, 44, -1, 112, 1, (12,)); s.ezgi('viy', kB, 44, 0, 94)
-    don(52, ['F', 'F', 'Bb', 'Bb', 'E', 'E'], 2); s.ezgi('kor trp', 'C5:3 A4:1 | F4:4 | D5:3 Bb4:1 | F4:4 | E4:2 G#4:2 | B4:2 E5:2', 52, 0, 104); kabar(s, 58, nt('E3'), 2, 112); karar(s, 58, 'Am', 120)
-    return s.cal('boss_storm', takim(kemk=dict(db=-22), viyk=dict(db=-24), celk=dict(db=-22), insan=dict(db=-18.5), kor=dict(db=-19.5), dav=dict(db=-17)), 2.6, -15.5, .46, bit=3.6)
-def ay():
-    """Kara Vals: fa minör 3/4, 150. Gotik org, dönen yaylılar ve ayı çağıran koro"""
-    s = Eser(150, 69, 3); A = ['Fm', 'Fm', 'Bbm', 'C', 'Db', 'Gb', 'C', 'C']; B = ['Bbm', 'Fm', 'C', 'Fm', 'Db', 'Ab', 'Gb', 'C']
-    mA = 'C5:2 Db5:1 | C5:1 Ab4:2 | Bb4:2 Db5:1 | C5:1 G4:2 | F4:1 Ab4:1 Db5:1 | Bb4:1 Gb4:1 Db5:1 | C5:3 | E5:2 G5:1'; mB = 'F5:2 Db5:1 | C5:2 Ab4:1 | E5:1 F5:1 G5:1 | Ab5:3 | F5:2 Ab5:1 | Eb5:2 C5:1 | Db5:1 Bb4:1 Gb5:1 | E5:3'; kB = 'Db5:3 | Ab4:3 | G4:3 | C5:3 | Ab4:3 | C5:3 | Bb4:3 | G4:3'
-    def vals(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 40); a = akor(c, 3); s.nota('konz' if g < 1 else 'konk', r, s.t(b), 1.1 * s.b, 92 + g * 5); s.nota('celz' if g < 1 else 'celk', r + 12, s.t(b), .9 * s.b, 86 + g * 5); s.nota('alt', r if r > 28 else r + 12, s.t(b), 1.7 * s.b, 78)
-            for x in (1, 2): [s.nota('viyz' if g < 1 else 'viyk', p, s.t(b, x), .4, 72 + g * 8) for p in a]; g > 1 and [s.nota('kork', p, s.t(b, x), .3, 74 + g * 6) for p in a[1:]]
-            if g > 0: s.ost('kemk', [3, 4, 5, 6, 5, 4] if i % 2 == 0 else [6, 5, 4, 3, 4, 5], c, b, 3, 64 + g * 8, .5, .85, 6)
-            davul(s, b, ['X...........', 'X.......x...', 'X...x...x.x.', 'X.x.x.x.X.xx'][g] if i % 4 < 3 else ['X.......o...', 'X...x...x...', 'X.x.x.x.xxxx', 'X.xxX.xxXXXX'][g], .74 + g * .09)
-            if g > 1: s.nota('tim', nt('F2') if c in ('Fm', 'Db', 'Bbm') else nt('C3'), s.t(b), 1, 90)
-            if g > 2: s.nota('orgp', r if r > 35 else r + 12, s.t(b), 2.95 * s.b, 78); [s.nota('org', p, s.t(b), 2.95 * s.b, 66) for p in akor(c, 4)]
-    for i, c in enumerate(['Fm', 'Db', 'Gb', 'C']): s.nota('orgp', alcak(c, 40) + 12, s.t(i), 3 * s.b, 78); [s.nota('org', p, s.t(i), 3 * s.b, 62) for p in akor(c, 4)]
-    vals(4, A, 0); s.ezgi('solo', mA, 4, 0, 90); s.ezgi('fag', 'Ab3:3 | F3:3 | Bb3:3 | G3:3 | Ab3:3 | Bb3:3 | G3:3 | C4:3', 4, 0, 66); kabar(s, 12, nt('C3'), 2, 98)
-    vur(s, 12, 106, 29); vals(12, A, 1); s.ezgi('insan', mA, 12, 0, 92); s.ezgi('cel', mA, 12, -1, 88); s.ezgi('kor', mA, 12, -1, 84); kabar(s, 20, nt('C3'), 2, 104)
-    vur(s, 20, 114, 34); vals(20, B, 2); s.ezgi('kem', mB, 20, 0, 104); s.ezgi('kor', mB, 20, -1, 104); s.ezgi('trp', kB, 20, 0, 86); s.ezgi('insan', mB, 20, -1, 94); vals(28, A, 2); s.ezgi('trp', mA, 28, 0, 96); s.ezgi('kor', mA, 28, 0, 102); s.ezgi('viy', mA, 28, 0, 90)
-    for i, c in enumerate(['Db', 'Ab', 'Bbm', 'Fm', 'Gb', 'Db', 'C', 'C']): yatak(s, c, 36 + i, 54 + i * 3); dip(s, c, 36 + i, 60 + i * 3); davul(s, 36 + i, 'X...........' if i < 6 else 'X.x.x.x.XxXX', .6 + i * .05)
-    s.ezgi('insano', 'F4:2 Ab4:1 | C5:3 | Db5:2 Bb4:1 | Ab4:3 | Bb4:2 Db5:1 | F5:3 | E5:3 | G5:3', 36, 0, 74); s.ezgi('cel', 'Db3:3 | C3:3 | Bb2:3 | F3:3 | Gb3:3 | F3:3 | E3:3 | C3:3', 36, 0, 78); kabar(s, 44, nt('C3'), 3, 112)
-    vur(s, 44, 122, 34); vals(44, B, 3); s.ezgi('insan', mB, 44, 0, 104, 1, (-12,)); s.ezgi('kem', mB, 44, 0, 108, 1, (12,)); s.ezgi('kor', mB, 44, -1, 112); s.ezgi('trp', mB, 44, 0, 102); vur(s, 52, 114, 34); vals(52, B, 3); s.ezgi('insan', kB, 52, 0, 102); s.ezgi('trp', mB, 52, 0, 106); s.ezgi('kor', mB, 52, -1, 112, 1, (12,)); s.ezgi('kem', mB, 52, 0, 108); s.ezgi('trb', kB, 52, -1, 98)
-    vals(60, ['Db', 'Db', 'Gb', 'Gb', 'C', 'C', 'C', 'C'], 2); s.ezgi('kor viy', 'F4:2 Ab4:1 | Db5:3 | Bb4:2 Db5:1 | Gb5:3 | E5:2 C5:1 | G4:3 | Bb4:2 G4:1 | E4:3', 60, 0, 102); kabar(s, 68, nt('C3'), 3, 112); karar(s, 68, 'Fm', 120)
-    return s.cal('boss_moon', takim(org=dict(db=-25.5, tiz=-3), orgp=dict(db=-23), insan=dict(db=-18.5), kemk=dict(db=-25), viyk=dict(db=-24), dav=dict(db=-17.5), konk=dict(db=-21), celk=dict(db=-22), solo=dict(db=-19)), 2.9, -15.5, .5, bit=3.6)
-def kaiju():
-    """Derin Çağrı: sol frigyen, 76. Yer sarsan adımlar, beşli bakır çağrıları, ağır ağır yükselen dağ"""
-    s = Eser(76, 27); A = ['Gm', 'Ab', 'Gm', 'Fm', 'Eb', 'Ab', 'D', 'D']; B = ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Ebm', 'D']
-    mA = 'G3:2 Ab3:1 G3:1 | C4:3 Ab3:1 | Bb3:1.5 Ab3:.5 G3:2 | F3:2 Ab3:2 | G3:2 Bb3:1 Eb4:1 | C4:2 Eb4:2 | D4:3 Eb4:1 | D4:2 F#4:2'; mB = 'Eb5:2 D5:1 C5:1 | C5:1.5 Eb5:.5 Ab5:2 | G5:2 F5:1 Eb5:1 | F5:4 | Eb5:2 G5:2 | Ab5:2 G5:1 F5:1 | Gb5:2 Eb5:2 | D5:2 F#5:2'; kB = 'G4:4 | Ab4:4 | Bb4:4 | D5:4 | G4:4 | C5:4 | Bb4:4 | A4:4'
-    def ag(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 34); s.nota('drb', 36, s.t(b), 1, 80 + g * 6); s.davul(s.t(b), 1.02 + g * .03, -7, 4, 'dev'); s.davul(s.t(b, 2), .82 + g * .05, -6, 4, 'dev'); dip(s, c, b, 72 + g * 7)
-            s.rit(['X...x...X...x.x.', 'X.x.x.x.X.x.x.xx', 'X.xxx.xxX.xxx.xx', 'XxxxXxxxXxxxXxxx'][g], b, lambda t, v: [s.nota(q, r + k, t, .2, (74 + g * 8) * v) for q, k in (('konk', 0 if r > 27 else 12), ('celk', 12), ('celk', 19))])
-            if g > 0: davul(s, b, ['', '......x.....x.x.', '..x...x.x.x..xxx', '..x.x.xxx.x.xXXX'][g], .82, 4, 3, 'dav2')
-            if g > 1: s.ost('viyk', [0, 1, 2, 3, 2, 1, 0, 1], c, b, 3, 74 + g * 6, .25, .9, 4); s.ost('kemk', [3, 2, 4, 3, 5, 4, 3, 2], c, b, 3, 70 + g * 6, .25, .9, 4)
-            if g > 2: [s.nota('trb', p, s.t(b), 3.8 * s.b, 92) for p in akor(c, 2 if kok(c, 2) > 41 else 3)]
-    def cagri(b, v): [s.ezgi(q, 'G2:3 -:1', b, o, v, 1, (7,)) for q, o in (('trb', 0), ('kor', 1))]; s.nota('tub', nt('G1'), s.t(b), 3 * s.b, v)
-    cagri(0, 96); vur(s, 0, 108, 31); s.tut('celt', 'Gm', 0, 2, 2, 58); s.tut('kont', 'G5', 0, 2, 1, 62); cagri(1, 78); s.davul(s.t(1), .9, -7, 4, 'dev'); s.davul(s.t(1, 2), .9, -7, 4, 'dev'); kabar(s, 2, nt('D3'), 1, 96)
-    vur(s, 2, 112, 31); ag(2, A, 1); s.ezgi('trb', mA, 2, 0, 106); s.ezgi('kor', mA, 2, 0, 104); s.ezgi('insan', mA, 2, 0, 78); kabar(s, 10, nt('D3'), 2, 108)
-    vur(s, 10, 120, 36); ag(10, B, 2); s.ezgi('kem', mB, 10, 0, 106); s.ezgi('kor', mB, 10, -1, 110); s.ezgi('trp', mB, 10, -1, 98); s.ezgi('insan', kB, 10, 0, 98, 1, (-12,)); kabar(s, 18, nt('D3'), 1, 108)
-    vur(s, 18, 122, 36); ag(18, B, 3); s.ezgi('kem', mB, 18, 0, 110, 1, (12,)); s.ezgi('kor', mB, 18, -1, 114, 1, (12,)); s.ezgi('trp', mB, 18, 0, 106); s.ezgi('insan', mB, 18, 0, 104, 1, (-12,)); s.ezgi('viy', kB, 18, 0, 96); kabar(s, 26, nt('D3'), 2, 114); karar(s, 26, 'Gm', 122)
-    k = takim(trb=dict(db=-19.5), tub=dict(db=-22), konk=dict(db=-21), celk=dict(db=-20.5), viyk=dict(db=-25), kemk=dict(db=-26)); k['dev'] = dict(db=-16, sal=.45, hp=38); return s.cal('boss_kaiju', k, 3, -15.5, .5, bit=4)
-def kral():
-    """Ruhsuz Kral: do minör, 126. Erkek korosunun kesik ilahisi, org ve kılıç gibi vuran yaylılar"""
-    s = Eser(126, 45); A = ['Cm', 'G', 'Ab', 'Ab', 'Fm', 'Fm', 'G', 'G']; B = ['Cm', 'Bb', 'Ab', 'G', 'Fm', 'Cm', 'Fm', 'G']
-    mA = 'C5:.5 C5:.5 C5:1 Eb5:.5 D5:.5 C5:1 | C5:.5 C5:.5 D5:1 B4:1 G4:1 | Ab4:.5 Ab4:.5 Ab4:1 C5:.5 Bb4:.5 Ab4:1 | Ab4:1 C5:1 Eb5:2 | F5:.5 F5:.5 F5:1 Ab5:.5 G5:.5 F5:1 | F5:1 Eb5:1 D5:1 C5:1 | D5:1 G5:1 F5:.5 Eb5:.5 D5:1 | B4:4'
-    mB = 'Eb5:3 D5:1 | D5:2 F5:2 | C5:2 Eb5:1 Ab5:1 | G5:4 | Ab5:2 G5:1 F5:1 | G5:2 Eb5:2 | F5:1 Eb5:1 D5:1 C5:1 | B4:2 D5:2'; kB = 'G4:4 | F4:4 | Eb4:4 | B4:4 | C5:4 | C5:4 | Ab4:4 | G4:4'
-    def dua(o, tx, v, ok=-1): s.ezgi('insan', tx, o, ok, v, .72); s.ezgi('kork', tx, o, ok, v * .86, .6); s.ezgi('trbk', tx, o, ok, v * .84, .6)
-    def kilic(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 38); a = akor(c, 3); dip(s, c, b, 64 + g * 8)
-            s.rit(['X.......X.......', 'X.x.xxx.X.x.xxx.', 'X.xxX.xxX.xxX.xx', 'XxxxXxxxXxxxXxxx'][g], b, lambda t, v: [s.nota('konk', r if r > 27 else r + 12, t, .2, (78 + g * 8) * v), s.nota('celk', r + 12, t, .2, (76 + g * 8) * v), s.nota('viyk', a[2], t, .2, (70 + g * 8) * v)])
-            if g > 1: s.ost('kemk', [3, 3, 5, 3, 4, 3, 5, 4, 3, 3, 5, 3, 6, 5, 4, 3], c, b, 3, 70 + g * 7, .25, .9, 4)
-            davul(s, b, [['X...............'] * 2, ['X.......X.......', 'X.......X...x.x.'], ['X.....x.X...x...', 'X.....x.X.x.x.xx'], ['X..x..x.X..x..x.', 'X..x..x.X.xxXxXX']][g][i % 2], .78 + g * .08)
-            if g > 1: davul(s, b, '....x.......x...' if i % 4 < 3 else '....x...x.x.XXXX', .92, 7, 3, 'dav2'); s.nota('tim', nt('C3') if c in ('Cm', 'Ab', 'Fm') else nt('G2'), s.t(b), 1, 96)
-            if g > 2: s.nota('orgp', r if r > 35 else r + 12, s.t(b), 3.9 * s.b, 80); [s.nota('org', p, s.t(b), 3.9 * s.b, 66) for p in akor(c, 4)]; [s.nota('trb', p, s.t(b), 3.7 * s.b, 86) for p in akor(c, 2 if kok(c, 2) > 41 else 3)]
-    s.nota('orgp', nt('C2'), 0, 7.8 * s.b, 82); [s.nota('org', nt(p), 0, 7.8 * s.b, 60) for p in ('C4', 'Eb4', 'G4')]; vur(s, 0, 104, 36); s.ezgi('cel', 'C3:1.5 D3:.5 Eb3:2 | D3:2 B2:2', 0, 0, 84); kabar(s, 2, nt('G2'), 1, 96)
-    kilic(2, A, 1); dua(2, mA, 100); kabar(s, 10, nt('G2'), 1, 100); vur(s, 10, 112, 36); kilic(10, A, 2); dua(10, mA, 108); s.ezgi('kem', mA, 10, 0, 90, .9); s.ezgi('trpk', mA, 10, 0, 92); kabar(s, 18, nt('G2'), 2, 108)
-    vur(s, 18, 118, 36); kilic(18, B, 3); s.ezgi('kem', mB, 18, 0, 106); s.ezgi('kor', mB, 18, -1, 110); s.ezgi('insan2', mB, 18, 0, 98); s.ezgi('viy', kB, 18, 0, 90)
-    for i, c in enumerate(['Ab', 'Eb', 'Fm', 'Cm', 'Ab', 'Fm', 'G', 'G']): yatak(s, c, 26 + i, 52 + i * 4); dip(s, c, 26 + i, 60 + i * 3); davul(s, 26 + i, 'X...............' if i < 4 else 'X.......X.......' if i < 6 else 'X...X...X.X.XXXX', .66 + i * .05)
-    s.ezgi('solo', 'C5:3 Eb5:1 | G5:2 Bb4:2 | Ab4:2 C5:1 F5:1 | Eb5:4 | C5:2 Ab5:2 | F5:2 C5:2 | D5:4 | G5:4', 26, 0, 92); s.ezgi('insano', 'Ab3:4 | G3:4 | Ab3:4 | G3:4 | Eb4:4 | F4:4 | D4:4 | B3:4', 26, 0, 70); kabar(s, 34, nt('G2'), 2, 112)
-    vur(s, 34, 122, 36); kilic(34, B, 3); s.ezgi('kem', mB, 34, 0, 110, 1, (12,)); s.ezgi('trp', mB, 34, 0, 106); s.ezgi('kor', mB, 34, -1, 114, 1, (12,)); s.ezgi('insan2', mB, 34, 0, 106, 1, (-12,)); s.ezgi('viy', kB, 34, 0, 94)
-    kilic(42, ['Ab', 'G'], 2); dua(42, 'Ab4:.5 Ab4:.5 Ab4:1 C5:.5 Bb4:.5 Ab4:1 | G4:1 B4:1 D5:1 G5:1', 110); kabar(s, 44, nt('G2'), 1, 112); karar(s, 44, 'Cm', 122)
-    return s.cal('boss_kral', takim(insan=dict(db=-18), insan2=dict(db=-19.5), org=dict(db=-26, tiz=-3), orgp=dict(db=-23.5), konk=dict(db=-21), celk=dict(db=-21), viyk=dict(db=-24), kemk=dict(db=-25.5), kork=dict(db=-23.5), trbk=dict(db=-22.5), dav=dict(db=-17.5)), 3, -15.5, .5, bit=3.8)
-def agac():
-    """Kadim Kök: re dor 12/8. Tahta marimba, fagot ve alçak davullarla orman ayini; ağır korno ezgisi"""
-    s = Eser(306, 35, 12); A = ['Dm', 'C', 'Dm', 'G', 'Bb', 'C', 'Am', 'Am']; B = ['F', 'C', 'Gm', 'Dm', 'Bb', 'F', 'Gm', 'A']
-    mA = 'D4:6 F4:3 G4:3 | E4:6 C4:6 | D4:3 F4:3 A4:6 | B4:6 G4:6 | Bb4:6 A4:3 F4:3 | G4:6 E4:6 | A4:9 G4:3 | E4:12'; mB = 'C5:6 A4:3 F4:3 | G4:6 C5:6 | D5:6 Bb4:3 G4:3 | A4:12 | D5:6 F5:6 | C5:6 A4:6 | Bb4:6 D5:6 | C#5:6 E5:6'; kB = 'A4:12 | E4:12 | G4:12 | F4:12 | F4:12 | A4:12 | G4:12 | A4:12'
-    def ayin(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 40); s.ost('mar', [0, 2, 3, 2, 4, 3, 0, 2, 3, 5, 4, 2], c, b, 3, 78 + g * 5, 1, 1.2, 3); s.ost('fagk', [0, None, 0, 2, None, 0, 0, None, 0, 1, None, 2], c, b, 2, 80 + g * 4, 1, .7, 3); dip(s, c, b, 64 + g * 8)
-            davul(s, b, ['X.....x.....', 'X..x.xx.x.x.', 'X.xx.xX.xx.x', 'X.xxxxX.xXxX'][g], .76 + g * .08, -2, 4, 'dav', 1); davul(s, b, ['..o..o..o..o', '..xo.x..xo.x', 'o.xo.xo.xoxx', 'oxxoxxoxxXXX'][g], .74 + g * .06, 10, 2, 'dav2', 1)
-            s.rit('x.oo.xx.oo.x', b, lambda t, v: s.per(76 if i % 2 else 77, t, 54 * v, 'per2'), 1)
-            if g > 0: s.ost('celk', [0, 0, 1, 0, 0, 2, 0, 0, 1, 3, 2, 1], c, b, 2, 68 + g * 8, 1, .7, 3)
-            if g > 1: s.ost('viyk', [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 4, 3], c, b, 3, 66 + g * 8, 1, .7, 3); s.nota('tim', nt('D3') if c in ('Dm', 'Bb', 'F', 'Gm') else nt('A2'), s.t(b), 1.4, 92)
-            if g > 2: [s.nota('trb', p, s.t(b), 11.4 * s.b, 86) for p in akor(c, 2 if kok(c, 2) > 41 else 3)]
-    ayin(0, ['Dm', 'Dm'], 0); s.ezgi('kav', 'A4:3 D5:6 C5:3 | A4:12', 0, 0, 80); ayin(2, A, 0); s.ezgi('fag', mA, 2, -1, 92); s.ezgi('cel', mA, 2, -1, 80); s.ezgi('insano', 'D4:12 | C4:12 | D4:12 | D4:12 | D4:12 | C4:12 | C4:12 | A3:12', 2, 0, 58); kabar(s, 10, nt('A2'), 1, 100)
-    vur(s, 10, 110, 38); ayin(10, A, 2); s.ezgi('kor', mA, 10, 0, 106, 1, (-12,)); s.ezgi('insan', mA, 10, 0, 92); s.ezgi('viy', mA, 10, 0, 84); kabar(s, 18, nt('A2'), 1, 106)
-    vur(s, 18, 116, 41); ayin(18, B, 3); s.ezgi('kem', mB, 18, 0, 106); s.ezgi('kor', mB, 18, 0, 110); s.ezgi('trp', kB, 18, 0, 84); s.ezgi('insan', mB, 18, 0, 98, 1, (-12,))
-    for i, c in enumerate(['Bb', 'C', 'Am', 'A']): yatak(s, c, 26 + i, 56 + i * 6); dip(s, c, 26 + i, 62 + i * 5); davul(s, 26 + i, 'X.....x.....' if i < 3 else 'X.x.x.xxXXXX', .66 + i * .08, -2, 4, 'dav', 1)
-    s.ezgi('kav', 'F5:6 D5:3 F5:3 | G5:6 E5:6 | C5:6 A4:3 C5:3 | C#5:12', 26, 0, 90); s.ezgi('kor', 'D4:12 | E4:12 | E4:12 | E4:6 G4:6', 26, 0, 78); kabar(s, 30, nt('A2'), 1, 112)
-    vur(s, 30, 120, 41); ayin(30, B[:3] + ['A'], 3); s.ezgi('kem', 'C5:6 A4:3 F4:3 | G4:6 C5:6 | D5:6 Bb4:3 G4:3 | A4:6 C#5:6', 30, 0, 110, 1, (12,)); s.ezgi('kor trp', 'C5:6 A4:3 F4:3 | G4:6 C5:6 | D5:6 Bb4:3 G4:3 | A4:6 C#5:6', 30, 0, 110); s.ezgi('insan', 'C5:6 A4:3 F4:3 | G4:6 C5:6 | D5:6 Bb4:3 G4:3 | A4:6 C#5:6', 30, 0, 104, 1, (-12,)); kabar(s, 34, nt('A2'), 1, 112); karar(s, 34, 'Dm', 120)
-    return s.cal('boss_agac', takim(mar=dict(db=-21.5), fagk=dict(db=-22, sal=.4, pan=.25), fag=dict(db=-20), dav=dict(db=-16.5), dav2=dict(db=-21), per2=dict(db=-31), celk=dict(db=-22.5), viyk=dict(db=-25), kav=dict(db=-20.5)), 2.8, -15.5, .5, bit=4)
-def anka():
-    """Küllerin Şarkısı: mi hicaz, 138. Düyek davulu, ateşli solo keman ve borazan; doruğu koroyla yükselir"""
-    s = Eser(138, 49); A = ['E', 'F', 'E', 'F', 'Am', 'Dm', 'F', 'E']; B = ['Am', 'G', 'F', 'E', 'Am', 'Dm', 'F', 'E']
-    mA = 'E5:1.5 F5:.5 G#5:1 F5:.5 E5:.5 | F5:2 A5:1 G#5:.5 F5:.5 | E5:1.5 F5:.5 E5:.5 D5:.5 C5:.5 B4:.5 | C5:2 A4:2 | A4:1 C5:1 E5:1.5 D5:.5 | F5:1 E5:.5 D5:.5 A5:2 | A5:1 G#5:.5 F5:.5 E5:.5 F5:.5 D5:1 | E5:4'
-    mB = 'A5:3 E5:1 | G5:2 B5:1 A5:.5 G5:.5 | F5:1.5 G5:.5 A5:2 | G#5:4 | C6:2 B5:1 A5:1 | A5:1 F5:1 D5:2 | F5:1 E5:.5 F5:.5 A5:1 F5:1 | G#5:2 E5:2'; kB = 'C5:4 | B4:4 | A4:4 | B4:4 | E5:4 | D5:4 | C5:4 | B4:4'
-    def duyek(o, ak, g):
-        for i, c in enumerate(ak):
-            b = o + i; r = alcak(c, 40); davul(s, b, 'X.......X.......' if i % 4 < 3 or g < 1 else 'X.......X.x.XxXX', .8 + g * .08, 0, 3); davul(s, b, ['..x...x.....x...', '..x...x.o...x.o.', '..x.o.x.o.o.x.oo', 'o.x.oox.o.xox.xx'][g], .82 + g * .06, 10, 2, 'dav2'); dip(s, c, b, 64 + g * 7)
-            s.rit('o.X.o.X.o.o.X.oo', b, lambda t, v: s.per(64 if g < 2 else 63, t, 60 * v, 'per2')); s.ost('celk', [0, None, 0, 2, 0, None, 1, 2], c, b, 2, 78 + g * 7, .5, .8, 4); s.ost('konk', [0, None, None, 0, 0, None, None, None], c, b, 1 if kok(c, 1) > 27 else 2, 80 + g * 6, .5, .8, 4)
-            if g > 0: s.ost('git', [0, 2, 3, 2, 4, 3, 2, 3] if i % 2 == 0 else [3, 4, 5, 4, 3, 2, 3, 2], c, b, 3, 80 + g * 4, .5, 1.1, 4)
-            if g > 1: s.ost('viyk', [0, 1, 0, 2, 0, 1, 0, 3], c, b, 3, 70 + g * 7, .25, .9, 4); s.nota('tim', nt('E3') if c in ('E', 'Am') else nt('A2') if c in ('F', 'Dm') else nt('G2'), s.t(b), 1, 94)
-            if g > 2: s.ost('kemk', [3, 4, 5, 4, 6, 5, 4, 3], c, b, 3, 88, .25, .9, 4); [s.nota('trb', p, s.t(b), 3.7 * s.b, 86) for p in akor(c, 2 if kok(c, 2) > 43 else 3)]
-    duyek(0, ['E', 'F', 'E', 'E'], 0); s.ezgi('ney', 'B4:2 C5:1 D5:1 | C5:4 | G#4:2 A4:1 B4:1 | E4:4', 0, 0, 86); duyek(4, A, 1); s.ezgi('solo', mA, 4, 0, 96); s.ezgi('cel', mA, 4, -1, 74); kabar(s, 12, nt('E3'), 1, 100)
-    vur(s, 12, 110, 40); duyek(12, A, 2); s.ezgi('trp', mA, 12, 0, 100); s.ezgi('kem', mA, 12, 0, 96); s.ezgi('kor', mA, 12, -1, 98); kabar(s, 20, nt('E3'), 2, 108)
-    vur(s, 20, 118, 33); duyek(20, B, 3); s.ezgi('kem', mB, 20, 0, 108); s.ezgi('kor', mB, 20, -1, 110); s.ezgi('insan', mB, 20, -1, 100); s.ezgi('trp', kB, 20, 0, 92)
-    for i, c in enumerate(['Am', 'Am', 'F', 'F', 'Dm', 'Dm', 'E', 'E']): yatak(s, c, 28 + i, 52 + i * 4); dip(s, c, 28 + i, 60 + i * 3); davul(s, 28 + i, 'X.....o.........' if i < 4 else 'X.......X.......' if i < 6 else 'X...X...X.X.XXXX', .62 + i * .05); i < 6 and s.ost('git', [0, 2, 3, 4, 5, 4, 3, 2], c, 28 + i, 3, 78, .5, 2.2, 4)
-    s.ezgi('ney', 'E5:3 D5:1 | C5:2 A4:2 | A4:2 C5:1 F5:1 | E5:4 | F5:3 E5:1 | D5:2 A5:2 | G#5:4 | B5:4', 28, 0, 92); s.ezgi('insano', 'E4:4 | E4:4 | F4:4 | C4:4 | D4:4 | F4:4 | E4:4 | G#4:4', 28, 0, 66); kabar(s, 36, nt('E3'), 2, 112)
-    vur(s, 36, 122, 33); duyek(36, B, 3); s.ezgi('kem', mB, 36, 0, 112, 1, (-12,)); s.ezgi('trp', mB, 36, -1, 108); s.ezgi('kor', mB, 36, -1, 114); s.ezgi('insan', mB, 36, -1, 106, 1, (12,)); s.ezgi('solo2', kay(mB, 0), 36, 0, 96)
-    vur(s, 44, 112, 41); duyek(44, ['F', 'E', 'F', 'E'], 3); s.ezgi('kem trp', 'F5:1.5 E5:.5 F5:1 A5:1 | G#5:4 | A5:1 G#5:.5 F5:.5 E5:.5 F5:.5 D5:1 | E5:4', 44, 0, 106); s.ezgi('kor', 'F4:1.5 E4:.5 F4:1 A4:1 | G#4:4 | A4:1 G#4:.5 F4:.5 E4:.5 F4:.5 D4:1 | E4:4', 44, 0, 108); kabar(s, 48, nt('E3'), 1, 112); karar(s, 48, 'Am', 120)
-    return s.cal('boss_anka', takim(solo=dict(db=-18.5), git=dict(db=-23.5), per2=dict(db=-28), dav=dict(db=-17), dav2=dict(db=-20.5), celk=dict(db=-21.5), konk=dict(db=-21.5), viyk=dict(db=-26), kemk=dict(db=-26), ney=dict(db=-20)), 2.5, -15.5, .46, bit=3.6)
-def afet():
-    """Kara Huni: hortum ve büyük fırtınalar. Yarım seslerle tırmanan alçak yaylılar, nabız gibi atan davul, kopan bakırlar"""
-    s = Eser(108, 33); A = ['Cm', 'Cm', 'Db', 'Db', 'Cm', 'Gb', 'Db', 'G']; g0 = 'C3:.5 C3:.5 Db3:.5 C3:.5 C3:.5 Eb3:.5 Db3:.5 C3:.5'
-    def don(o, n, g, k=0):
-        for i in range(n):
-            b = o + i; c = A[i % 8]; s.ezgi('celk', kay(g0, k + (0 if i % 4 < 2 else 1)), b, 0, 74 + g * 9, .8); s.ezgi('viyk', kay('G3:.25 Ab3:.25 G3:.25 C4:.25 ' * 4, k + (0 if i % 4 < 2 else 1)), b, 0, 62 + g * 9, .9); g > 0 and s.ezgi('konk', kay(g0, k + (0 if i % 4 < 2 else 1)), b, -1, 74 + g * 8, .8)
-            davul(s, b, ['X..x............', 'X..x....X..x....', 'X..x..x.X..x..x.', 'X..x..xxX..x.xXX'][g], .78 + g * .09, -3, 4); s.nota('alt', 36 + k + (0 if i % 4 < 2 else 1), s.t(b), 3.8 * s.b, 80)
-            if g > 1: s.ost('kemk', [3, 4, 5, 6, 5, 4, 3, 2], c, b, 3, 70 + g * 7, .25, .9, 4); davul(s, b, '....o.xo....o.xx', .86, 8, 2, 'dav2')
-            if g > 1 and i % 2 == 0: [s.nota(q, p, s.t(b), 7 * s.b, 82 + g * 7) for q, o2 in (('trb', 2), ('kor', 3)) for p in akor(c, o2)]
-    def tirman(b, n, v):  # hortumun uğultusu gibi yükselen titrek yaylılar
-        for i in range(n * 2): p = 55 + i; [s.nota(q, p + h, s.t(b, i * 2), 2.1 * s.b, v + i * 3) for q, h in (('viyt', 0), ('kemt', 12), ('viyt', 6))]
-    s.tut('kont', 'C5', 0, 4, 1, 62); s.tut('celt', 'Cm', 0, 4, 2, 54); don(0, 4, 0); s.ezgi('insano', 'G4:4 | Ab4:4 | G4:4 | F#4:4', 0, 0, 60); don(4, 8, 1); s.ezgi('kor', 'C4:3 Db4:1 | C4:4 | Db4:3 Eb4:1 | Ab3:4 | C4:3 Eb4:1 | Gb4:4 | F4:2 Ab4:2 | G4:4', 4, 0, 96); s.ezgi('trb', 'C4:3 Db4:1 | C4:4 | Db4:3 Eb4:1 | Ab3:4 | C4:3 Eb4:1 | Gb4:4 | F4:2 Ab4:2 | G4:4', 4, -1, 92); tirman(8, 4, 52); kabar(s, 12, nt('G2'), 2, 108)
-    m = 'Eb5:3 D5:1 | C5:2 G5:2 | F5:3 Eb5:1 | Db5:2 Ab5:2 | G5:3 Eb5:1 | Gb5:2 Bb5:2 | Ab5:2 F5:2 | G5:2 B5:2'; vur(s, 12, 118, 36); don(12, 8, 3); s.ezgi('kem', m, 12, 0, 106); s.ezgi('insan', m, 12, -1, 104, 1, (-12,)); s.ezgi('trp', m, 12, -1, 98)
-    vur(s, 20, 104, 36); don(20, 4, 1); tirman(20, 4, 56); s.ezgi('insano', 'C5:4 | Db5:4 | D5:4 | Eb5:4', 20, 0, 80); kabar(s, 24, nt('G2'), 2, 112); vur(s, 24, 122, 36); don(24, 8, 3); s.ezgi('kem', m, 24, 0, 110, 1, (12,)); s.ezgi('kor', m, 24, -1, 112); s.ezgi('insan', m, 24, 0, 106, 1, (-12,)); s.ezgi('trp', m, 24, -1, 104); kabar(s, 32, nt('G2'), 2, 114); karar(s, 32, 'Cm', 122)
-    return s.cal('afet', takim(celk=dict(db=-20), viyk=dict(db=-23), konk=dict(db=-21), viyt=dict(db=-25), kemt=dict(db=-26), dav=dict(db=-16.5), insan=dict(db=-18.5)), 2.8, -16, .5, bit=3.6)
+    """Ocak Başı: fa majör, üç vuruşlu. Gitar, kaval, keman ve ılık yaylılarla yuva sıcaklığı"""
+    s = eser(112, 48, 3); A = ['F', 'C', 'Dm', 'Bb', 'F', 'Gm', 'C', 'F']; B = ['Dm', 'Am', 'Bb', 'F', 'Gm', 'Dm', 'Bb', 'C']
+    mA = 'A4:1.5 Bb4:.5 C5:1 | G4:2 C5:1 | D5:1.5 C5:.5 A4:1 | Bb4:2 D5:1 | C5:1 A4:1 F4:1 | G4:1.5 A4:.5 Bb4:1 | A4:1 G4:1 E4:1 | F4:3'
+    mB = 'F5:1.5 E5:.5 D5:1 | E5:2 C5:1 | D5:1.5 C5:.5 Bb4:1 | C5:2 A4:1 | Bb4:1 D5:1 G5:1 | F5:1.5 E5:.5 D5:1 | D5:1 C5:1 Bb4:1 | C5:2 G4:1'
+    G = [0, 2, 3, 4, 3, 2]; R = dict(adim=.5, vurg=6, alt=0, git=[G, G, [0, 3, 2, 4, 3, 5], G, G], piz=[None, None, [None, None, 1, None, 2, None], [None, None, 1, 2, 2, 1], [None, None, 1, 2, 2, 1]], cpz=[None, [0, None, None, None, None, None], [0, None, 2, None, 2, None], [0, None, 2, None, 3, None], [0, None, 2, None, 3, None]], bas=['-', '-', 'z', 'z', 'z'], dum=[None, None, 'X.......x...', 'X.....x.x...', 'X.....x.x.x.'], tek=[None, None, None, '....x.....x.', '....x...x.x.'])
+    zemin(s, 0, A[:3] + ['C'], 0, R); s.nota('celp', nt('F2'), 0, 11 * s.b, 40)
+    zemin(s, 4, A, 1, R); yatak(s, 4, A, 40, False); soyle(s, mA, 4, {'kav': (0, 80)})
+    zemin(s, 12, A, 2, R); yatak(s, 12, A, 46); soyle(s, mA, 12, {'solo': (0, 84)}); soyle(s, 'C5:3 | E5:3 | F5:3 | F5:3 | A5:3 | G5:3 | E5:3 | C5:3', 12, {'flt': (0, 58)})
+    zemin(s, 20, B, 3, R); yatak(s, 20, B, 52); soyle(s, mB, 20, {'kem': (0, 82), 'obo': (0, 66)}); orta(s, 20, B, 'kor', 62, 53, 65); orta(s, 20, B, 'cel', 64, 45, 57)
+    zemin(s, 28, A, 3, R); yatak(s, 28, A, 54); soyle(s, mA, 28, {'kem': (1, 78), 'flt': (1, 66), 'kor': (0, 70)}); uyum(s, mA, 28, A, {'kla': (0, 64)}); orta(s, 28, A, 'insano', 52, 60, 72)
+    zemin(s, 36, B, 1, R); yatak(s, 36, B, 42, False); soyle(s, mB, 36, {'kla': (-1, 74)}); orta(s, 40, B[4:], 'flt', 54, 72, 84)
+    zemin(s, 44, ['F', 'Bb', 'C'], 0, R); soyle(s, 'A4:1.5 Bb4:.5 C5:1 | D5:2 C5:1 | G4:2 E4:1 | F4:3', 44, {'kav': (0, 66)}); [s.nota(c, p, s.t(47), 2.8 * s.b, 48) for c, p in (('git', 41), ('git', 53), ('git', 57), ('git', 60), ('viyp', 53), ('viyp', 57), ('celp', 41))]
+    return s.cal('ocak', kanal(git=dict(db=-21), kav=dict(db=-20.5), solo=dict(db=-20), dum=dict(db=-27), tek=dict(db=-37)), 1.9, -18.5, .42, '128k', bit=4)
+
+def day():
+    """Ufuk Yolu: re majör, 100. Köz motifinin güneşli hâli; yürüyen yaylılar üstünde kornolar"""
+    s = eser(100, 36); A = ['D', 'C', 'G', 'D', 'Bm', 'G', 'Em', 'A']; B = ['G', 'D', 'Em', 'Bm', 'G', 'D', 'C', 'A']
+    mA = 'D4:1.5 E4:.5 F#4:1 A4:1 | G4:1.5 A4:.5 G4:1 E4:1 | D4:1 G4:1 B4:1.5 A4:.5 | A4:3 F#4:1 | B4:1.5 C#5:.5 D5:1 B4:1 | G4:1 B4:1 D5:2 | E5:1.5 D5:.5 B4:1 G4:1 | A4:4'
+    mB = 'B4:2 D5:2 | F#5:1.5 E5:.5 D5:1 A4:1 | G5:2 F#5:1 E5:1 | D5:3 B4:1 | B4:1 D5:1 G5:1 F#5:.5 E5:.5 | F#5:2 D5:1 A4:1 | E5:1.5 D5:.5 C5:1 E5:1 | C#5:2 E5:2'
+    R = dict(adim=.5, vurg=4, piz=[[0, None, 2, None, 1, None, 2, None], [0, 2, 1, 2, 3, 2, 1, 2], [0, 2, 1, 2, 3, 2, 1, 2], None, None], cpz=[None, [0, None, None, 2, 0, None, 2, None], [0, None, None, 2, 0, None, 2, None], None, None], cel=[None, None, None, [0, 2, 0, 2, 3, 2, 0, 2], [0, 2, 0, 2, 3, 2, 0, 2]], viy=[None, None, None, [2, 1, 3, 1, 2, 1, 3, 2], [2, 1, 3, 1, 2, 1, 3, 2]], kem=[None, None, [2, None, 3, None, 2, None, 4, 3], [3, 2, 4, 2, 3, 2, 5, 4], [3, 2, 4, 2, 3, 2, 5, 4]], bas=['-', 'z', 'u', 'u', 'u'], dav=[None, None, 'X...............', 'X.......x.......', 'X.......x.......'], tko=[None, None, 'x.....x...x.....', 'X..x..x.x..x..x.', 'X..x..x.x..x..x.'], tki=[None, None, None, '....x.......x.x.', '....x.......x.x.'], dolgu=('X..x..x.x.x.x.xx', '....x....x..x.xx'))
+    ks = ['D', 'G', 'D', 'A']; zemin(s, 0, ks, 0, R); yatak(s, 0, ks, 44); soyle(s, 'A5:2 F#5:1 D5:1 | E5:1 D5:1 B4:2 | A5:2 F#5:2 | E5:4', 0, {'flt': (0, 64)})
+    zemin(s, 4, A, 1, R); yatak(s, 4, A, 48); soyle(s, mA, 4, {'kor': (0, 82)}); orta(s, 4, A, 'fag', 58, 45, 57)
+    zemin(s, 12, A, 2, R); yatak(s, 12, A, 52); soyle(s, mA, 12, {'kem': (1, 84), 'viy': (0, 72)}); orta(s, 12, A, 'kor', 66, 50, 64); soyle(s, '-:2 A5:1 F#5:1 | G5:4 | -:2 D5:1 G5:1 | F#5:4 | -:2 F#5:1 D5:1 | B5:4 | G5:2 E5:2 | E5:4', 12, {'flt': (0, 58)}); yuksel(s, 20, 'A', .5, 74)
+    darbe(s, 20, 74); zemin(s, 20, B, 3, R); yatak(s, 20, B, 56); soyle(s, mB, 20, {'kem': (0, 92), 'trp': (0, 72), 'kor': (-1, 88)}); soyle(s, mB, 20, {'kem': (1, 70)}); uyum(s, mB, 20, B, {'viy': (0, 76)}); koro(s, 24, B[4:], 58); orta(s, 20, B, 'trb', 64, 45, 57)
+    zemin(s, 28, A[:4], 1, R); yatak(s, 28, A[:4], 46); soyle(s, ' '.join(mA.split('|')[:4]), 28, {'obo': (0, 78)}); zemin(s, 32, ['Bm', 'G', 'A'], 0, R); yatak(s, 32, ['Bm', 'G', 'A', 'D'], 44); soyle(s, 'D5:1.5 C#5:.5 B4:2 | B4:1 D5:1 G5:2 | F#5:2 E5:2 | D5:4', 32, {'flt': (0, 66), 'kla': (-1, 60)}); s.nota('kon', nt('D2'), s.t(35), 4 * s.b, 58)
+    return s.cal('day', kanal(kor=dict(db=-20), dav=dict(db=-24), tko=dict(db=-25), drb=dict(db=-27), trp=dict(db=-25)), 2.4, -18.5, .5, '128k', bit=4)
+
 def night():
-    """Gece: la minör ninni; klarnet, arp, uzak yaylar"""
-    s = Eser(66, 24); A = ['Am', 'F', 'Dm', 'E', 'Am', 'C', 'F', 'G']; m = 'E4:3 C4:1 | D4:2 F4:2 | E4:1.5 D4:.5 C4:2 | B3:4 | A3:2 E4:2 | G4:1.5 F4:.5 E4:2 | F4:2 D4:1 C4:1 | B3:4'
-    for i in range(24):
-        c = A[i % 8]; YAY(s, c, i, 46 + (i > 15) * 6); s.ost('arp', [0, 2, 4, 3] if i < 8 else [0, 2, 3, 4, 5, 4, 3, 2], c, i, 3, 54, 1 if i < 8 else .5, 3); s.nota('kon', kok(c, 2) - (12 if kok(c, 2) > 43 else 0), s.t(i), s.v * s.b, 54); s.nota('cln', akor(c, 5)[i % 3], s.t(i, 1.5), 2, 46)
-    s.ezgi('kla', m, 8, 0, 72, .98); s.ezgi('cel', m, 16, 0, 72); s.ezgi('flt', m, 16, 1, 50, .98); [s.tut('insano', A[i], 16 + i, 1, 4, 44) for i in range(8)]
-    return s.cal('night', {'kemp': dict(db=-29, sal=.7), 'viyp': dict(db=-31, sal=.7, pan=.15), 'celp': dict(db=-29, sal=.6, pan=.25), 'arp': dict(db=-23, sal=.65, pan=-.3), 'kon': dict(db=-29, sal=.4, pan=.15), 'cln': dict(db=-34, sal=.8, pan=.35), 'kla': dict(db=-21, sal=.6), 'cel': dict(db=-21, sal=.55, pan=.15), 'flt': dict(db=-28, sal=.7, pan=-.2), 'insano': dict(db=-31, sal=.8)}, 3.4, -20, .6, '128k')
+    """Yıldız Külü: la minör, 63. Yatakta yaylılar ve uzak koro; klarinet, sonra keman söyler"""
+    s = eser(63, 22); A = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E']; B = ['F', 'G', 'Em', 'Am', 'F', 'C', 'Dm', 'E']
+    mA = 'E4:3 D4:.5 C4:.5 | A3:2 C4:2 | E4:2 G4:1.5 F4:.5 | D4:4 | E4:1.5 A4:.5 C5:2 | A4:2 F4:1 G4:1 | F4:2 D4:1 F4:1 | E4:3 G#4:1'
+    mB = 'A4:2 C5:1 A4:1 | B4:3 G4:1 | G4:1 B4:1 E5:2 | C5:3 B4:.5 A4:.5 | A4:1 C5:1 F5:2 | E5:2 C5:1 G4:1 | F5:1 E5:1 D5:1 A4:1 | B4:3 G#4:1'
+    R = dict(adim=.5, alt=0, cpz=[[0, None, 2, None, 3, None, 2, None], [0, None, 2, 3, 4, None, 3, None], [0, 2, 3, 4, 5, 4, 3, 2], None, None], dav=[None, 'o...............', 'o.......o.......', None, None])
+    ks = ['Am', 'F']; zemin(s, 0, ks, 0, R); yatak(s, 0, ks, 42); koro(s, 0, ks, 36, 'insano')
+    zemin(s, 2, A, 1, R); yatak(s, 2, A, 46); soyle(s, mA, 2, {'kla': (0, 76)}); koro(s, 6, A[4:], 42, 'insano')
+    zemin(s, 10, B, 2, R); yatak(s, 10, B, 52); soyle(s, mB, 10, {'solo': (0, 82)}); orta(s, 10, B, 'cel', 64, 45, 60); koro(s, 10, B, 48, 'insano'); soyle(s, mB, 14 - 4, {'kemp': (1, 52)})
+    ks = ['Am', 'F', 'Dm', 'Am']; zemin(s, 18, ks[:3], 0, R); yatak(s, 18, ks, 44); soyle(s, 'E4:3 D4:.5 C4:.5 | A3:2 C4:2 | D4:2 F4:1 E4:1 | A3:4', 18, {'cel': (0, 72)}); koro(s, 18, ks, 40, 'insano'); s.nota('kon', nt('A1'), s.t(21), 4 * s.b, 54)
+    return s.cal('night', kanal(kla=dict(db=-20.5), celz=dict(db=-25, sal=.6), dav=dict(db=-29, sal=.7), solo=dict(db=-19.5), cel=dict(db=-21), insano=dict(db=-26)), 3.6, -19.5, .62, '128k', bit=5)
+
 def desert():
-    """Çöl: re hicaz; obua, pizzicato, el davulları"""
-    s = Eser(96, 36); m = 'A4:1.5 Bb4:.25 A4:.25 G4:1 F#4:1 | G4:.5 F#4:.5 Eb4:.5 F#4:.5 D4:2 | F#4:1 G4:.5 A4:.5 Bb4:1 A4:.5 G4:.5 | A4:4 | D5:1.5 C5:.25 Bb4:.25 C5:1 A4:1 | Bb4:.5 A4:.5 G4:.5 F#4:.5 G4:2 | F#4:.5 G4:.5 F#4:.5 Eb4:.5 F#4:1 Eb4:1 | D4:4'
-    r1 = 'D3:.5 D3:.25 Eb3:.25 F#3:.5 Eb3:.5 D3:.5 D3:.5 A3:1'
-    for i in range(36):
-        c = ['D', 'D', 'Gm', 'D', 'D', 'Cm', 'Eb', 'D'][i % 8]; r = kok(c, 2); s.nota('konz', r if r < 45 else r - 12, s.t(i), 1.5, 76); s.ezgi('celz', r1 if c == 'D' else ' '.join(f'{x}:{d}' for x, d in zip({'Gm': ['G2', 'G2', 'A2', 'Bb2', 'A2', 'G2', 'G2', 'D3'], 'Cm': ['C3', 'C3', 'D3', 'Eb3', 'D3', 'C3', 'C3', 'G3'], 'Eb': ['Eb3', 'Eb3', 'F3', 'G3', 'F3', 'Eb3', 'Eb3', 'Bb3']}[c], (.5, .25, .25, .5, .5, .5, .5, 1))), i, 0, 72)
-        s.rit('X..x.xo.X..x.x.x' if i > 3 else 'X.......X.......', i, lambda t, v: s.per(65, t, 78 * v, 'per2')); (i > 3 and s.rit('..o...o...o.x.oo', i, lambda t, v: s.per(61, t, 70 * v, 'per2'))); (i > 11 and s.rit('....x.......x.x.', i, lambda t, v: s.per(54, t, 50 * v, 'tef'))); (i > 11 and s.tut('viyt', c[0] + ('b' if 'b' in c else '') + '5', i, 1, 3, 48)); (i > 19 and i < 28 and s.ost('viyz', [0, 2, 1, 2, 3, 2, 1, 2], c, i, 3, 60, .5))
-    s.ezgi('obo', m, 4, 0, 84, .98); s.ezgi('solo', m, 12, 0, 84); s.ezgi('kla', m, 20, 0, 76, .98); s.ezgi('cel', m, 20, -1, 62); s.ezgi('kem', m, 28, 1, 76); s.ezgi('obo', m, 28, 0, 72, .98)
-    return s.cal('desert', {'konz': dict(db=-23, sal=.3), 'celz': dict(db=-22, sal=.4, pan=.25), 'per2': dict(db=-25, sal=.4, pan=-.15), 'tef': dict(db=-42, sal=.4, pan=.3, tiz=-6), 'viyt': dict(db=-31, sal=.6), 'viyz': dict(db=-28, sal=.5, pan=-.3), 'obo': dict(db=-20.5, sal=.55), 'solo': dict(db=-21.5, sal=.6, pan=-.1), 'kla': dict(db=-23, sal=.5, pan=.1), 'cel': dict(db=-27, sal=.5, pan=.25), 'kem': dict(db=-23, sal=.6, pan=-.2)}, 2.2, -18.5, .5, '128k')
+    """Kızıl Kum: mi hicaz, 96. Ney ve obua, el davulu, gitar bordunu"""
+    s = eser(96, 34); A = ['E', 'E', 'F', 'E', 'Am', 'Dm', 'F', 'E']; B = ['Am', 'G', 'F', 'E', 'Am', 'G', 'F', 'E']
+    mA = 'B4:1 C5:.5 B4:.5 A4:.5 G#4:.5 A4:1 | B4:3 -:1 | C5:1 D5:.5 C5:.5 B4:.5 A4:.5 C5:1 | B4:2.5 A4:.5 G#4:1 | A4:1 B4:.5 C5:.5 E5:2 | F5:1 E5:.5 D5:.5 C5:1 D5:1 | C5:1 B4:.5 C5:.5 A4:1 F4:1 | G#4:1 F4:.5 G#4:.5 E4:2'
+    mB = 'E5:2 D5:.5 C5:.5 B4:1 | D5:2 C5:.5 B4:.5 G4:1 | C5:2 B4:.5 A4:.5 F4:1 | B4:1.5 C5:.5 B4:1 G#4:1 | A4:.5 B4:.5 C5:1 E5:1 A5:1 | G5:1.5 F5:.5 D5:2 | F5:1 E5:.5 D5:.5 C5:1 A4:1 | G#4:.5 A4:.5 B4:1 E5:2'
+    R = dict(adim=.5, vurg=8, git=[[0, 2, 3, 2, 0, 2, 3, 2], [0, 2, 3, 2, 0, 2, 3, 4], [0, 2, 3, 2, 0, 2, 3, 4], [0, 2, 3, 4, 0, 2, 3, 2], None], cel=[None, None, None, [0, None, 0, 2, 0, None, 2, 0], None], viy=[None, None, None, [2, 1, 2, 3, 2, 1, 2, 1], None], bas=['-', 'z', 'z', 'u', 'u'], dum=[None, 'X...........x...', 'X.......X...x...', 'X.....x.X...x...', None], tek=[None, '....x.......x...', '..x...x.....x.x.', '..x.x.x...x.x.xx', None], dav=[None, None, None, 'X.......x.......', None])
+    zemin(s, 0, ['E', 'E'], 0, R); s.nota('celp', nt('E2'), 0, 8 * s.b, 46); s.nota('viyp', nt('B3'), 0, 8 * s.b, 40)
+    zemin(s, 2, A, 1, R); yatak(s, 2, A, 40, False); soyle(s, mA, 2, {'ney': (0, 84)})
+    zemin(s, 10, A, 2, R); yatak(s, 10, A, 46); soyle(s, mA, 10, {'obo': (0, 80), 'viy': (-1, 62)}); orta(s, 10, A, 'cel', 60, 45, 57)
+    zemin(s, 18, B, 3, R); yatak(s, 18, B, 52); soyle(s, mB, 18, {'kem': (0, 88), 'ney': (0, 70)}); orta(s, 18, B, 'kor', 72, 50, 64); koro(s, 22, B[4:], 50, 'insano')
+    zemin(s, 26, A[:6], 1, R); yatak(s, 26, A[:6], 42, False); soyle(s, ' '.join(mA.split('|')[:6]), 26, {'solo': (0, 78)}); soyle(s, 'C5:1 B4:.5 C5:.5 A4:1 F4:1 | G#4:1 F4:.5 G#4:.5 E4:2', 32, {'ney': (0, 76)}); s.nota('celp', nt('E2'), s.t(32), 8 * s.b, 48); s.nota('viyp', nt('B3'), s.t(32), 8 * s.b, 42)
+    return s.cal('desert', kanal(ney=dict(db=-20), obo=dict(db=-20.5), git=dict(db=-24), dum=dict(db=-23), tek=dict(db=-32), dav=dict(db=-24)), 2.2, -18.5, .48, '128k', bit=4)
+
 def cave():
-    """Mağara: si frigyen; derin yaylar, damlayan marimba"""
-    s = Eser(60, 22); g = s.rng.__class__(__import__('numpy').random.PCG64(5)); D = [59, 60, 62, 64, 66, 67, 69, 71, 72, 74]
-    for i in range(22):
-        c = ['Bm', 'Bm', 'C', 'Bm', 'G', 'F#m', 'C', 'Bm'][i % 8]; s.tut('celp', c, i, 1, 2, 50, 1, (0, 2)); s.tut('viyp', c, i, 1, 3, 44); s.nota('kon', nt('B1'), s.t(i), s.v * s.b, 58)
-        for k in range(int(g.integers(2, 5))): s.nota('mar', D[int(g.integers(10))] + 12 * int(g.integers(0, 2)), s.t(i, float(g.choice([0, .5, 1, 1.5, 2, 2.75, 3.5]))), 1, 40 + int(g.integers(28)))
-        if i % 2 and i > 5: s.nota('arp', akor(c, 4)[i % 3], s.t(i, 2), 3, 50); s.nota('arp', akor(c, 5)[(i + 1) % 3], s.t(i, 2.5), 3, 44)
-        if i % 4 == 3: s.tut('insano', c, i, 1, 3, 46)
-        if i % 8 == 5: s.davul(s.t(i), .45, -4)
-    s.ezgi('solo', 'F#4:3 G4:1 | F#4:2 D4:2 | E4:4 | D4:2 B3:2', 12, 0, 58); s.ezgi('kla', 'B3:3 C4:1 | B3:4 | G3:2 A3:2 | B3:4', 4, 0, 56)
-    return s.cal('cave', {'celp': dict(db=-25, sal=.7, pan=.2), 'viyp': dict(db=-29, sal=.7, pan=-.2), 'kon': dict(db=-25, sal=.5), 'mar': dict(db=-25, sal=.9, gen=1.3), 'arp': dict(db=-27, sal=.8, pan=-.3), 'insano': dict(db=-29, sal=.9), 'dav': dict(db=-25, sal=.8), 'solo': dict(db=-25, sal=.8, pan=-.1), 'kla': dict(db=-25, sal=.8, pan=.15)}, 4.2, -20, .7, '128k')
+    """Derin Karanlık: do diyez minör, 54. Dipte yaylılar, uzaktan kabaran koro, bas klarinet ezgisi"""
+    s = eser(54, 18); A = ['C#m', 'C#m', 'D', 'C#m', 'A', 'F#m', 'D', 'G#m']
+    R = dict(adim=.5, alt=1, cpz=[[0, None, None, None, None, None, 2, None], [0, None, None, 2, None, None, 3, None], None, None, None], dav=[None, 'o...............', None, None, None])
+    for o, g in ((0, 0), (8, 1)): zemin(s, o, A, g, R); yatak(s, o, A, 42 + g * 6)
+    soyle(s, 'C#4:3 D#4:1 | E4:2 C#4:2 | D4:3 A3:1 | G#3:4 | C#4:2 E4:2 | F#4:3 C#4:1 | D4:2 F#4:2 | D#4:4', 0, {'kla': (-1, 74)}); koro(s, 4, A[4:], 40, 'insano', 52, 70)
+    soyle(s, 'G#4:3 F#4:1 | E4:4 | F#4:2 A4:2 | G#4:4 | C#5:2 B4:1 A4:1 | A4:2 F#4:2 | F#4:1 A4:1 D5:2 | B4:4', 8, {'cel': (-1, 74), 'insano': (0, 46)}); koro(s, 12, A[4:], 46, 'insano', 52, 70)
+    yatak(s, 16, ['C#m', 'C#m'], 40); s.nota('kon', nt('C#2'), s.t(16), 8 * s.b, 56); soyle(s, 'C#4:3 D#4:1 | C#4:4', 16, {'kla': (-1, 60)}); [dav(s, s.t(o, v), 40, 34, 'tko', 1) for o, v in ((3, 2), (7, 3), (11, 1), (15, 2))]
+    return s.cal('cave', kanal(kla=dict(db=-21.5, sal=.85), cel=dict(db=-22, sal=.7), celz=dict(db=-25, sal=.9), insano=dict(db=-24.5, sal=.9), dav=dict(db=-27, sal=.8), tko=dict(db=-29, sal=.9)), 4.4, -20, .72, '128k', bit=5.5)
+
 def win():
-    """Zafer: kısa borazan"""
-    s = Eser(112, 5); s.ezgi('trp', 'D4:.33 D4:.33 D4:.34 A4:1 G4:.5 A4:.5 | D5:4', 0, 0, 104, 1, (12,)); s.ezgi('kor', 'F#3:1 A3:1 B3:.5 C#4:.5 | F#4:4', 0, 0, 100) ; s.ezgi('trb', 'D3:1 D3:1 G3:1 | D3:4', 0, 0, 98, 1, (7,)); s.tut('kem', 'D', 1, 1, 5, 96); s.tut('insan', 'D', 1, 1, 4, 88)
-    s.nota('tim', nt('D2'), 0, 1, 100); s.nota('tim', nt('A2'), s.t(0, 1), 1, 96); s.nota('tim', nt('D2'), s.t(1), 2, 112); s.davul(s.t(1), 1); s.per(49, s.t(1), 104, 'zil'); s.ost('arp', [0, 1, 2, 3, 4, 5, 6, 7], 'D', 1, 4, 74, .125, 6, son=1); s.nota('can', nt('D5'), s.t(1), 3, 84)
-    return s.cal('win', kanal(), 2.4, -16, .5)
+    """Zafer: re majör borazan, koro ve dev davullar"""
+    s = eser(116, 5); m = 'A4:.5 A4:.25 A4:.25 D5:1 E5:.5 F#5:.5 A5:1 | G5:1 F#5:1 E5:1 G5:1 | F#5:4'; ak = ['D', 'A', 'D']; soyle(s, m, 0, {'trp': (0, 98), 'kem': (0, 96), 'kor': (-1, 104)}); uyum(s, m, 0, ak, {'trb': (-1, 90), 'viy': (0, 80)}, 2); koro(s, 0, ak, 84, 'insan', 60, 78); darbe(s, 0, 88)
+    [dav(s, s.t(0, v), 84, 40) for v in (1, 1.5, 2, 3, 3.5)]; [dav(s, s.t(1, i * .25), 50 + i * 3.4, 38 + i % 2 * 4) for i in range(16)]; karar(s, 2, 'D', 110); s.nota('kem', nt('D6'), s.t(2), 3 * s.b, 90); [s.nota('kon', nt(p), s.t(i), 4 * s.b, 84) for i, p in enumerate(('D2', 'A1'))]
+    return s.cal('win', kanal(), 2.6, -16, .55, bit=4)
+
+def savas(ad, s, B, R, M, **k):
+    """savaş parçası kurucusu. B: [(akorlar, yoğunluk, [ezgi, {çalgı: (oktav, güç)}, ikinci ses?], seçenekler)]"""
+    o = 0; seda = k.pop('seda', 2.4)
+    for ak, g, ez, *se in B:
+        se = se[0] if se else {}; v = 88 + g * 7
+        if se.get('yuk'): yuksel(s, o, se.get('yc', ak[0]), se['yuk'], v)
+        if se.get('dar', o > 0 or g > 1): darbe(s, o, v)
+        zemin(s, o, ak, g, R)
+        for tx, kan in ez or []: soyle(s, tx, o, kan)
+        if se.get('uy'): uyum(s, ez[0][0], o, ak, se['uy'], se.get('un', 1))
+        if se.get('bak'): bakir(s, o, ak, se['bak'])
+        if se.get('koro'): koro(s, o, ak, se['koro'], 'insan', *se.get('ka', (55, 76)))
+        if se.get('koroo'): koro(s, o, ak, se['koroo'], 'insano')
+        if se.get('yat'): yatak(s, o, ak, se['yat'])
+        for c, a in (se.get('ic') or {}).items(): orta(s, o, ak, c, *a)
+        o += len(ak)
+    karar(s, o, M, 114); return s.cal(ad, kanal(**k), seda, -16, .46, bit=3.6)
+
+def dev():
+    """Devlerin Yürüyüşü: re minör, 140. Köz motifi bakırlarda yere basar, koro göğü açar; ikinci tur mi minör"""
+    s = eser(140, 44); A = ['Dm', 'Dm', 'Bb', 'A', 'Dm', 'F', 'Eb', 'A']; B = ['Bb', 'C', 'Dm', 'Dm', 'Gm', 'Bb', 'Eb', 'A']; A2, B2 = kaya(A, 2), kaya(B, 2)
+    mA = 'D4:3 A3:1 | D4:1 E4:1 F4:2 | F4:1.5 E4:.5 D4:1 Bb3:1 | C#4:3 A3:1 | D4:1 F4:1 A4:2 | C5:2 A4:1 F4:1 | G4:1.5 F4:.5 Eb4:1 G4:1 | A4:4'
+    mB = 'F5:3 D5:1 | E5:3 C5:1 | D5:1.5 E5:.5 F5:1 A5:1 | F5:4 | G5:2 F5:1 D5:1 | D5:1 C5:1 Bb4:2 | Bb4:1 Eb5:1 G5:2 | E5:2 C#5:2'
+    R = dict(adim=.5, vurg=4, cel=[[0, 0, 1, 0, 2, 0, 1, 0]] + [[0, 0, 1, 0, 2, 1, 0, 1]] * 4, viy=[None, [2, 0, 1, 0, 2, 0, 1, 0]] + [[3, 2, 1, 2, 3, 2, 1, 2]] * 3, kem=[None, None, None, [2, 1, 2, 3, 2, 1, 2, 3], [3, 2, 4, 3, 5, 4, 3, 2]], bas=['X...X...', 'X..xX..x', 'X..xX..x', 'X.xxX.xx', 'X.xxX.xx'],
+        dav=['X.......X.......', 'X.......X.......', 'X.....x.X.......', 'X.....x.X.....x.', 'X.....x.X...x.x.'], tko=[None, ['X..x..x.X..x..x.', 'X..x..x.X.x.x.xx'], ['X..x..x.X..x..x.', 'X..x..x.X.x.xxxx'], ['X.xx..xxX.xx..xx', 'X.xx..xxX.xxXxXx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxXxXxXXXX']], tki=[None, None, '....x.......x...', '....x..x....x.xx', '..x.x..x..x.x.xx'], dolgu=('X.x.X.x.XxXxXXXX', '..x...x..x.x.x.x'), bak=[None, None, 'X..X..X.', 'X..X..X.', 'X..X..X.'])
+    return savas('boss_dev', s, [(['Dm', 'Dm', 'Bb', 'A'], 1, [('-:4 | -:4 | D3:4 | E3:4', {'trb': (0, 78), 'kor': (0, 74)})], dict(dar=True, yat=46)),
+        (A, 2, [(mA, {'kor': (0, 102), 'trb': (-1, 94)})], dict(yuk=1, yc='A', yat=54)), (B, 3, [(mB, {'kem': (0, 102), 'viy': (-1, 88), 'insan2': (-1, 90)})], dict(yuk=1, yc='A', bak=78, koro=78)),
+        (['Dm', 'Eb', 'Dm', 'Eb', 'Bb', 'B'], 1, [('A4:4 | G4:4 | F4:4 | G4:4 | F4:2 D5:2 | D#5:4', {'insan2': (0, 86), 'viyt': (0, 60)})], dict(koroo=64, yat=52)),
+        (A2, 3, [(kay(mA, 2), {'kor': (0, 108), 'trp': (0, 92), 'trb': (-1, 98)})], dict(yuk=1.5, yc='B', koro=82)), (B2, 4, [(kay(mB, 2), {'kem': (0, 110), 'trp': (-1, 96), 'insan2': (-1, 100)}), (kay(mB, 2), {'kor': (-1, 100)})], dict(yuk=1, yc='B', bak=88, koro=90, uy={'viy': (0, 86)}))], R, 'Em')
+
+def firtina():
+    """Göğü Yutan: mi minör, altı vuruşlu dörtnala. Rüzgâr gibi dönen yaylılar, yükselen keman teması"""
+    s = eser(276, 60, 6, .5); A = ['Em', 'Em', 'C', 'D', 'Em', 'G', 'Am', 'B']; B = ['C', 'G', 'Am', 'Em', 'C', 'G', 'F#', 'B']; A2 = kaya(A, 1); B2 = kaya(B, 1)
+    mA = 'B4:3 E5:2 F#5:1 | G5:3 F#5:2 E5:1 | E5:3 C5:3 | D5:2 E5:1 F#5:3 | G5:3 B5:2 A5:1 | G5:3 D5:3 | C5:2 E5:1 A5:2 G5:1 | F#5:3 D#5:3'
+    mB = 'E5:2 G5:1 C6:3 | B5:3 G5:3 | A5:2 G5:1 E5:3 | G5:3 E5:3 | E5:2 G5:1 C6:2 B5:1 | B5:3 D6:3 | C#6:2 A#5:1 F#5:3 | D#5:3 F#5:3'
+    R = dict(adim=1, dadim=.5, vurg=3, cel=[[0, 1, 2, 0, 1, 2]] * 2 + [[0, 1, 2, 3, 2, 1]] * 3, viy=[None, [2, 1, 0, 2, 1, 0], [2, 3, 4, 3, 2, 1], [2, 3, 4, 5, 4, 3], [2, 3, 4, 5, 4, 3]], kem=[None, None, None, [3, 4, 5, 4, 3, 2], [3, 4, 5, 6, 5, 4]], bas=['X..X..', 'X..X..', 'X..X..', 'X.xX.x', 'X.xX.x'], dav=['X...........', 'X...........', 'X.....x.....', 'X.....X.....', 'X.....X...x.'], tko=[None, 'X..x..X..x..', ['X...x.X...x.', 'X...x.X.x.x.'], ['X.x.x.X.x.x.', 'X.x.x.X.xxxx'], ['X.xxx.X.xxx.', 'X.xxx.XxXxXx']], tki=[None, None, None, '....x.....x.', '..x.x...x.x.'], dolgu=('X.x.X.x.X.XX', '..x...x.x.xx'), bak=[None, None, None, 'X..X.x', 'X..X.x'])
+    return savas('boss_storm', s, [(['Em', 'C', 'Em', 'B'], 1, [('E4:6 | G4:6 | B4:6 | D#5:6', {'viyt': (0, 74), 'kemt': (1, 66)})], dict(koroo=54)), (A, 2, [(mA, {'kem': (0, 98), 'viy': (-1, 82)})], dict(yuk=1, yc='B', yat=50, ic={'kor': (80, 50, 64)})),
+        (A, 3, [(mA, {'trp': (0, 92), 'kor': (-1, 104), 'insan2': (-1, 88)})], dict(yuk=1, yc='B', bak=78, uy={'viy': (0, 80)})), (B, 3, [(mB, {'kem': (0, 104), 'insan2': (-1, 94), 'trp': (-1, 86)})], dict(yuk=1, yc='B', koro=78, bak=80)),
+        (['Em', 'F', 'Em', 'F', 'Am', 'B', 'B', 'C'], 1, [('B3:6 | C4:6 | B3:6 | A3:6 | C4:6 | B3:6 | D#4:6 | E4:6', {'trb': (0, 84), 'cel': (0, 80)})], dict(koroo=62, yat=50)),
+        (A2, 3, [(kay(mA, 1), {'kem': (0, 106), 'trp': (0, 90), 'kor': (-1, 104)})], dict(yuk=2, yc='C', bak=84, koro=82)), (B2, 4, [(kay(mB, 1), {'kem': (0, 112), 'trp': (-1, 98), 'insan2': (-1, 104)}), (kay(mB, 1), {'kor': (-1, 100)})], dict(yuk=1, yc='C', bak=90, koro=90)),
+        (['Fm', 'Fm', 'Db', 'C'], 4, [('F5:6 | Ab5:6 | Ab5:3 F5:3 | G5:6', {'kem': (0, 108), 'insan': (0, 90)})], dict(bak=90))], R, 'Fm')
+
+def ay():
+    """Ayın Gazabı: do minör, 120. Koro önde; do minörden la bemol minöre düşen soğuk akorlar"""
+    s = eser(120, 42); A = ['Cm', 'Abm', 'Cm', 'Abm', 'Fm', 'Db', 'Ab', 'G']; B = ['Cm', 'Eb', 'Fm', 'Ab', 'Cm', 'Ab', 'Db', 'G']; B2 = kaya(B, 2)
+    mA = 'G4:3 Eb4:1 | B4:3 Ab4:1 | G4:2 C5:2 | Eb5:3 B4:1 | C5:2 Ab4:1 F4:1 | F4:1 Ab4:1 Db5:2 | C5:3 Eb5:1 | D5:4'
+    mB = 'C5:1.5 D5:.5 Eb5:1 G5:1 | G5:2 F5:1 Eb5:1 | F5:1.5 Eb5:.5 C5:1 Ab4:1 | C5:2 Eb5:2 | G5:1.5 F5:.5 Eb5:1 C5:1 | Eb5:1 C5:1 Ab5:2 | F5:2 Ab5:1 F5:1 | G5:2 B4:2'
+    R = dict(adim=.5, vurg=2, cel=[[0, None, 0, None, 0, None, 0, None], [0, 0, 2, 0, 1, 0, 2, 0]] + [[0, 0, 2, 0, 1, 0, 2, 1]] * 3, viy=[None, None, [2, 2, 1, 2, 0, 2, 1, 2], [3, 2, 1, 2, 3, 2, 1, 2], [3, 2, 1, 2, 3, 2, 1, 2]], kem=[None, None, None, [4, 3, 2, 3, 4, 3, 2, 3], [4, 3, 2, 3, 5, 4, 3, 2]], bas=['u', 'u', 'X...x...', 'X..xX.x.', 'X..xX.x.'], dav=['X...............', 'X.........x.....', 'X.........x.....', 'X.....x...X.....', 'X.....x.X.X.....'], tko=[None, '........X.......', 'x...x...X...x.xx', ['X...x.x.X..x..xx', 'X...x.x.X.xxX.xx'], ['X.xxx.x.X.xxx.xx', 'X.xxx.x.XxXxXXXX']], tki=[None, None, None, '....x...x...x...', '..x.x.x...x.x.x.'], dolgu=('X.x.X.x.X.xxXxXX', '....x..x..x.x.xx'), bak=[None, None, None, 'X.....X.', 'X..X..X.'])
+    return savas('boss_moon', s, [(['Cm', 'Abm', 'Cm', 'G'], 0, [('G4:4 | Ab4:4 | C5:4 | B4:4', {'insano': (0, 74), 'kemt': (1, 52)})], dict(dar=True, yat=48)), (A, 2, [(mA, {'insan2': (0, 96), 'viy': (0, 74)})], dict(yuk=1, yc='G', ic={'kor': (76, 50, 63), 'cel': (74, 43, 55)}, yat=50)),
+        (B, 3, [(mB, {'kem': (0, 104), 'trp': (0, 84), 'viy': (-1, 88)})], dict(yuk=1, yc='G', bak=80, koro=80)), (['Abm', 'Cm', 'Abm', 'Em'], 1, [('Eb5:4 | Eb5:3 D5:1 | B4:4 | B4:2 E5:2', {'solo': (0, 90), 'insano': (0, 62)})], dict(yat=52)),
+        (kaya(A, 2), 3, [(kay(mA, 2), {'kor': (0, 106), 'insan2': (0, 98), 'trb': (-1, 92)})], dict(yuk=1.5, yc='A', koro=76)), (B2, 4, [(kay(mB, 2), {'kem': (0, 110), 'trp': (0, 96), 'insan2': (0, 98)}), (kay(mB, 2), {'kor': (-1, 104)})], dict(yuk=1, yc='A', bak=88, koro=88, uy={'viy': (0, 84)}))], R, 'Dm')
+
+def kaiju():
+    """Diş ve Deprem: fa diyez frigyen, yedi vuruşlu (2+2+3). Aksak adımlarla yürüyen bir dağ"""
+    s = eser(300, 58, 7, .5); A = ['F#m', 'F#m', 'G', 'F#m', 'F#m', 'A', 'G', 'C#']; B = ['D', 'A', 'Bm', 'F#m', 'D', 'E', 'G', 'C#']
+    mA = 'F#4:4 C#4:3 | F#4:2 G#4:2 A4:3 | B4:4 G4:3 | F#4:7 | C#5:4 A4:3 | E5:2 D5:2 C#5:3 | D5:4 B4:3 | C#5:4 G#4:3'
+    mB = 'F#5:4 D5:3 | E5:4 C#5:3 | D5:2 E5:2 F#5:3 | C#5:7 | A5:4 F#5:3 | G#5:4 E5:3 | D5:2 G5:2 B5:3 | G#5:4 E#5:3'
+    R = dict(adim=1, dadim=.5, vurg=7, cel=[[0, None, 0, None, 0, 0, 1]] + [[0, 0, 1, 0, 2, 0, 1]] * 4, viy=[None, None, [2, 1, 2, 1, 3, 2, 1], [2, 1, 2, 1, 3, 2, 1], [3, 2, 3, 2, 4, 3, 2]], kem=[None, None, None, None, [3, 2, 4, 2, 5, 4, 3]], bas=['X.X.X..', 'X.X.X..', 'X.X.X.x', 'X.X.X.x', 'X.XxX.x'], dav=['X...X...X.....', 'X.......X.....', 'X...x...X.....', 'X...X...X.....', 'X...X...X...x.'], tko=[None, 'X...x...X...x.', ['X...x...X...x.', 'X...x...X.x.x.'], ['X.x.X.x.X.x.x.', 'X.x.X.x.X.xxxx'], ['X.xxX.xxX.xxxx', 'X.xxX.xxXxXxXX']], tki=[None, None, None, '..x...x...x.x.', '..x.x.x...x.xx'], dolgu=('X.X.X.X.XxXxXX', '..x...x...xxxx'), bak=[None, None, 'X.X.X..', 'X.X.X..', 'X.X.X.x'], pt=36)
+    return savas('boss_kaiju', s, [(['F#m', 'F#m', 'G', 'F#m'], 0, [('F#3:7 | F#3:7 | G3:7 | F#3:7', {'trb': (0, 88), 'fag': (0, 80)})], dict(dar=True)), (A, 2, [(mA, {'kor': (0, 102), 'trb': (-1, 100)})], dict(yuk=1, yc='C#', yat=46)), (B, 3, [(mB, {'kem': (0, 100), 'insan2': (-1, 92), 'viy': (-1, 84)})], dict(yuk=1, yc='C#', bak=80, koro=76)),
+        (A, 3, [(mA, {'trp': (0, 96), 'kor': (0, 104), 'trb': (-1, 100)})], dict(yuk=1, yc='C#', koro=80)), (['Bm', 'F#m', 'G', 'F#m', 'Bm', 'D', 'G', 'C#'], 1, [('D5:7 | C#5:7 | B4:7 | A4:7 | D5:7 | F#5:7 | G5:4 F#5:3 | E#5:7', {'insano': (0, 74), 'cel': (-1, 82)})], dict(yat=50)),
+        (A, 3, [(mA, {'kor': (0, 108), 'trp': (0, 96), 'trb': (-1, 102)})], dict(yuk=2, yc='C#', koro=84)), (B, 4, [(mB, {'kem': (0, 110), 'trp': (-1, 100), 'insan2': (-1, 104)}), (mB, {'kor': (-1, 102)})], dict(yuk=1, yc='C#', bak=90, koro=88)), (['F#m', 'G', 'F#m', 'G'], 4, [('F#4:2 F#4:2 A4:3 | G4:2 G4:2 B4:3 | C#5:2 C#5:2 F#5:3 | D5:2 D5:2 G5:3', {'kor': (0, 108), 'trp': (0, 98), 'trb': (-1, 104)})], dict(koro=88))], R, 'F#m', tko=dict(db=-17.5))
+
+def kral():
+    """Tahtsız Kral: sol minör, 126. Org ve koroyla ağıt; inen bas üstünde barok kemanlar"""
+    s = eser(126, 44); A = ['Gm', 'F', 'Eb', 'D', 'Gm', 'Cm', 'Eb', 'D']; B = ['Cm', 'Gm', 'D', 'Gm', 'Eb', 'Bb', 'Cm', 'D']
+    mA = 'G4:2 Bb4:1 A4:1 | C5:2 A4:1 F4:1 | G4:1 Bb4:1 Eb5:2 | D5:3 C5:1 | Bb4:1 D5:1 G5:2 | Eb5:1.5 D5:.5 C5:1 G4:1 | Bb4:1 G4:1 Eb5:2 | D5:2 F#4:2'
+    mB = 'Eb5:2 G5:1 Eb5:1 | D5:3 Bb4:1 | A4:1 D5:1 F#5:2 | G5:3 D5:1 | Eb5:1 G5:1 Bb5:2 | F5:2 D5:1 Bb4:1 | C5:1 D5:.5 Eb5:.5 G5:2 | F#5:2 A5:2'
+    K = [2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1]; R = dict(adim=.25, vurg=4, cel=[None, [0, None, 0, None, 1, None, 0, None, 2, None, 0, None, 1, None, 0, None]] + [[0, None, 0, 0, 1, None, 0, 0, 2, None, 0, 0, 1, None, 2, 1]] * 3, viy=[None, None] + [[2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 1]] * 3, kem=[None, None, None, K, K], bas=['u', 'X...X...X...X...', 'X...X...X...X...', 'X...X.x.X...X.x.', 'X...X.x.X...X.x.'], dav=[None, 'X.......X.......', 'X.......X.......', 'X.....x.X.......', 'X.....x.X...x...'], tko=[None, None, 'X...x...X...x.x.', ['X..xx.x.X..xx.x.', 'X..xx.x.X.xxX.xx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxX.xxXXXX']], tki=[None, None, None, '....x.......x...', '..x.x..x..x.x..x'], dolgu=('X.x.X.xxX.x.XxXx', '....x..x....x.xx'), bak=[None, None, None, 'X.....X.X.....X.', 'X..X..X.X..X..X.'])
+    def org(o, ak, v): [([s.nota('org', p, s.t(o + i), s.v * s.b * .98, v) for p in b], s.nota('orgp', alcak(ak[i], 42), s.t(o + i), s.v * s.b * .98, v)) for i, b in enumerate(sesle(ak, 55, 77, 4))]
+    ks = ['Gm', 'Cm', 'Eb', 'D']; org(0, ks, 78); org(4, A, 70); org(12, B, 82); org(20, ['Eb', 'Bb', 'Cm', 'Gm', 'Ab', 'D'], 64); org(26, A, 84); org(34, B, 92)
+    return savas('boss_kral', s, [(ks, 0, [('D5:3 C5:1 | Eb5:3 D5:1 | C5:2 Bb4:2 | A4:4', {'insano': (0, 78)})], dict(dar=True)), (A, 2, [(mA, {'kor': (0, 98), 'viy': (0, 80)})], dict(yuk=1, yc='D', ic={'cel': (76, 43, 57)})), (B, 3, [(mB, {'insan2': (0, 98), 'kem': (0, 96), 'trp': (0, 80)})], dict(yuk=1, yc='D', bak=78)),
+        (['Eb', 'Bb', 'Cm', 'Gm', 'Ab', 'D'], 1, [('G4:3 Bb4:1 | F4:3 D4:1 | Eb4:2 G4:2 | D4:4 | C5:2 Ab4:2 | A4:2 F#4:2', {'solo': (1, 92)})], dict(yat=52)), (A, 3, [(mA, {'trp': (0, 98), 'kor': (0, 104), 'trb': (-1, 96)})], dict(yuk=1.5, yc='D', koro=84)),
+        (B, 4, [(mB, {'kem': (0, 110), 'insan2': (0, 104), 'trp': (0, 94)}), (mB, {'kor': (-1, 104)})], dict(yuk=1, yc='D', bak=90, koro=88, uy={'viy': (0, 84)}))], R, 'Gm', org=dict(db=-24), orgp=dict(db=-23), kemk=dict(db=-23.5))
+
+def agac():
+    """Kadim Kök: si minör, üç vuruşlu orman ayini. Kaval ve bas yaylılar, kabile davulları"""
+    s = eser(132, 62, 3); A = ['Bm', 'Bm', 'G', 'A', 'Bm', 'D', 'Em', 'F#']; B = ['Em', 'Bm', 'C', 'G', 'Em', 'Bm', 'G', 'F#']; A2, B2 = kaya(A, 1), kaya(B, 1)
+    mA = 'F#5:2 E5:1 | D5:1 C#5:1 B4:1 | D5:2 B4:1 | C#5:1 E5:2 | F#5:1.5 G5:.5 F#5:1 | A5:2 F#5:1 | G5:1 F#5:1 E5:1 | F#5:3'
+    mB = 'G5:2 B5:1 | F#5:2 D5:1 | E5:1 G5:1 C6:1 | B5:3 | G5:1 F#5:1 E5:1 | D5:2 F#5:1 | B4:1 D5:1 G5:1 | F#5:2 A#4:1'
+    R = dict(adim=.5, dadim=.25, vurg=6, cel=[[0, None, 0, 0, 1, 0]] + [[0, 0, 2, 0, 1, 0]] * 4, viy=[None, None, [2, 1, 2, 3, 2, 1], [2, 1, 2, 3, 2, 1], [3, 2, 1, 2, 3, 4]], kem=[None, None, None, None, [4, 3, 2, 3, 4, 5]], bas=['X.....', 'X..x..', 'X..xx.', 'X..xx.', 'X.xxx.'], dav=['X...........', 'X...........', 'X.....x.....', 'X.....x.x...', 'X.....X.x...'], tko=['x..x..x.x...', ['X..x..x.x...', 'X..x..x.x.x.'], ['X..x..X.x...', 'X..x..X.xxx.'], ['X.xx..X.x.xx', 'X.xx..X.xxxx'], ['X.xxX.xxX.xx', 'X.xxX.xxXXXX']], tki=[None, '......x...x.', '..x...x.x.x.', '..x.x.x.x.xx', '..x.x.xxx.xx'], dum=[None, 'X.x.x.X.x.x.', 'X.xxx.X.xxx.', 'X.xxx.X.xxx.', None], dolgu=('X.x.X.x.XXXX', '..x...x.x.xx'), bak=[None, None, None, 'X..X.x', 'X..X.x'])
+    return savas('boss_agac', s, [(['Bm', 'Bm', 'G', 'F#'], 0, [('B3:3 | D4:3 | G3:3 | A#3:3', {'fag': (0, 82), 'cel': (-1, 80)})], dict(dar=True, koroo=50)), (A, 1, [(mA, {'kav': (0, 96)})], dict(yat=48)), (A, 2, [(mA, {'kem': (0, 96), 'kav': (0, 80), 'viy': (-1, 82)})], dict(yuk=1, yc='F#', ic={'kor': (80, 50, 64)}, yat=50)), (B, 3, [(mB, {'kem': (0, 102), 'insan2': (-1, 92)})], dict(yuk=1, yc='F#', bak=78, koro=78)),
+        (['Bm', 'C', 'Bm', 'C', 'Em', 'G', 'G#'], 1, [('B4:3 | C5:3 | D5:3 | E5:3 | G5:3 | B5:3 | C6:3', {'insano': (-1, 80), 'kav': (0, 76)})], dict(yat=50)), (A2, 3, [(kay(mA, 1), {'kor': (-1, 106), 'trp': (0, 90), 'kem': (0, 98)})], dict(yuk=2, yc='G', bak=84, koro=82)), (B2, 4, [(kay(mB, 1), {'kem': (0, 110), 'trp': (-1, 98), 'insan2': (-1, 102)}), (kay(mB, 1), {'kor': (-1, 100)})], dict(yuk=1, yc='G', bak=90, koro=88)), (kaya(['Bm', 'G', 'Em', 'F#'], 1) * 2, 4, [(kay('B4:1 D5:1 F#5:1 | G5:3 | E5:1 G5:1 B5:1 | A#5:3 | B4:1 D5:1 F#5:1 | B5:3 | G5:1 E5:1 B4:1 | C#5:3', 1), {'kem': (0, 106), 'kor': (-1, 104), 'insan2': (-1, 96)})], dict(bak=86))], R, 'Cm', kav=dict(db=-20))
+
+def anka():
+    """Küllerin Kanadı: la minör, 152. Yükselen motif, koşan kemanlar, meydan okuyan trompetler"""
+    s = eser(152, 54); A = ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E']; B = ['F', 'G', 'Am', 'C', 'F', 'G', 'Dm', 'E']; A2, B2 = kaya(A, 2), kaya(B, 2)
+    mA = 'A4:1 C5:1 E5:2 | F5:1.5 E5:.5 C5:1 A4:1 | G4:1 C5:1 E5:1 G5:1 | D5:3 B4:1 | C5:1 E5:1 A5:2 | A5:1 G5:.5 F5:.5 C5:2 | D5:1 F5:1 A5:1 F5:1 | E5:2 G#5:2'
+    mB = 'C5:1 F5:1 A5:2 | B5:2 G5:1 D5:1 | C6:2 B5:1 A5:1 | G5:3 E5:1 | A5:1.5 G5:.5 F5:1 C5:1 | D5:1 G5:1 B5:2 | A5:1 F5:1 D5:2 | E5:2 B5:1 G#5:1'
+    R = dict(adim=.5, vurg=4, cel=[[0, 0, 0, 0, 0, 0, 0, 0]] + [[0, 0, 2, 0, 1, 0, 2, 0]] * 4, viy=[None, [2, 1, 2, 1, 2, 1, 2, 1], [2, 1, 3, 2, 2, 1, 3, 2], [2, 3, 4, 3, 2, 3, 4, 3], [2, 3, 4, 3, 2, 3, 4, 3]], kem=[None, None, [2, 3, 4, 3, 2, 3, 4, 5], [2, 3, 4, 5, 4, 3, 4, 5], [2, 3, 4, 5, 6, 5, 4, 3]], bas=['X.x.X.x.', 'X.x.X.x.', 'X..xX..x', 'X.xxX.xx', 'X.xxX.xx'], dav=['X.......X.......', 'X.......X.......', 'X.......X.....x.', 'X.....x.X.....x.', 'X.....x.X..x..x.'], tko=[None, 'X..x..x.X..x..x.', ['X..x..x.X..x..x.', 'X..x..x.x.x.x.x.'], ['X.x.X.x.X.xxX.x.', 'X.x.X.x.XxXxX.xx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxXXXXXXXX']], tki=[None, None, '....x.......x...', '....x.......x.x.', '..x.x..x..x.x.xx'], dolgu=('X.x.X.xxX.xxXXXX', '..x...x...x.x.xx'), bak=[None, None, None, 'X..X..X.', 'X..X..X.'])
+    return savas('boss_anka', s, [(['Am', 'Am', 'F', 'E'], 1, [('-:4 | A4:1 B4:1 C5:1 E5:1 | F5:4 | E5:2 G#5:2', {'kemt': (0, 80), 'viyt': (-1, 76)})], dict(dar=True, koroo=54)), (A, 2, [(mA, {'kem': (0, 98), 'viy': (-1, 84)})], dict(yuk=1, yc='E', ic={'kor': (82, 50, 64)}, yat=50)), (A, 3, [(mA, {'trp': (0, 98), 'kor': (-1, 104)})], dict(yuk=1, yc='E', koro=78, uy={'trb': (-1, 86)})), (B, 3, [(mB, {'kem': (0, 106), 'insan2': (-1, 96), 'viy': (-1, 88)})], dict(yuk=1, yc='E', bak=82, koro=80)),
+        (['Am', 'Em', 'F', 'C', 'Dm', 'Am', 'Bb', 'F#'], 1, [('C5:3 B4:1 | G4:4 | A4:2 C5:2 | G4:4 | F5:3 E5:1 | C5:4 | D5:2 F5:2 | C#5:4', {'solo': (0, 94), 'insano': (0, 60)})], dict(yat=54)), (A2, 3, [(kay(mA, 2), {'trp': (0, 102), 'kor': (-1, 106), 'kem': (0, 98)})], dict(yuk=2, yc='F#', bak=84, koro=84)), (B2, 4, [(kay(mB, 2), {'kem': (0, 112), 'trp': (-1, 100), 'insan2': (-1, 106)}), (kay(mB, 2), {'kor': (-1, 102)})], dict(yuk=1, yc='F#', bak=90, koro=90))], R, 'Bm')
+
+def zeval():
+    """Kara Güneş: si bemol minör, 112. Tutulma nabzı, koro ayini, tersine dönmüş Köz motifi; yedi basamak boyunca büyür"""
+    s = eser(112, 46); A = ['Bbm', 'Bbm', 'Gb', 'F', 'Bbm', 'C#m', 'Gb', 'F']; B = ['Gb', 'Ab', 'Bbm', 'Db', 'Ebm', 'Bbm', 'B', 'F']; A2, B2 = kaya(A, 1), kaya(B, 1)
+    mA = 'Bb4:1 Bb4:.5 C5:.5 Db5:2 | C5:1 Bb4:.5 A4:.5 Bb4:2 | Db5:1 Bb4:.5 Db5:.5 Gb5:2 | F5:1 Eb5:.5 C5:.5 A4:2 | F5:1 F5:.5 Gb5:.5 F5:1 Db5:1 | E5:1 Db5:1 Ab5:2 | Gb5:1 F5:.5 Eb5:.5 Db5:1 Bb4:1 | C5:2 A4:2'
+    mB = 'Bb5:2 Gb5:1 Db5:1 | C6:2 Ab5:1 Eb5:1 | Db6:1.5 C6:.5 Bb5:1 F5:1 | Ab5:3 F5:1 | Gb5:1 Ab5:.5 Bb5:.5 Bb5:2 | F5:1 Db5:1 Bb4:2 | Eb5:1 Gb5:1 B5:2 | A5:2 F5:2'
+    N = 'X..x............'; R = dict(adim=.25, vurg=4, cel=[None, [0, None, None, 0, 0, None, None, 0, 1, None, None, 1, 0, None, None, 0], [0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0], [0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0], [0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 2, 0, 1, 0, 2, 1]], viy=[None, None, None, [2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1], [3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2]], kem=[None, None, None, None, [4, 3, 2, 3, 4, 3, 2, 3, 5, 4, 3, 4, 5, 4, 3, 2]], bas=['u', 'u', 'X.....x.X.......', 'X.....x.X...x...', 'X...X...X...X.x.'], dav=[N, N, 'X..x....X..x....', 'X..x....X..x....', 'X..x..x.X..x..x.'], tko=[None, None, ['X.....x.X.....x.', 'X.....x.X.x.x.xx'], ['X..x..x.X..x..xx', 'X..x..x.X.xxXxXx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxXxXxXXXX']], tki=[None, None, None, '....x.......x...', '..x.x..x..x.x.xx'], dolgu=('X...X.x.X.xxXXXX', '....x...x.x.x.xx'), bak=[None, None, None, 'X.......X..X..X.', 'X..X..X.X..X..X.'], pt=36)
+    def org(o, ak, v): [([s.nota('org', p, s.t(o + i), s.v * s.b * .98, v) for p in b], s.nota('orgp', alcak(ak[i], 42), s.t(o + i), s.v * s.b * .98, v)) for i, b in enumerate(sesle(ak, 53, 74, 4))]
+    org(4, A, 56); org(20, B, 82); org(36, B2, 92)
+    return savas('boss_zeval', s, [(['Bbm', 'Em', 'Bbm', 'F'], 0, [('F5:4 | E5:4 | Db5:2 C5:2 | A4:4', {'insano': (0, 72), 'kemt': (1, 50)}), ('Bb2:4 | B2:4 | Bb2:4 | A2:4', {'trb': (0, 82), 'tub': (0, 78)})], dict(dar=True)), (A, 1, [(mA, {'insan2': (0, 86)})], dict(yat=46, ic={'cel': (70, 41, 55)})), (A, 3, [(mA, {'insan2': (0, 98), 'kor': (0, 100), 'trb': (-1, 94)})], dict(yuk=1, yc='F', uy={'insan': (0, 80)})), (B, 3, [(mB, {'kem': (0, 104), 'trp': (-1, 90), 'viy': (-1, 88)})], dict(yuk=1, yc='F', bak=84, koro=86)),
+        (['Bbm', 'E', 'Bbm', 'F#'], 0, [('Db5:4 | B4:4 | F5:4 | F#5:4', {'solo': (0, 88), 'insano': (0, 66)})], dict(yat=48)), (A2[:4], 3, [(' '.join(kay(mA, 1).split('|')[:4]), {'insan2': (0, 106), 'kor': (0, 106), 'trp': (0, 94), 'trb': (-1, 100)})], dict(yuk=1, yc='F#', bak=86, koro=88)), (B2, 4, [(kay(mB, 1), {'kem': (0, 112), 'trp': (-1, 102), 'insan2': (-1, 108)}), (kay(mB, 1), {'kor': (-1, 106)})], dict(yuk=1, yc='F#', bak=94, koro=96, uy={'viy': (0, 86)}))], R, 'Bm', org=dict(db=-24.5), orgp=dict(db=-22.5), insan2=dict(db=-18.5), drb=dict(db=-18.5), seda=3)
+
+def afet():
+    """Yıkım Rüzgârı: fa minör, 132. Durmayan yaylı nabzı, iki notalık korno alarmı"""
+    s = eser(132, 38); A = ['Fm', 'Fm', 'Db', 'C', 'Fm', 'Ab', 'Bbm', 'C']; mA = 'C5:3 Ab4:1 | F4:2 G4:1 Ab4:1 | Db5:2 C5:1 Ab4:1 | G4:3 E4:1 | Ab4:1 C5:1 F5:2 | Eb5:2 C5:1 Ab4:1 | Db5:1.5 C5:.5 Bb4:1 Db5:1 | C5:2 E5:2'
+    R = dict(adim=.25, vurg=4, cel=[[0, None, 0, 0, 0, None, 0, 0, 0, None, 0, 0, 1, None, 0, 0]] * 2 + [[0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0]] * 3, viy=[None, None, [2, 1, 2, 1, 2, 1, 2, 1, 3, 2, 3, 2, 3, 2, 1, 2], [2, 1, 2, 1, 2, 1, 2, 1, 3, 2, 3, 2, 3, 2, 1, 2], [2, 3, 4, 3, 2, 3, 4, 3, 2, 3, 4, 3, 5, 4, 3, 2]], kem=[None, None, None, [4, 3, 2, 3, 4, 3, 2, 3, 5, 4, 3, 4, 5, 4, 3, 2], [4, 3, 2, 3, 4, 3, 2, 3, 5, 4, 3, 4, 5, 4, 3, 2]], dav=['X...............', 'X.......x.......', 'X.....x.X.......', 'X.....x.X.....x.', 'X.....x.X.....x.'], tko=[None, 'X.....x...x.....', ['X..x..x.X..x..x.', 'X..x..x.X.x.x.xx'], ['X.xxX.xxX.xxX.xx', 'X.xxX.xxXxXxXXXX'], None], tki=[None, None, '....x.......x...', '..x.x..x..x.x.xx', None], dolgu=('X.x.X.x.X.xxXxXx', '....x..x..x.x.xx'), bak=[None, None, None, 'X..X..X.........', None])
+    return savas('afet', s, [(['Fm', 'Fm', 'Db', 'C'], 1, [('C5:.5 Db5:3.5 | C5:4 | F5:.5 Ab5:3.5 | G5:4', {'kemt': (0, 70), 'viyt': (-1, 66)})], dict(dar=True)), (A, 2, [(mA, {'kor': (0, 98), 'cel': (-1, 80)})], dict(yuk=1, yc='C', yat=48)), (A, 3, [(mA, {'kem': (1, 98), 'trp': (0, 90), 'insan2': (0, 88)})], dict(yuk=1, yc='C', bak=80)), (['Db', 'Bbm', 'Gb', 'C'], 1, [('Ab4:4 | Bb4:4 | Bb4:2 Db5:2 | C5:4', {'insano': (0, 76), 'viy': (0, 70)})], dict(yat=50)), (kaya(A, 2), 3, [(kay(mA, 2), {'kem': (1, 104), 'kor': (0, 106), 'trp': (0, 98), 'insan2': (0, 96)})], dict(yuk=1, yc='D', bak=88, koro=84)), (kaya(['Fm', 'Db', 'Bbm', 'C'], 2), 3, [(kay('F5:4 | F5:2 Ab5:2 | Bb5:2 F5:2 | G5:4', 2), {'kem': (0, 106), 'insan2': (0, 98), 'kor': (-1, 100)})], dict(bak=88))], R, 'Gm')
+
+def safak():
+    """Şafak Roketi: re majör, 96. Kırk saniyelik geri sayım yükselişi; ateşlemede bütün orkestra ve koro"""
+    s = eser(96, 28); K = ['D', 'D', 'G', 'D', 'Bm', 'G', 'Em', 'A']; B = ['D', 'A', 'Bm', 'G', 'D', 'Bb', 'C', 'A']
+    mB = 'D5:1.5 E5:.5 F#5:1 A5:1 | E5:3 C#5:1 | D5:1.5 E5:.5 F#5:1 B5:1 | B5:2 A5:1 G5:1 | A5:1.5 F#5:.5 D5:1 A5:1 | Bb5:2 F5:1 D5:1 | E5:1 G5:1 C6:2 | C#6:2 A5:2'
+    R = dict(adim=.25, vurg=4, cel=[None, [0, None, 0, None, 2, None, 0, None, 3, None, 2, None, 0, None, 2, None], [0, 0, 2, 0, 3, 0, 2, 0, 0, 0, 2, 0, 3, 0, 2, 0], None, [0, 0, 2, 0, 3, 0, 2, 0, 0, 0, 2, 0, 3, 0, 2, 0]], viy=[None, None, [2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3, 2, 1, 2, 3], None, [2, 3, 4, 3, 2, 3, 4, 3, 2, 3, 4, 3, 2, 3, 4, 3]], kem=[None, None, None, None, [3, 4, 5, 4, 3, 4, 5, 4, 3, 4, 5, 4, 6, 5, 4, 3]], dav=[None, 'x...............', 'X.......x.......', None, 'X.......X.....x.'], tko=[None, None, ['x.....x.x.....x.', 'x.....x.x.x.x.xx'], None, ['X..x..xxX..x..xx', 'X..x..xxX.xxXxXx']], tki=[None, None, None, None, '....x.......x.x.'], dolgu=('X.x.X.xxX.xxXxXX', '..x...x.x.x.x.xx'), bak=[None, None, None, None, 'X.....X.X.......'])
+    zemin(s, 0, K, 1, R); yatak(s, 0, K, 46); soyle(s, 'D4:1.5 E4:.5 F#4:1 A4:1 | A4:4 | B4:1.5 A4:.5 G4:1 D4:1 | F#4:4 | D4:1.5 E4:.5 F#4:1 B4:1 | B4:2 D5:2 | G4:1 B4:1 E5:2 | C#5:4', 0, {'kor': (0, 82)}); koro(s, 4, K[4:], 46, 'insano')
+    zemin(s, 8, K, 2, R); yatak(s, 8, K, 56); soyle(s, 'F#5:3 A5:1 | F#5:4 | G5:3 B5:1 | A5:4 | B5:2 F#5:2 | D5:2 G5:2 | B5:3 G5:1 | A5:2 C#6:2', 8, {'kem': (0, 88)}); orta(s, 8, K, 'kor', 80, 50, 66); koro(s, 8, K, 62); yuksel(s, 16, 'A', 2, 110)
+    darbe(s, 16, 118); zemin(s, 16, B, 4, R); soyle(s, mB, 16, {'kem': (0, 110), 'trp': (0, 96), 'kor': (-1, 106)}); uyum(s, mB, 16, B, {'viy': (0, 84), 'trb': (-1, 86)}); bakir(s, 16, B, 88); koro(s, 16, B, 96, 'insan', 60, 79)
+    karar(s, 24, 'D', 112, True, 1.9); yatak(s, 26, ['G', 'D'], 46); soyle(s, 'B4:1.5 A4:.5 G4:1 D4:1 | F#4:4', 26, {'kor': (0, 70)}); s.nota('kon', nt('D2'), s.t(27), 4 * s.b, 56)
+    return s.cal('safak', kanal(), 3, -16.5, .55, '128k', bit=5)
+
+def yolculuk():
+    """Demir Yol: sol majör, 116. Tekerlek nabzıyla giden yaylılar, pencereden bakan keman"""
+    s = eser(116, 38); A = ['G', 'F', 'C', 'G', 'Em', 'C', 'Am', 'D']; B = ['C', 'D', 'G', 'Em', 'C', 'D', 'F', 'D']
+    mA = 'D5:1.5 B4:.5 G4:1 B4:1 | C5:1.5 A4:.5 F4:1 A4:1 | G4:1 C5:1 E5:1.5 D5:.5 | D5:3 B4:1 | E5:1.5 D5:.5 B4:1 G4:1 | C5:1 E5:1 G5:2 | E5:1 D5:.5 C5:.5 A4:1 C5:1 | D5:2 A4:2'
+    mB = 'E5:2 G5:2 | F#5:1.5 E5:.5 D5:2 | B5:2 G5:1 D5:1 | E5:3 B4:1 | C5:1 E5:1 G5:1 E5:1 | D5:1 F#5:1 A5:2 | A5:1.5 G5:.5 F5:1 C5:1 | D5:2 F#5:2'
+    T = [0, None, 0, 2, 0, None, 0, 2, 0, None, 0, 2, 0, None, 3, 2]; R = dict(adim=.25, vurg=4, alt=0, cel=[T] * 5, viy=[None, None, [None, None, 2, None, None, None, 1, None] * 2, [2, None, 1, 2, 3, None, 1, 2] * 2, None], git=[None, [0, None, 2, None, 3, None, 2, None, 4, None, 3, None, 2, None, 3, None], [0, None, 2, None, 3, None, 2, None, 4, None, 3, None, 2, None, 3, None], None, None], bas=['-', 'z', 'z', 'u', 'u'], dum=['x...x...x...x...', 'x...x...x...x...', 'X...x..xx...x...', 'X...x..xX...x.x.', None], dav=[None, None, None, 'X.......x.......', None], tek=[None, None, '..x...x...x...x.', '..x...x...x...x.', None])
+    zemin(s, 0, ['G', 'G'], 0, R); s.nota('celp', nt('G2'), 0, 8 * s.b, 42); zemin(s, 2, A, 1, R); yatak(s, 2, A, 42, False); soyle(s, mA, 2, {'solo': (0, 84)})
+    zemin(s, 10, A, 2, R); yatak(s, 10, A, 48); soyle(s, mA, 10, {'flt': (0, 74), 'kem': (0, 72)}); orta(s, 10, A, 'kor', 64, 52, 65); zemin(s, 18, B, 3, R); yatak(s, 18, B, 54); soyle(s, mB, 18, {'kem': (0, 92), 'kor': (-1, 86)}); uyum(s, mB, 18, B, {'viy': (0, 76)}); koro(s, 22, B[4:], 52, 'insano')
+    zemin(s, 26, A, 2, R); yatak(s, 26, A, 48); soyle(s, mA, 26, {'obo': (0, 80)}); orta(s, 26, A, 'cel', 64, 45, 60); zemin(s, 34, ['C', 'G', 'D'], 0, R); yatak(s, 34, ['C', 'G', 'D', 'G'], 44); soyle(s, 'E5:1.5 D5:.5 C5:1 G4:1 | B4:2 D5:2 | A4:2 F#4:2 | G4:4', 34, {'solo': (0, 74)}); s.nota('kon', nt('G1'), s.t(37), 4 * s.b, 54)
+    return s.cal('yolculuk', kanal(celk=dict(db=-25), viyk=dict(db=-27), dum=dict(db=-26), tek=dict(db=-37), solo=dict(db=-19.5), dav=dict(db=-25)), 2.1, -18.5, .45, '128k', bit=4)
+HEPSI = ['menu', 'ocak', 'day', 'night', 'desert', 'cave', 'win', 'dev', 'firtina', 'ay', 'kaiju', 'kral', 'agac', 'anka', 'zeval', 'afet', 'safak', 'yolculuk']
 if __name__ == '__main__':
-    a = sys.argv[1:] or ['menu', 'ocak', 'day', 'night', 'desert', 'cave', 'win', 'dev', 'firtina', 'ay', 'kaiju', 'kral', 'agac', 'anka', 'afet']
+    a = sys.argv[1:] or HEPSI
     with Pool(min(3, len(a))) as h: [print(r.get(), flush=True) for r in [h.apply_async(globals()[x]) for x in a]]

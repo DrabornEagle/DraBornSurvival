@@ -49,7 +49,13 @@ def kik(p, d, v):  # derin, kısa vuruş
     n = int(.5 * SR); t = np.arange(n) / SR; f = 47 + 135 * np.exp(-t / .028); x = 2 * np.pi * np.cumsum(f) / SR; y = np.tanh((np.sin(x) * np.exp(-t / .16)) * 1.7) + .28 * flt(gur(n, 3)[:, 0], 'band', [900, 3600], 1) * np.exp(-t / .006); return np.repeat((y * kose(n, .001, .1) * v)[:, None], 2, 1)
 def snr(p, d, v):  # büyük, kalın trampet
     n = int(.75 * SR); t = np.arange(n) / SR; f = 172 + 60 * np.exp(-t / .02); x = 2 * np.pi * np.cumsum(f) / SR; y = np.sin(x) * np.exp(-t / .1) * .9 + np.sin(x * 1.6) * np.exp(-t / .06) * .35; g = flt(gur(n, 4), 'band', [700, 4600], 1); g = g / g.std() * .42 * (np.exp(-t / .13) * .8 + .3 * np.exp(-t / .3))[:, None]; return (y[:, None] + g) * kose(n, .001, .3)[:, None] * v
-CALGI = {k: globals()[k] for k in ('syb', 'ree', 'syp', 'syl', 'sye', 'alt', 'brm', 'drb', 'yks', 'kik', 'snr')}
+def tko(p, d, v):  # dev deri davul (taiko): zarın kendi kipleri çabuk söner, geriye çınlama kalmaz
+    n = int(1.15 * SR); t = np.arange(n) / SR; f = hz(p) * (1 + .5 * np.exp(-t / .016)); x = 2 * np.pi * np.cumsum(f) / SR; y = np.sin(x) * np.exp(-t / .26) + .42 * np.sin(1.59 * x) * np.exp(-t / .085) + .2 * np.sin(2.14 * x) * np.exp(-t / .045); g = flt(gur(n, 21 + round(p)), 'band', [160, 1500], 1) * np.exp(-t / .02)[:, None] * 1.1 + flt(gur(n, 22), 'low', 420, 2) * np.exp(-t / .09)[:, None] * .9; return (np.tanh(y * 1.25)[:, None] + g) * kose(n, .0012, .3)[:, None] * v
+def dum(p, d, v):  # el davulu, orta vuruş
+    n = int(.55 * SR); t = np.arange(n) / SR; f = hz(p) * (1 + .3 * np.exp(-t / .02)); x = 2 * np.pi * np.cumsum(f) / SR; y = np.sin(x) * np.exp(-t / .12) + .3 * np.sin(1.59 * x) * np.exp(-t / .04); g = flt(gur(n, 31), 'band', [140, 1100], 1) * np.exp(-t / .014)[:, None] * .7; return (y[:, None] + g) * kose(n, .0012, .2)[:, None] * v
+def tek(p, d, v):  # el davulu, kenar vuruşu: parmak ve deri, maden yok
+    n = int(.22 * SR); t = np.arange(n) / SR; y = np.sin(2 * np.pi * hz(p) * t) * np.exp(-t / .022); g = flt(gur(n, 33), 'band', [500, 2400], 1) * np.exp(-t / .024)[:, None] * 1.2; return (y[:, None] * .7 + g) * kose(n, .001, .08)[:, None] * v
+CALGI = {k: globals()[k] for k in ('tko', 'dum', 'tek', 'syb', 'ree', 'syp', 'syl', 'sye', 'alt', 'brm', 'drb', 'yks', 'kik', 'snr')}
 _kasa = {}
 def cal(c, p, d, v):
     k = (c, round(p, 2), round(d, 3), round(v / 6)); y = _kasa.get(k)

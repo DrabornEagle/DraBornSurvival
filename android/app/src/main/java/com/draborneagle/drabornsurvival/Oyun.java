@@ -9,7 +9,6 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -23,12 +22,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -52,8 +50,7 @@ public final class Oyun extends Activity {
     private FrameLayout kok;
     private WebView web;
     private Depo depo;
-    private volatile String yeniApk;
-    private boolean izinBekliyor;
+    private final Kabuk kabuk = new Kabuk(this);
 
     @Override
     protected void onCreate(Bundle b) {
@@ -62,7 +59,7 @@ public final class Oyun extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         kok = new FrameLayout(this);
-        kok.setBackgroundColor(Color.rgb(18, 10, 28));
+        kok.setBackgroundColor(Color.rgb(12, 21, 26));
         // Klavye açılınca yazı alanı üstte kalsın
         kok.setOnApplyWindowInsetsListener((v, i) -> {
             int alt = Build.VERSION.SDK_INT >= 30 ? i.getInsets(WindowInsets.Type.ime()).bottom : 0;
@@ -73,13 +70,14 @@ public final class Oyun extends Activity {
         try { depo = new Depo(this); } catch (Exception e) { throw new IllegalStateException("Oyun dosyaları açılamadı", e); }
         kur();
         tamEkran();
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::geri);
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void kur() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(18, 10, 28));
+        web.setBackgroundColor(Color.rgb(12, 21, 26));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
@@ -147,14 +145,34 @@ public final class Oyun extends Activity {
     }
 
     /** Sayfaya olay gönderir (ana iş parçacığından) */
-    static void bildir(String json) {
+    static void bildir(String json) { cagir("yerelOlay", json); }
+    private static void paketBildir(String json) { cagir("yerelPaket", json); }
+    private static void cagir(String ad, String json) {
         Oyun o = acik;
-        if (o != null) o.runOnUiThread(() -> { if (o.web != null) o.web.evaluateJavascript("window.yerelOlay&&window.yerelOlay(" + json + ")", null); });
+        if (o != null) o.runOnUiThread(() -> { if (o.web != null) o.web.evaluateJavascript("window." + ad + "&&window." + ad + "(" + json + ")", null); });
     }
 
-    private static Depo.Ilerleme ilerleme() {
+    static Depo.Ilerleme ilerleme(String k) {
         final long[] son = {0};
-        return (d, t) -> { long n = System.currentTimeMillis(); if (n - son[0] > 90 || d >= t) { son[0] = n; bildir("{\"k\":\"dl\",\"done\":" + d + ",\"total\":" + t + "}"); } };
+        return (d, t) -> { long n = System.currentTimeMillis(); if (n - son[0] > 90 || d >= t) { son[0] = n; bildir("{\"k\":\"" + k + "\",\"done\":" + d + ",\"total\":" + t + "}"); } };
+    }
+
+    void isle(Runnable r) { is.execute(r); }
+
+    /** Bu içerik daha yeni bir kabuk mu istiyor? version.json → kabuk → kanal → {kod, surum}. Boş = hayır, içerik başlatıcıdan yenilenir. */
+    private String kabukIste(JSONObject u) throws IOException {
+        JSONObject k = u.optJSONObject("kabuk"), b = k == null ? null : k.optJSONObject(BuildConfig.KANAL);
+        if (b == null || b.optInt("kod") <= BuildConfig.VERSION_CODE) return "";
+        String s = b.optString("surum", u.optString("version"));
+        return kabuk.hazir(s) ? s : "";
+    }
+
+    interface Is { void yap(JSONObject u) throws Exception; }
+
+    /** Önbellek karışmış, listeyle dosyalar ayrı ana aitse son gönderimin kendi adresinden bir kez daha dener */
+    private void saglam(JSONObject u, Is i) throws Exception {
+        try { i.yap(u); }
+        catch (Exception e) { if (!depo.sabitle()) throw e; try { i.yap(depo.uzak()); } finally { depo.serbest(); } }
     }
 
     /** Oyunun çağırabildiği yerel işlevler */
@@ -164,50 +182,45 @@ public final class Oyun extends Activity {
         @JavascriptInterface public void denetle() {
             is.execute(() -> {
                 try {
-                    JSONObject u = depo.bak();
-                    if (u != null && u.getInt("code") > BuildConfig.VERSION_CODE && u.getString("version").matches("[0-9.]{3,16}") && Depo.varMi(String.format(Locale.ROOT, Depo.APK, u.getString("version")))) {
-                        yeniApk = u.getString("version");
-                        bildir(new JSONObject().put("k", "apk").put("ver", yeniApk).toString());
-                    } else if (u != null) {
-                        try { depo.guncelle(u, ilerleme()); }
-                        catch (Exception e) { if (!depo.sabitle()) throw e; try { u = depo.bak(); if (u != null) depo.guncelle(u, ilerleme()); } finally { depo.serbest(); } }
-                        if (u != null) { bildir("{\"k\":\"yeni\"}"); return; }
+                    JSONObject u = depo.uzak(); String ks = kabukIste(u);
+                    if (!ks.isEmpty()) bildir(new JSONObject().put("k", "apk").put("ver", ks).put("kanal", BuildConfig.KANAL).toString());
+                    else if (!depo.guncel(u)) {
+                        String once = depo.yapi(); boolean eksik = depo.paketEksik();
+                        saglam(u, y -> { if (!depo.guncel(y)) depo.guncelle(y, ilerleme("dl")); });
+                        if (eksik || !once.equals(depo.yapi())) { bildir("{\"k\":\"yeni\"}"); return; }
                     }
                     bildir("{\"k\":\"tamam\"}");
                 } catch (Exception e) { bildir("{\"k\":\"tamam\",\"cevrimdisi\":1}"); }
             });
         }
 
-        @JavascriptInterface public void apkIndir() { runOnUiThread(Oyun.this::kurmayaBasla); }
+        /** Zorunlu kabuk güncellemesi: APK kanalında indirip kurar, Play kanalında mağazayı açar */
+        @JavascriptInterface public void apkIndir() { runOnUiThread(kabuk::baslat); }
+
+        @JavascriptInterface public String kanal() { return BuildConfig.KANAL; }
+
+        @JavascriptInterface public boolean paketVar(String ad) { return depo.paketVar(ad); }
+
+        /** İsteğe bağlı paketi indirir; ilerleme ve sonuç window.yerelPaket ile döner */
+        @JavascriptInterface public void paketIndir(String ad) {
+            is.execute(() -> {
+                try {
+                    if (!depo.paketVar(ad)) {
+                        JSONObject u = depo.uzak();
+                        if (!kabukIste(u).isEmpty()) { paketBildir("{\"k\":\"pkhata\",\"m\":\"Önce uygulamayı güncelle\"}"); return; }
+                        final long[] son = {0};
+                        saglam(u, y -> depo.paketKur(ad, y, (d, t) -> { long n = System.currentTimeMillis(); if (n - son[0] > 90 || d >= t) { son[0] = n; paketBildir("{\"k\":\"pk\",\"done\":" + d + ",\"total\":" + t + "}"); } }));
+                    }
+                    paketBildir("{\"k\":\"pktamam\"}");
+                } catch (Exception e) { paketBildir("{\"k\":\"pkhata\",\"m\":\"Paket inmedi. Bağlantını denetle.\"}"); }
+            });
+        }
+
+        @JavascriptInterface public void paketSil(String ad) { is.execute(() -> { try { depo.paketSil(ad); } catch (IOException e) { /* dosyalar sonraki güncellemede silinir */ } }); }
 
         @JavascriptInterface public void kopyala(String s) {
             runOnUiThread(() -> { ClipboardManager m = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (m != null) m.setPrimaryClip(ClipData.newPlainText("DraBornSurvival", s)); });
         }
-    }
-
-    /** Kurma izni yoksa önce ayar ekranını aç: sistemin kendi uyarısı Android 14'te izin verilince kurulum penceresini de kapatıyor */
-    private void kurmayaBasla() {
-        if (!getPackageManager().canRequestPackageInstalls()) {
-            try {
-                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
-                izinBekliyor = true; bildir("{\"k\":\"izin\"}"); return;
-            } catch (RuntimeException e) { /* bu telefonda ayar ekranı yok: izni sistem kendisi sorsun */ }
-        }
-        apkKur();
-    }
-
-    private void apkKur() {
-        is.execute(() -> {
-            String v = yeniApk;
-            if (v == null || !v.matches("[0-9.]{3,16}")) return;
-            File f = new File(getCacheDir(), "guncelleme.apk");
-            try {
-                final long[] t = {0}; Depo.Ilerleme il = ilerleme();
-                try (FileOutputStream o = new FileOutputStream(f)) { Depo.indir(String.format(Locale.ROOT, Depo.APK, v), o, 200L << 20, n -> { t[0] += n; il.ol(t[0], Math.max(t[0] + 1, 20L << 20)); }); }
-                Kurulum.baslat(this, f);
-                bildir("{\"k\":\"kur\"}");
-            } catch (Exception e) { bildir("{\"k\":\"hata\",\"m\":\"İndirilemedi, bağlantını denetle\"}"); } finally { f.delete(); }
-        });
     }
 
     private static final class Sinirli extends InputStream {
@@ -232,17 +245,18 @@ public final class Oyun extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) tamEkran(); }
 
     @Override @SuppressWarnings("deprecation") @SuppressLint("GestureBackNavigation")
-    public void onBackPressed() {
+    public void onBackPressed() { geri(); }
+
+    /** Geri: oyunda pencere kapatır, ana ekranda uygulamayı arka plana alır */
+    private void geri() {
+        if (web == null) return;
         web.evaluateJavascript("!!(window.yerelGeri&&window.yerelGeri())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
 
     @Override protected void onPause() { super.onPause(); web.onPause(); }
 
     @Override protected void onResume() {
-        super.onResume(); web.onResume(); tamEkran();
-        if (!izinBekliyor) return;
-        izinBekliyor = false;
-        if (getPackageManager().canRequestPackageInstalls()) apkKur(); else bildir("{\"k\":\"hata\",\"m\":\"Kurma izni verilmedi, yeni sürüm kurulmadı\"}");
+        super.onResume(); web.onResume(); tamEkran(); kabuk.donus();
     }
 
     @Override protected void onDestroy() {

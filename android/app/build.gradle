@@ -12,17 +12,24 @@ def al = { String k, String env -> anahtar.getProperty(k) ?: System.getenv(env) 
 
 android {
     namespace 'com.draborneagle.drabornsurvival'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.draborneagle.drabornsurvival'
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         // -P değerleri yalnız denemede: uygulamanın kendi kendini yeni APK'ya yükseltmesi yerel sunucuyla sınanır
-        versionCode((findProperty('dbsKod') ?: surum.code) as int)
         versionName((findProperty('dbsSurum') ?: surum.version) as String)
         buildConfigField 'String', 'KOK', "\"${findProperty('dbsKok') ?: 'https://raw.githubusercontent.com/DrabornEagle/DraBornSurvival/HEAD/'}\""
         buildConfigField 'String', 'SONKAYIT', "\"${findProperty('dbsSha') ?: 'https://api.github.com/repos/DrabornEagle/DraBornSurvival/commits/HEAD'}\""
     }
+    // İki dağıtım kanalı, aynı oyun: "apk" GitHub'dan iner ve kendi APK'sını kurabilir; "play" yalnız Google Play'den güncellenir.
+    // Oyun içeriği ikisinde de başlatıcıdan yenilenir. Sürüm kodları ayrı sayılır (surum.json: code ve play).
+    flavorDimensions = ['kanal']
+    productFlavors {
+        apk { dimension 'kanal'; isDefault true; versionCode((findProperty('dbsKod') ?: surum.code) as int); buildConfigField 'String', 'KANAL', '"apk"' }
+        play { dimension 'kanal'; versionCode((findProperty('dbsKod') ?: surum.play) as int); buildConfigField 'String', 'KANAL', '"play"' }
+    }
+    bundle { language { enableSplit = false } }
     signingConfigs {
         yayin {
             if (al('dosya', 'DBS_KEYSTORE')) {
@@ -50,7 +57,7 @@ android {
 
 // Derlenmiş oyun (../dist) APK içine girer: ilk açılış internetsiz de çalışır
 tasks.register('oyunuKopyala', Sync) {
-    from rootProject.file('../dist')
+    from(rootProject.file('../dist')) { exclude '*-fhd.js', 'img/fhd/**' } // Full HD paketi isteyene sonradan iner
     into layout.buildDirectory.dir('oyunvarlik/oyun')
     doFirst { if (!rootProject.file('../dist/version.json').exists()) throw new GradleException('Önce: node tools/build.mjs') }
 }

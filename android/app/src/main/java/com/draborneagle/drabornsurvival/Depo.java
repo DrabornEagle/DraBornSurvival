@@ -25,10 +25,10 @@ import java.util.Set;
 /**
  * Oyun dosyaları içerik özetine göre saklanır. APK içindeki dosya aynıysa oradan okunur,
  * değişen dosyalar GitHub'dan iner, SHA-256 ile doğrulanır ve hepsi tamamlanınca tek adımda etkinleşir.
+ * İsteğe bağlı paketler (Full HD Texture) APK'da yoktur: oyuncu isterse iner, sonra her güncellemede oyunla birlikte yenilenir.
  */
 final class Depo {
     private String kaynak = BuildConfig.KOK + "dist/";
-    static final String APK = BuildConfig.KOK + "apk/DraBornSurvival-v%1$s.apk";
     private static final int ENFAZLA = 64 << 20;
 
     interface Ilerleme { void ol(long done, long total); }
@@ -39,14 +39,16 @@ final class Depo {
     }
 
     private final AssetManager varlik;
-    private final File depo, aktifDosya;
+    private final File depo, aktifDosya, istekDosya;
     private final JSONObject paket;
     private volatile JSONObject aktif;
+    /** oyuncunun istediği ek paketler */
+    private volatile Set<String> istek = new HashSet<>();
 
     Depo(Context c) throws Exception {
         varlik = c.getAssets();
         depo = new File(c.getFilesDir(), "depo");
-        aktifDosya = new File(c.getFilesDir(), "aktif.json");
+        aktifDosya = new File(c.getFilesDir(), "aktif.json"); istekDosya = new File(c.getFilesDir(), "paketler.txt");
         if (!depo.isDirectory() && !depo.mkdirs()) throw new IOException("depo açılamadı");
         try (InputStream in = varlik.open("oyun/version.json")) { paket = new JSONObject(metin(in)); }
         aktif = paket;
@@ -55,6 +57,46 @@ final class Depo {
             // Daha yeni bir APK kurulduysa eski indirme değil APK'nın kendi dosyaları geçerlidir
             if (a.getInt("code") >= paket.getInt("code") && a.optInt("apk") == BuildConfig.VERSION_CODE && tam(a)) aktif = a;
         } catch (Exception bozuk) { aktif = paket; }
+        if (istekDosya.exists()) try (InputStream in = new FileInputStream(istekDosya)) { for (String s : metin(in).split("\n")) if (s.matches("[a-z]{1,16}")) istek.add(s); } catch (IOException bozuk) { /* paketsiz devam */ }
+    }
+
+    private void istekYaz(Set<String> y) throws IOException { yaz(istekDosya, String.join("\n", y)); istek = y; }
+
+    private static void yaz(File f, String s) throws IOException {
+        File gec = new File(f.getPath() + ".gec");
+        try (FileOutputStream o = new FileOutputStream(gec)) { o.write(s.getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
+        if (!gec.renameTo(f)) throw new IOException("yazılamadı: " + f.getName());
+    }
+
+    private static JSONObject paketDosya(JSONObject s, String ad) {
+        JSONObject p = s.optJSONObject("paketler"), q = p == null ? null : p.optJSONObject(ad);
+        return q == null ? null : q.optJSONObject("files");
+    }
+
+    /** Paket istenmiş ve etkin sürüme ait bütün dosyaları inmiş mi */
+    boolean paketVar(String ad) { return istek.contains(ad) && paketTam(aktif, ad); }
+
+    private boolean paketTam(JSONObject s, String ad) {
+        JSONObject f = paketDosya(s, ad);
+        if (f == null || f.length() == 0) return false;
+        for (Iterator<String> i = f.keys(); i.hasNext(); ) { JSONObject d = f.optJSONObject(i.next()); if (d == null || !gecerli(d.optString("h")) || new File(depo, d.optString("h")).length() != d.optLong("s")) return false; }
+        return true;
+    }
+
+    /** İstenen ama eksik kalan paket: yeni APK kurulunca paketin sürümü değişmiş olabilir */
+    boolean paketEksik() { for (String p : istek) if (paketDosya(aktif, p) != null && !paketTam(aktif, p)) return true; return false; }
+
+    /** Paketi indirir; oyun sürümü eskiyse ikisi birlikte yenilenir. */
+    void paketKur(String ad, JSONObject u, Ilerleme il) throws Exception {
+        if (paketDosya(u, ad) == null) throw new IOException("paket yok: " + ad);
+        Set<String> once = istek, y = new HashSet<>(once); y.add(ad);
+        istekYaz(y);
+        try { guncelle(u, il); } catch (Exception e) { istekYaz(once); throw e; }
+    }
+
+    void paketSil(String ad) throws IOException {
+        Set<String> y = new HashSet<>(istek); y.remove(ad); istekYaz(y);
+        temizle();
     }
 
     private static String ozet(JSONObject s, String yol) {
@@ -78,7 +120,13 @@ final class Depo {
         JSONObject a = aktif;
         if (yol.equals("version.json")) { byte[] b = a.toString().getBytes(StandardCharsets.UTF_8); return new Kaynak(new ByteArrayInputStream(b), b.length); }
         String h = ozet(a, yol);
-        if (!gecerli(h)) return null;
+        if (!gecerli(h)) {
+            for (String p : istek) {
+                JSONObject f = paketDosya(a, p), d = f == null ? null : f.optJSONObject(yol);
+                if (d != null && paketVar(p)) return new Kaynak(new FileInputStream(new File(depo, d.optString("h"))), d.optLong("s"));
+            }
+            return null;
+        }
         long boy = a.optJSONObject("files").optJSONObject(yol).optLong("s");
         if (h.equals(ozet(paket, yol))) return new Kaynak(varlik.open("oyun/" + yol), boy);
         return new Kaynak(new FileInputStream(new File(depo, h)), boy);
@@ -86,13 +134,15 @@ final class Depo {
 
     String yapi() { return aktif.optString("build"); }
 
-    /** Uzak sürümü okur. Dönen: null = güncel, aksi hâlde uzak sürüm bilgisi */
-    JSONObject bak() throws Exception {
+    boolean guncel(JSONObject u) { return u.optString("build").equals(yapi()) && !paketEksik(); }
+
+    /** Sunucudaki son sürümün bilgisi */
+    JSONObject uzak() throws Exception {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         indir(kaynak + "version.json", b, 4 << 20, null);
         JSONObject u = new JSONObject(b.toString("UTF-8"));
         u.getInt("code"); u.getJSONObject("files"); u.getString("build");
-        return u.getString("build").equals(yapi()) ? null : u;
+        return u;
     }
 
     /**
@@ -112,17 +162,20 @@ final class Depo {
 
     /** Değişen dosyaları indirir ve yeni sürümü etkinleştirir */
     void guncelle(JSONObject u, Ilerleme il) throws Exception {
-        JSONObject f = u.getJSONObject("files");
+        JSONObject f = new JSONObject();
+        List<JSONObject> parca = new ArrayList<>(); parca.add(u.getJSONObject("files"));
+        for (String p : istek) { JSONObject q = paketDosya(u, p); if (q != null) parca.add(q); }
+        for (JSONObject q : parca) for (Iterator<String> i = q.keys(); i.hasNext(); ) { String y = i.next(); f.put(y, q.getJSONObject(y)); }
         List<String> eksik = new ArrayList<>(); Set<String> gorulen = new HashSet<>(); long top = 0;
         for (Iterator<String> i = f.keys(); i.hasNext(); ) {
-            String y = i.next(), h = ozet(u, y); long s = f.getJSONObject(y).getLong("s");
+            String y = i.next(), h = f.getJSONObject(y).optString("h"); long s = f.getJSONObject(y).getLong("s");
             if (!gecerli(h) || y.contains("..") || y.startsWith("/") || s < 0 || s > ENFAZLA) throw new IOException("geçersiz kayıt: " + y);
             if (h.equals(ozet(paket, y)) || new File(depo, h).length() == s && s > 0) continue;
             eksik.add(y); if (gorulen.add(h)) top += s;
         }
         final long[] bitti = {0}; final long toplam = Math.max(1, top); il.ol(0, toplam);
         for (String y : eksik) {
-            String h = ozet(u, y); File hedef = new File(depo, h), gec = new File(depo, h + ".gec");
+            String h = f.getJSONObject(y).getString("h"); File hedef = new File(depo, h), gec = new File(depo, h + ".gec");
             if (hedef.exists()) continue;
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             try (FileOutputStream o = new FileOutputStream(gec)) {
@@ -135,12 +188,16 @@ final class Depo {
             if (!onalti(md.digest()).equals(h) || !gec.renameTo(hedef)) { gec.delete(); throw new IOException("dosya doğrulanamadı: " + y); }
         }
         u.put("apk", BuildConfig.VERSION_CODE);
-        File gec = new File(aktifDosya.getPath() + ".gec");
-        try (FileOutputStream o = new FileOutputStream(gec)) { o.write(u.toString().getBytes(StandardCharsets.UTF_8)); o.getFD().sync(); }
-        if (!gec.renameTo(aktifDosya)) throw new IOException("sürüm etkinleştirilemedi");
+        yaz(aktifDosya, u.toString());
         aktif = u;
-        Set<String> kalan = new HashSet<>();
-        for (Iterator<String> i = f.keys(); i.hasNext(); ) kalan.add(ozet(u, i.next()));
+        temizle();
+    }
+
+    /** Etkin sürümün ve istenen paketlerin kullanmadığı dosyaları siler */
+    private void temizle() {
+        JSONObject a = aktif; Set<String> kalan = new HashSet<>(); List<JSONObject> parca = new ArrayList<>(); parca.add(a.optJSONObject("files"));
+        for (String p : istek) parca.add(paketDosya(a, p));
+        for (JSONObject q : parca) if (q != null) for (Iterator<String> i = q.keys(); i.hasNext(); ) { JSONObject d = q.optJSONObject(i.next()); if (d != null) kalan.add(d.optString("h")); }
         File[] hepsi = depo.listFiles();
         if (hepsi != null) for (File d : hepsi) if (!kalan.contains(d.getName())) d.delete();
     }

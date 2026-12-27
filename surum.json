@@ -1,14 +1,38 @@
 {
-  "version": "0.7.2",
-  "code": 9,
+  "version": "0.7.3",
+  "code": 10,
+  "play": 1,
+  "kabuk": {
+    "apk": {
+      "kod": 10,
+      "surum": "0.7.3"
+    },
+    "play": {
+      "kod": 1,
+      "surum": "0.7.3"
+    }
+  },
   "notes": [
-    "Oyunun görüntüsü birebir 0.4.0 sürümüne döndü: çözünürlük, ışık, gölge, gökyüzü, blok dokuları ve çimen rengi",
-    "Bütün sayfalarda mor zemin geri geldi",
-    "0.5.0'dan bu yana yapılan bütün grafik ve optimizasyon değişiklikleri geri alındı",
-    "Ayarlar 0.4.0 düzeninde: Görüntü kalitesi, Kare hızı ve Görüş mesafesi; Gölgeler ve Gelişmiş ışıklandırma düğmeleri kalktı",
-    "Yeni devler, yedi ay türü, doğal afetler, müzikler, kahraman modelleri ve düğme yerleşimi yerinde duruyor"
+    "Yeni dev Zeval: son istasyonda trenden inen yolcu onu uyandırır; blokları ve seni içine çeker, yedi evrede büyür",
+    "Ejder Ekspresi: altı istasyonlu tren hattı. Kapılar açılınca bin, otur, yolculuk et",
+    "Şafak Roketi: her gün şafakta kalkan devasa roket",
+    "Full HD Texture paketi: Ayarlar'dan indir, HD ile Full HD arasında geçiş yap; ikisinin ayarları ayrı saklanır",
+    "Bütün müzikler yeniden bestelendi; aralara karışan çan ve metal sesinin nedeni bulundu ve kaldırıldı",
+    "Mor sayfa zemininin yerine ejder pulu dokulu, köz ışıklı yeni tasarım geldi",
+    "Yeni içerik artık yalnız başlatıcıdan iner: APK kurmak ya da bilinmeyen kaynak izni gerekmez",
+    "Oyuncu şikâyet etme ve engelleme, sohbet kuralları, web'den hesap silme"
   ],
   "gecmis": [
+    {
+      "version": "0.7.2",
+      "notes": [
+        "Oyunun görüntüsü birebir 0.4.0 sürümüne döndü: çözünürlük, ışık, gölge, gökyüzü, blok dokuları ve çimen rengi",
+        "Bütün sayfalarda mor zemin geri geldi",
+        "0.5.0'dan bu yana yapılan bütün grafik ve optimizasyon değişiklikleri geri alındı",
+        "Ayarlar 0.4.0 düzeninde: Görüntü kalitesi, Kare hızı ve Görüş mesafesi; Gölgeler ve Gelişmiş ışıklandırma düğmeleri kalktı",
+        "Yeni devler, yedi ay türü, doğal afetler, müzikler, kahraman modelleri ve düğme yerleşimi yerinde duruyor"
+      ]
+    },
     {
       "version": "0.7.1",
       "notes": [
