@@ -302,8 +302,27 @@ def dogal(n,a,b,r):
 def run(a):
     i,n=a; r=np.random.default_rng(1000+i*17); return dogal(n,*L[n](r),r)
 # ---- ince ayrıntı katmanı: 2 blokta bir yinelenir, yakından bakınca yüzeyin dokusunu verir (R: açıklık, G/B: normal)
-SINIF=['tas','toprak','cim','ahsap','kabuk','kar','metal','seramik','dokuma']
+SINIF=['tas','toprak','cim','ahsap','kabuk','kar','metal','seramik','dokuma','oyma','tuy','zincir','deri','pul','kemik','kristal']
 SN={'grass':2,'dirt':1,'sand':1,'redsand':1,'sandstone':0,'redrock':0,'snow':5,'ice':6,'deepice':6,'gravel':0,'mud':1,'ash':1,'blackglass':6,'log':4,'logdark':4,'logpale':4,'logtop':3,'planks':3,'planksdark':3,'redbrick':7,'whitebrick':7,'roof':7,'roofblue':7,'hay':8,'cloth':8,'leaves':2,'needles':2,'cactus':7,'shroom':5,'shroomstem':4,'bone':7,'crystal':6,'ironblock':6,'goldblock':6,'glass':6,'lampglow':7,'lava':0}
+def oyma():
+    """işlemeli metal: kıvrımlı dal ve yaprak kabartması (kenarları kesintisiz)"""
+    from PIL import ImageDraw
+    M=S*2; im=Image.new('L',(M,M),0); d=ImageDraw.Draw(im); g=M/4
+    def cz(P,w):
+        for ox in(-M,0,M):
+            for oy in(-M,0,M): d.line([(x+ox,y+oy) for x,y in P],fill=255,width=w,joint='curve')
+    def yp(x,y,a,l):
+        for ox in(-M,0,M):
+            for oy in(-M,0,M):
+                Q=[(x+ox+np.cos(a)*l*t-np.sin(a)*l*.32*np.sin(np.pi*t)*q,y+oy+np.sin(a)*l*t+np.cos(a)*l*.32*np.sin(np.pi*t)*q) for q,T in((1,np.linspace(0,1,9)),(-1,np.linspace(1,0,9))) for t in T]; d.polygon(Q,fill=255)
+    for j in range(4):
+        for i in range(4):
+            cx,cy=(i+.5)*g,(j+.5)*g; s=1 if (i+j)%2 else -1; P=[]
+            for t in np.linspace(0,1,60): a=t*2.35*2*np.pi+(0 if s>0 else np.pi); r=g*.47*(1-t*.86); P.append((cx+np.cos(a)*r,cy+s*np.sin(a)*r))
+            cz(P,13)
+            for t in (.08,.24,.4,.56): a=t*2.35*2*np.pi+(0 if s>0 else np.pi); r=g*.47*(1-t*.86); yp(cx+np.cos(a)*r,cy+s*np.sin(a)*r,s*(a+1.9),g*.17*(1-t*.5))
+            yp(i*g+g*.02,j*g+g*.02,.785,g*.16); yp(i*g+g*.02,j*g+g*.02,.785+np.pi,g*.16)
+    a=np.asarray(im.resize((S,S),Image.LANCZOS)).astype(np.float32)/255; return blur(a,1.4)*.75+blur(a,4)*.5
 def detay(k):
     r=np.random.default_rng(500+k); n=SINIF[k]; st=9; A=1.
     if n=='tas': e,i,lv,pl,_=shards(r,500,.05); h=fbm(12,6,r)*1.5+pl*.10-ss(.05,0,np.abs(fbm(10,4,r)))*.35-(blur((r.random((S,S))>.992).astype(float),1.3)*9).clip(0,1)*.5
@@ -314,13 +333,29 @@ def detay(k):
     elif n=='kar': e,i,lv,pl,_=shards(r,3600,.02); h=pl*.35+fbm(20,4,r)*.6+lv*.25; st=5
     elif n=='metal': h=fbm(150,2,r,6)*.3+fbm(6,2,r,150)*.12+fbm(7,4,r)*.55-(blur((r.random((S,S))>.9985).astype(float),2.2)*22).clip(0,1)*.5; st=5
     elif n=='seramik': h=fbm(16,5,r)*.8-(blur((r.random((S,S))>.985).astype(float),1.)*7).clip(0,1)*.55+fbm(60,2,r)*.4; st=7
+    elif n=='oyma': h=oyma()*1.2+fbm(7,3,r)*.25; st=8
+    elif n=='tuy': u=(X/S*8+fbm(8,2,r,2)*.35)%1; h=.45*np.abs(np.sin((Y/S*56+np.abs(u-.5)*9)*np.pi))+ss(.5,.05,np.abs(u-.5))*.5+fbm(120,2,r,8)*.35-ss(.42,.5,np.abs(u-.5))*.5; st=7
+    elif n=='zincir':
+        h=np.zeros((S,S),np.float32); N=16
+        for q in(0,1):
+            u=((X/S*N+q*.5)%1-.5); v=((Y/S*N+q*.5)%1-.5); rr=np.sqrt((u*1.02)**2+(v*1.02)**2); t=1-((rr-.43)/.13)**2; t=np.sqrt(t.clip(0,1))*(.75+.5*(v if q else -v)); h=np.maximum(h,t)
+        h=h+fbm(8,3,r)*.12; st=9
+    elif n=='deri': e,i,lv,pl,_=shards(r,5200,.02); e2,i2,lv2,_,_=shards(r,160,.05); h=ss(0,.6,e)*.55+fbm(10,4,r)*.5-ss(.1,0,e2)*.4*lv2-ss(.035,0,np.abs(fbm(6,3,r)))*.35; st=7
+    elif n=='pul':
+        N=10; row=np.floor(Y/S*N); fy=Y/S*N-row; uf=lambda q: ((X/S*N+((row-q)%2)*.5)%1-.5)*2; u1=uf(1); u0=uf(0); ic=fy<np.sqrt((1-u1*u1).clip(0,1))*.92
+        h=np.where(ic,(1+fy)*.5+.18*np.cos(u1*1.6)-.25*ss(.3,0,np.sqrt((1-u1*u1).clip(0,1))*.92-fy),fy*.45+.12*np.cos(u0*1.6)-.1)
+        h=h+fbm(40,3,r)*.12; st=9
+    elif n=='kemik': h=fbm(26,4,r,4)*.8+fbm(6,4,r)*.5-(blur((r.random((S,S))>.994).astype(float),1.5)*9).clip(0,1)*.55-ss(.03,0,np.abs(fbm(9,3,r,3)))*.4; st=7
+    elif n=='kristal':
+        d1,d2,i,v,kk=voro(49,r); T=(r.random((kk,2))-.5)*2; h=(v[...,0]*T[i][...,0]+v[...,1]*T[i][...,1])*7+r.random(kk)[i]*.35-ss(.02,0,d2-d1)*.5; d1,d2,i,v,kk=voro(225,r); T=(r.random((kk,2))-.5)*2; h=h+(v[...,0]*T[i][...,0]+v[...,1]*T[i][...,1])*5+fbm(5,3,r)*.2; st=6
     else: a=np.sin(X/S*2*np.pi*96); b=np.sin(Y/S*2*np.pi*96); h=np.where(((X/S*96).astype(int)+(Y/S*96).astype(int))%2>0,np.abs(a),np.abs(b))*.55+fbm(60,2,r)*.4+fbm(6,3,r)*.3; st=6
     h=h-blur(h,40); h=h/(h.std()*5.2)+.5; nx,ny=normal(np.clip(h,0,1),st*1.5); return np.clip(np.dstack([h,nx*.5+.5,ny*.5+.5]),0,1)
 if __name__=='__main__':
-    with Pool(4) as p: res=p.map(run,list(enumerate(NAMES)),1); dt=p.map(detay,range(len(SINIF)),1)
-    D=np.zeros((3*S,3*S,3),np.uint8)
-    for i,d in enumerate(dt): D[i//3*S:i//3*S+S,i%3*S:i%3*S+S]=(d*255+.5).astype(np.uint8)
+    with Pool(4) as p: dt=p.map(detay,range(len(SINIF)),1); res=[] if '--detay' in sys.argv else p.map(run,list(enumerate(NAMES)),1)
+    D=np.zeros((4*S,4*S,3),np.uint8)
+    for i,d in enumerate(dt): D[i//4*S:i//4*S+S,i%4*S:i%4*S+S]=(d*255+.5).astype(np.uint8)
     Image.fromarray(D).save(f'{ROOT}/public/img/detay.webp',quality=82,method=4)
+    if '--detay' in sys.argv: sys.exit()
     cols=8; rows=(len(NAMES)+cols-1)//cols; A=np.zeros((rows*S,cols*S,4),np.uint8); N=np.full((rows*S,cols*S,3),128,np.uint8); avg={}
     for i,(a,n) in enumerate(res):
         y,x=(i//cols)*S,(i%cols)*S; A[y:y+S,x:x+S]=(np.clip(a,0,1)*255+.5).astype(np.uint8); N[y:y+S,x:x+S]=(np.clip(n,0,1)*255+.5).astype(np.uint8); m=a[...,3]>.5; avg[NAMES[i]]=[int(v*255) for v in a[...,:3][m].mean(0)]

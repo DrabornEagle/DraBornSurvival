@@ -30,15 +30,21 @@ vec3 ambL(vec3 N,float sky,float blk,float ao,vec3 w){float sk=sky*sky*(.4+.6*sk
 `;
 /** heykel yüzeyi: malzemeye göre ince doku (metal çizikleri, deri gözeneği, kumaş örgüsü), oyuklarda kir, kenarlarda aşınma */
 /** pul: bazalt pullu devler için hücreli yüzey; öteki modellerin gölgelendiricisi bu yükü hiç taşımaz */
+export const YUZV = /*glsl*/`
+/** yüzey sınıfları: ölçek, renk karşıtlığı, kabartma, pürüz oynaması */
+const vec4 YS[16]=vec4[16](vec4(1.1,.8,.9,.3),vec4(1.3,.8,.9,.2),vec4(1.3,.9,.8,.2),vec4(1.2,.9,.8,.3),vec4(.9,1.,1.,.2),vec4(1.2,.4,.4,.3),vec4(1.3,.26,.24,.4),vec4(1.1,.62,.55,.4),vec4(2.1,.62,.6,.1),vec4(3.1,.6,.95,.45),vec4(1.35,1.,.85,.2),vec4(3.2,1.3,1.3,.4),vec4(1.8,.66,.7,.4),vec4(2.,1.14,1.2,.4),vec4(1.25,.85,.75,.3),vec4(1.,.7,1.5,.5));
+flat out mediump vec4 vYs;flat out mediump float vYk;uniform highp float uYz;
+float yuzS(float y){float k=floor(y*255.+.5),r=floor(k/16.);k-=r*16.;vYk=k;vYs=YS[int(k)];return r/15.;}
+`;
 export const YUZ = (pul: boolean) => /*glsl*/`
-void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,highp vec3 p,vec3 No){if(em>.2)return;float te=me>.01&&me<.055?.28:1.;vec3 an=abs(No);highp vec2 q=an.x>max(an.y,an.z)?p.zy:an.y>an.z?p.xz:p.xy;
- float kl=me>.3?6.:me>.055&&me<.1?2.:ro>.82?8.:me>.01&&me<.055?5.:7.;vec3 dt=texture(uDet,vec3(q*(kl>7.5?1.9:kl>5.5?.95:1.3),kl)).xyz;
- mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35);float d=a.r*.55+dt.x*.45;c*=mix(1.,mix(.6,1.32,d),te);c=mix(c*vec3(.46,.38,.36),c,smoothstep(.34,.9,ao));if(me>.3)c*=1.+.35*smoothstep(.62,.9,a.g);
- N=normalize(N+(vec3(a.b,a.a,a.b)-.5)*mix(.4,.16,me)*te);vec2 dn=(dt.yz-.5)*mix(.95,.42,me)*te;N=normalize(N+(an.x>max(an.y,an.z)?vec3(0.,dn.y,dn.x):an.y>an.z?vec3(dn.x,0.,dn.y):vec3(dn.x,dn.y,0.)));
+void yuzD(inout vec3 c,inout vec3 N,inout float ro,float me,float em,float ao,highp vec3 p,vec3 No,vec4 Y,float kl){if(em>.2)return;float te=me>.01&&me<.055?.3:1.;vec3 an=No*No;an*=an;float us=step(.62*(an.x+an.y+an.z),an.y),yw=an.x/(an.x+an.z+1e-4);
+ highp vec3 q=p*Y.x;vec3 t1=texture(uDet,vec3(us>.5?q.xz:q.zy,kl)).xyz,t2=texture(uDet,vec3(us>.5?q.zx*.37:q.xy,kl)).xyz,dt=mix(t2,t1,us>.5?.72:yw);
+ mediump vec4 a=texture(uNoise,vec2(p.x+p.z*.71,p.y-p.z*.33)*1.35);float d=dt.x;c*=mix(1.,mix(.46,1.42,d),Y.y*te)*mix(1.,.7+.6*a.r,te);c*=mix(1.,.12+.88*smoothstep(.24,.6,d),clamp(Y.y*3.-3.,0.,1.));c=mix(c*vec3(.46,.38,.36),c,smoothstep(.34,.9,ao));if(me>.3)c*=1.+.35*smoothstep(.62,.9,a.g);
+ vec2 n1=t1.yz-.5,n2=t2.yz-.5;vec3 dn=us>.5?vec3(n1.x+n2.y*.4,0.,n1.y+n2.x*.4):vec3(n2.x*(1.-yw),mix(n2.y,n1.y,yw),n1.x*yw);N=normalize(N+(vec3(a.b,a.a,a.b)-.5)*mix(.36,.14,me)*te+dn*Y.z*te);
  if(me>.055&&me<.078){float t=texture(uNoise,vec2(atan(p.x,p.z+.02)*1.9,p.y*.55+p.z*.4)).g;t=smoothstep(.25,.75,t);c*=mix(.42,1.34,t);N=normalize(N+vec3(p.z,0.,-p.x)*(t-.5)*3.);}else if(me>.078&&me<.1){float t=texture(uNoise,vec2((p.x+p.z)*1.15,p.y*.17)).g*.6+texture(uNoise,vec2((p.x-p.z)*2.9+.3,p.y*.4)).g*.4;t=smoothstep(.3,.7,t);c*=mix(.58,1.2,t);N=normalize(N+vec3(.7,0.,.7)*(t-.5)*.5);}
 ${pul ? ` else if(me>=.1&&me<.12){highp vec3 q=p*1.9,f0=floor(q-.5);float d1=9.,d2=9.;vec3 mr=vec3(0);float id=0.;for(int i=0;i<8;i++){highp vec3 g=f0+vec3(i&1,(i>>1)&1,i>>2);vec3 h=fract(sin(vec3(dot(g,vec3(12.7,31.1,7.4)),dot(g,vec3(26.9,18.3,24.6)),dot(g,vec3(11.3,27.1,12.4))))*437.58);vec3 r=g+.5+(h-.5)*.62-q;float l=dot(r,r);if(l<d1){d2=d1;d1=l;mr=r;id=h.x;}else if(l<d2)d2=l;}
  float e=sqrt(d2)-sqrt(d1),k=smoothstep(.03,.24,e);c*=mix(.34,.86+.42*id,k)*(1.+.35*smoothstep(.2,.5,e));N=normalize(N-vec3(mr.x*.35,mr.y,mr.z*.35)*(1.1-.5*k));ro=mix(.95,ro-.12,k);}` : ''}
- ro=clamp(ro+(a.g-.5)*.3+(dt.x-.5)*.45,.1,1.);}
+ ro=clamp(ro+(a.g-.5)*.26+(.5-dt.x)*Y.w,.1,1.);}
 /** çevre yansıması: parlak ufuk kuşağı, koyu zemin; metal bu karşıtlıkla metal görünür */
 vec3 cevre(float ry,float gok,vec3 yer){vec3 s=ry>0.?mix(uHor*1.3+uGlow*.22,uZen*1.35+uAmbS*.3,smoothstep(0.,.6,ry)):mix(uHor*.85,uAmbG*.55,smoothstep(0.,-.22,ry));return s*gok+yer*.3;}
 `;
@@ -123,17 +129,17 @@ export const farV = VS + /*glsl*/`in vec3 position,normal,aCol;out mediump vec3 
 export const farF = FS + UFUK + /*glsl*/`in mediump vec3 vC,vN;in mediump vec4 vF;in highp vec4 vX;out vec4 o;uniform mediump sampler2D uMask;void main(){if(texture(uMask,vX.xz/2048.+.5).r>.5)discard;vec3 n;float ao;vec3 c=ufukC(vC,vX.xyz,normalize(vN),vX.w,n,ao);
  float bu=uIs<.5?1.:1.-.5*smoothstep(.5,.68,texture(uNoise,(vX.xz-uSunDir.xz*vX.y)*.0019+uTime*vec2(.0021,.0011)).r+(uCloud-.34)*.35)*(1.-uNight);o=cik(mix(c*(uSunCol*max(dot(n,uSunDir),0.)*bu+mix(uAmbG,uAmbS,n.y*.5+.5)*ao),vF.rgb,vF.a));}`;
 // ───── karakter, canavar, eşya ─────
-export const entV = (inst: boolean, bones: number) => VS + /*glsl*/`
+export const entV = (inst: boolean, bones: number) => VS + YUZV + /*glsl*/`
 in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `uniform highp mat4 uB[${bones}]; uniform highp vec4 uLit,uFlash;`}
 out mediump vec3 vN,vC,vA,vNo; out mediump vec4 vM,vF,vV; out highp vec4 vS,vS2; out highp vec3 vO; ${inst ? '' : 'out highp vec3 vD;'}
-void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.3,1.,aC.a);vN=N;vNo=normal;vC=aC.rgb*aC.rgb;vM=vec4(aM.xyz,ao);vO=position*length(m[0].xyz);
+void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.3,1.,aC.a);vN=N;vNo=normal;vC=aC.rgb*aC.rgb;vM=vec4(aM.x,yuzS(aM.y),aM.z,ao);vO=position*length(m[0].xyz)*uYz;
  vA=ambL(N,lit.x,lit.y,1.,w);vV=vec4(normalize(uEye-w),smoothstep(.12,.7,lit.x));shP(w,N,vS,vS2);vF=fogL(w);${inst ? 'vM.x*=1.+aP.z;' : 'vD=w-uEye;vM.x*=uLit.z;'}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export const entF = (inst: boolean, pul = false) => FS + 'uniform mediump sampler2DArray uDet;' + YUZ(pul) + /*glsl*/`in mediump vec3 vN,vC,vA,vNo;in mediump vec4 vM,vF,vV;in highp vec4 vS,vS2;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
+export const entF = (inst: boolean, pul = false) => FS + 'uniform mediump sampler2DArray uDet;flat in mediump vec4 vYs;flat in mediump float vYk;' + YUZ(pul) + /*glsl*/`in mediump vec3 vN,vC,vA,vNo;in mediump vec4 vM,vF,vV;in highp vec4 vS,vS2;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
 void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<uDis)discard;}'}
- vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz),N0=N;float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;yuzD(c,N,ro,me,vM.x,ao,vO,vNo);float nl=dot(N,uSunDir),sh=vV.w>.01&&nl>-.2?shF(vS,vS2)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv,f3=fr*fr*fr;
+ vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz),N0=N;float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;yuzD(c,N,ro,me,vM.x,ao,vO,vNo,vYs,vYk);float nl=dot(N,uSunDir),sh=vV.w>.01&&nl>-.2?shF(vS,vS2)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv,f3=fr*fr*fr;
  vec3 su=uSunCol*sh;float mt=smoothstep(.2,.6,me);vec3 r=c*(1.-mt*.85)*(vA*ao*(.82+.36*N.y)+su*max(nl*.92+.08,0.));
  vec3 F0=mix(vec3(.05),c,mt);if(uIs>.5){vec3 H=normalize(V+uSunDir);float lh=max(dot(uSunDir,H),0.);r+=su*F0*(par(N,H,lh,max(ro,.12))*max(nl,0.)*3.);
- float ry=2.*nv*N.y-V.y;r+=cevre(ry,vV.w,vA)*(F0*(1.-ro*.62)*mix(.4,1.3,mt)+f3*(1.-ro*.7)*.3)*ao;r+=(uAmbS*.35+uSunCol*.3*sh*max(dot(-V,uSunDir),0.))*f3*ao*vV.w;}else r+=c*mt*vA*.8;
+ float ry=2.*nv*N.y-V.y;r+=cevre(ry,vV.w,vA)*(F0*(1.-ro*.62)*mix(.4,1.3,mt)+f3*(1.-ro*.85)*.22)*ao;r+=(uAmbS*.16+uSunCol*.16*sh*max(dot(-V,uSunDir),0.))*f3*ao*vV.w;}else r+=c*mt*vA*.8;
  r+=c*vM.x*2.6;${inst ? '' : 'r+=uRim*f3;r=mix(r,uFlash.rgb*2.2,uFlash.a);if(uDis>0.)r+=uDisC*smoothstep(.12,0.,dn-uDis)*6.;'}
  ${inst ? 'vec3 q=mix(r,vF.rgb,vF.a);' : 'vec3 q=mix(r,vF.rgb,vF.a);if(uLit.w>0.){vec3 d=normalize(vD);float h=max(d.y,0.);q=mix(q,r+mix(uHor,uZen,1.-exp(-h*3.4))*(.35+.65*(1.-uLit.w)),uLit.w);}'}
  o=cik(q);}`;

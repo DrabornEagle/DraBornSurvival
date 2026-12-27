@@ -1,5 +1,5 @@
 // Yontu ızgarası (yalnızca derleme zamanı): şekiller inceltilmiş ızgarada değerlendirilir, sonra yumuşak yüzeye çevrilir
-export interface Mt { c: number[]; e: number; r: number; m: number; v: number; s?: string }
+export interface Mt { c: number[]; e: number; r: number; m: number; v: number; s?: string; /** yüzey dokusu sınıfı (textures.py SINIF) */ d?: number }
 type P = (x: number, y: number, z: number) => boolean;
 export const K = 3;
 export class Vox {
