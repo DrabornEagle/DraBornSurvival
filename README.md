@@ -18,7 +18,9 @@
 DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatta kalma RPG'si. Gündüz topla, üret ve inşa et. Akşam ocağına dön, çünkü ay her gece biraz daha yaklaşıyor. Dünyası, yaratıkları, dokuları, müzikleri ve voksel motoru bu oyun için sıfırdan yapıldı.
 
 <table>
-<tr><td width="50%"><img src="docs/alazka.webp" alt="Alazka alev kanatlarıyla göğü tutuşturuyor"></td><td width="50%"><img src="docs/volkarth.webp" alt="Volkarth çölde mor ışınını savuruyor"></td></tr>
+<tr><td width="50%"><img src="docs/zeval.webp" alt="Beşinci evredeki Zeval çölde blokları kendine çekiyor"></td><td width="50%"><img src="docs/goncay.webp" alt="Goncay geceleyin açılmış, yaprak fırtınası savuruyor"></td></tr>
+<tr><td align="center"><b>Zeval</b> dünyayı içine çekiyor</td><td align="center"><b>Goncay</b> gece açıyor</td></tr>
+<tr><td><img src="docs/alazka.webp" alt="Alazka alev kanatlarıyla göğü tutuşturuyor"></td><td><img src="docs/volkarth.webp" alt="Volkarth çölde mor ışınını savuruyor"></td></tr>
 <tr><td align="center"><b>Alazka</b> göğü tutuşturuyor</td><td align="center"><b>Volkarth</b> ufku biçiyor</td></tr>
 </table>
 
@@ -34,6 +36,17 @@ DraBornSurvival, tarayıcıda ve Android'de çalışan özgün bir voksel hayatt
 <tr><td><img src="docs/kum.webp" alt="Altın Kum Denizi’nde Akrepşah ve Fırtına Okçusu"></td><td><img src="docs/yanardag.webp" alt="Közkabuk ve Rün Demircisi karşı karşıya"></td></tr>
 <tr><td align="center"><b>Akrep Mabedi</b>, Altın Kum Denizi’nde</td><td align="center"><b>Köz Ağzı</b>, yanardağın dibindeki arena</td></tr>
 </table>
+
+<img src="docs/b-raylar.webp" alt="Köyler ve Raylar" width="100%">
+
+<table>
+<tr><td width="50%"><img src="docs/tren.webp" alt="Ejder Ekspresi Ejder Ocağı Garı'nda, kapıları açık"></td><td width="50%"><img src="docs/roket.webp" alt="Şafak Roketi alevler ve dumanlar içinde kalkıyor"></td></tr>
+<tr><td><b>Ejder Ekspresi</b> altı istasyon arasında dolaşır. Durunca kapılarını açar: bin, otur, diyarı pencereden izle.</td><td><b>Şafak Roketi</b> her gün gün doğarken kalkar. Rampası haritada işaretli; yakına kadar gidebilirsin.</td></tr>
+</table>
+
+<table><tr><td width="50%"><img src="docs/sarmasikli.webp" alt="Dev ağacın çevresine kurulu Sarmaşıklı köyü"></td><td>Ana köyünden başka beş <b>güvenli köy</b> var: karlar içinde Akçaçam, çölde Kumpınar, ormanda Sarmaşıklı, mantarlar altında Fısıltı Oyuğu ve sonbahar renklerinde Kehribar Harman. Gece yaratıkları içeri giremez. On köylünün 23 yeni görevi seni bekler: avla, topla, teslim et, köyü savun.</td></tr></table>
+
+> Her gün öğle treninde biletsiz bir yolcu olur. Son Durak'ta iner, fenerini kaldırır ve içinden **Zeval** doğar. Tren yoluna devam eder; sen kalıp savaşırsın.
 
 <img src="docs/b-kahramanlar.webp" alt="Altı Kahraman" width="100%">
 
@@ -58,7 +71,7 @@ Her sınıfın dört yeteneği, kendi silahı ve kendi dövüş ritmi var. Ten, 
 
 Sekiz ayrı yüz ve on dört saç kesimi var. Var olan kahramanının görünümünü de Kahraman ekranındaki Görünüm düğmesiyle değiştirebilirsin.
 
-<img src="docs/b-devler.webp" alt="Dokuz Kadim Dev" width="100%">
+<img src="docs/b-devler.webp" alt="On Kadim Dev" width="100%">
 
 Her devin kendi bedeni, kendi saldırıları ve okunacak bir zayıf anı var; büyüklerin müziği de kendine ait. Kimi arenasındaki sunakta uyanır, kimi çağrı taşıyla açık arazide karşına dikilir.
 
@@ -80,6 +93,8 @@ Her devin kendi bedeni, kendi saldırıları ve okunacak bir zayıf anı var; b�
 </tr>
 </table>
 
+<table><tr><td width="170" align="center"><img src="docs/dev-zeval.webp" alt="Zeval" width="150"></td><td><b>Zeval</b>, <i>Kara Güneş</i><br>Son Durak'ta inen yolcunun fenerinden doğar. Göğsündeki kara güneş blokları da seni de içine çeker; yedi evrede büyür, her evrede bir gözü daha açılır. Çekerken bir duvarın ardına saklan. Eli toprağa saplanınca ele vur: yeterince vurursan diz çöker, kara güneş açıkta kalır.</td></tr></table>
+
 <table>
 <tr><td width="50%"><img src="docs/mordahan.webp" alt="Mordahan ruh aleviyle yanan kılıcını savuruyor"></td><td width="50%"><img src="docs/ulukoru.webp" alt="Ulukoru dev yumruğunu yere indiriyor"></td></tr>
 <tr><td align="center"><b>Mordahan</b>, kılıç savuruşu</td><td align="center"><b>Ulukoru</b>, yeri titreten yumruk</td></tr>
@@ -93,7 +108,7 @@ Güneş batınca dişli ay doğar ve şafağa dek dünyaya yaklaşır. Yaklaşt�
 
 <table><tr><td width="130"><img src="docs/dev-disliay.webp" alt="Dişli Ay" width="120"></td><td><b>Dişli Ay</b>, Geceyi Isıran<br>Eğlence modunda çağırırsan hava akşama döner ve ay üstüne iner. Isırığından yana kaç: dişi toprağa saplanır, o an vur.</td></tr></table>
 
-Gökte her akşam başka bir ay olabilir. Dişli Ay'ın altı akrabası daha var; yedi gecede yedisi de karışık sırayla doğar ve göğü, ışığı, havayı kendi rengine boyar.
+Gökte her akşam başka bir ay olabilir. Dişli Ay'ın on akrabası daha var; karışık sırayla doğar ve göğü, ışığı, havayı kendi rengine boyarlar.
 
 <p align="center"><img src="docs/kordis.webp" alt="Kordiş alevler içinde çöle iniyor, gökten kor yağıyor" width="100%"></p>
 
@@ -108,6 +123,14 @@ Gökte her akşam başka bir ay olabilir. Dişli Ay'ın altı akrabası daha var
 <td align="center" width="33%"><img src="docs/dev-ay-lav.webp" alt="Lavdiş" width="150"><br><b>Lavdiş</b><br><sub>Tepesinden lav püskürtür.</sub></td>
 <td align="center" width="33%"><img src="docs/dev-ay-firtina.webp" alt="Gökdiş" width="150"><br><b>Gökdiş</b><br><sub>Koşanın önüne yıldırım indirir.</sub></td>
 <td align="center" width="33%"><img src="docs/dev-ay-kuf.webp" alt="Küfdiş" width="150"><br><b>Küfdiş</b><br><sub>Zehirli spor torbaları patlatır.</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/dev-ay-goz.webp" alt="Kirpiksiz" width="150"><br><b>Kirpiksiz</b><br><sub>Dev bir göz. Işınını yerde sekiz çizerek gezdirir.</sub></td>
+<td align="center" width="25%"><img src="docs/dev-ay-ejder.webp" alt="Yumurtakıran" width="150"><br><b>Yumurtakıran</b><br><sub>Ay bir yumurtaymış; içinden yıldız ejderi çıkar.</sub></td>
+<td align="center" width="25%"><img src="docs/dev-ay-cark.webp" alt="Çarkgöz" width="150"><br><b>Çarkgöz</b><br><sub>Bozuk gök makinesi. Dişlilerini üstüne yuvarlar.</sub></td>
+<td align="center" width="25%"><img src="docs/dev-ay-gonca.webp" alt="Goncay" width="150"><br><b>Goncay</b><br><sub>Gece açan çiçek. İçi diş dolu.</sub></td>
 </tr>
 </table>
 </div>
@@ -146,13 +169,13 @@ Bir dünyada aynı anda en çok 10 oyuncu olabilir. Hesaplar, dostluklar ve orta
 
 <img src="docs/b-eglence.webp" alt="Eğlence Modu" width="100%">
 
-<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez. İstediğin devi istediğin seviyede çağır, uç, ölümsüz ol, günün saatini değiştir, fırtınayı, hortumu, depremi ya da göktaşı yağmurunu kendin başlat, istediğin ayı üstüne indir.</td></tr></table>
+<table><tr><td width="50%"><img src="docs/eglence.webp" alt="Eğlence modunda dev çağırma"></td><td>Her eşya açık, bloklar tükenmez, yeteneklerde bekleme süresi yok. İstediğin devi istediğin seviyede çağır, uç, istersen <b>Ölümsüzlük</b> düğmesini aç, günün saatini değiştir, fırtınayı, hortumu, depremi ya da göktaşı yağmurunu kendin başlat, istediğin ayı üstüne indir.</td></tr></table>
 
 <img src="docs/b-baslatici.webp" alt="Başlatıcı" width="100%">
 
 <img src="docs/baslatici.webp" alt="Oyunun başlatıcı ekranı" width="100%">
 
-Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen dosyaları indirir, her birini SHA-256 ile doğrular ve sonra oyunu açar. Bozuk ya da yarım inen güncelleme kurulmaz, çalışan sürüm yerinde kalır. Android'de uygulamanın kendisi yenilenirse yeni APK'yı da başlatıcı önerir.
+Başlatıcı her açılışta bu depodaki son sürüme bakar, yalnız değişen dosyaları indirir, her birini SHA-256 ile doğrular ve sonra oyunu açar. Bozuk ya da yarım inen güncelleme kurulmaz, çalışan sürüm yerinde kalır. Oyunun içeriği hep buradan yenilenir: APK kurman ya da bilinmeyen kaynaklara izin vermen gerekmez. Yalnız Android uygulamasının kendisi değişmek zorundaysa başlatıcı yeni APK'yı önerir ya da seni Google Play'e götürür.
 
 <img src="docs/b-tuslar.webp" alt="Tuşlar ve Ayarlar" width="100%">
 
@@ -170,6 +193,13 @@ Telefonda düğmeler sana göre: **Ayarlar → Düğmeleri taşı** ile her biri
 
 Görüntü de öyle: aynı sayfada kaliteyi, görüş mesafesini, kare hızını ve görüş açısını ayarla. *Oto*, telefonuna göre en iyi ayarı kendi bulur.
 
+| Görüntü | Kimin için | Nasıl |
+|---|---|---|
+| **HD** | Çoğu telefon | Oyunla birlikte gelir |
+| **Full HD** | Güçlü telefonlar ve bilgisayarlar | *Ayarlar → Full HD Texture paketini indir* (yaklaşık 8 MB) |
+
+İkisinin ayarları ayrı saklanır; istediğin an birinden ötekine geçersin.
+
 <img src="docs/b-gelistirme.webp" alt="Geliştirme" width="100%">
 
 Oyun telefondan geliştirilebilir. Bir dosyayı GitHub'da değiştirmen yeterli; derlemeyi, denemeyi ve yayını GitHub Actions yapar.
@@ -179,7 +209,9 @@ Oyun telefondan geliştirilebilir. Bir dosyayı GitHub'da değiştirmen yeterli;
 | **Oyunu derle** | Her gönderimde | Tipleri ve testleri denetler, `dist/` klasörünü yeniler. Başlatıcılar yeni sürümü buradan alır. |
 | **Android** | Uygulama değişince ya da elle | APK'yı derler, sanal bir Android telefonda açıp dener. Aşağıdaki sırlar varsa imzalı sürümü yayınlar. |
 
-**Yeni sürüm çıkarmak:** `surum.json` içindeki `version` değerini artır, `notes` satırlarını yaz. Yalnız oyun değiştiyse bu kadar. Android uygulamasının kendisi değiştiyse `code` sayısını da bir artır.
+**Yeni sürüm çıkarmak:** `surum.json` içindeki `version` değerini artır, `notes` satırlarını yaz. Yalnız oyun değiştiyse bu kadar: yeni içerik başlatıcıdan iner, ne APK ne de Google Play güncellemesi gerekir. Android uygulamasının kendisi değiştiyse GitHub kanalı için `code` ile `kabuk.apk`, Google Play için `play` ile `kabuk.play` değerlerini de artır.
+
+**Google Play:** mağaza metinleri, görseller, form yanıtları ve adım adım yükleme rehberi [play](play/README.md) klasöründe.
 
 **İmzalı APK'nın kendiliğinden yayınlanması için** depo ayarlarından *Secrets and variables → Actions* bölümüne iki sır ekle:
 
@@ -213,6 +245,7 @@ npm test         # sunucu, oyun verisi ve dünya testleri
 | `server/src` | Çevrimiçi sunucu: hesaplar, dostlar, ortak dünyalar (Cloudflare Workers) |
 | `android` | Android uygulaması ve güncelleyici |
 | `tools` | Derleme, doku, müzik, ses, simge ve bu sayfanın görsellerini üreten betikler; denemeler |
+| `play` | Google Play mağaza metinleri, görselleri ve yükleme rehberi |
 | `dist` | Yayındaki oyun. Elle değiştirme, derleme üretir. |
 
 </details>
@@ -220,4 +253,5 @@ npm test         # sunucu, oyun verisi ve dünya testleri
 ---
 
 <p align="center"><sub>Oyunun tasarımı, modelleri, dokuları ve besteleri özgündür. Kullanılan açık kaynak bileşenler: three.js (MIT), Skranji ve Barlow Semi Condensed yazı tipleri (OFL), MuseScore General ve FluidR3 GM ses bankaları (MIT), VSCO 2 orkestra örnekleri ve OpenGameArt ses kayıtları (CC0). Tam metinler: <a href="tools/web/lisanslar.txt">lisanslar.txt</a></sub></p>
+<p align="center"><a href="https://www.draborneagle.com/DraBornSurvival/gizlilik.html">Gizlilik</a> · <a href="https://www.draborneagle.com/DraBornSurvival/kosullar.html">Kullanım koşulları</a> · <a href="https://www.draborneagle.com/DraBornSurvival/hesap-silme.html">Hesap silme</a></p>
 <p align="center"><b>DrabornEagle</b> · <a href="https://www.draborneagle.com">draborneagle.com</a></p>

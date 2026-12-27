@@ -5,14 +5,14 @@ import os,sys,json,math,random,tempfile
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter,ImageFont
 from fontTools.ttLib import TTFont
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');IMG=R+'/client/public/img/';DOC=R+'/docs/'
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');IMG=R+'/client/public/img/';DOC=R+'/docs/';SRT=R+'/tools/serit/'
 renk=lambda h:np.array([int(h[i:i+2],16) for i in (1,3,5)],float)/255
 def yazi(boy,w=700):
     p=os.path.join(tempfile.gettempdir(),f'drabornbaslik-{w}.ttf')
     if not os.path.exists(p): t=TTFont(f'{R}/client/font/drabornbaslik-{w}.woff2');t.flavor=None;t.save(p)
     return ImageFont.truetype(p,boy)
 def doseme(ad,W,H,ox,oy):
-    a=np.asarray(Image.open(IMG+ad).convert('RGBA'),float)/255;n=a.shape[0];return a[np.ix_((np.arange(H)+oy)%n,(np.arange(W)+ox)%n)]
+    a=np.asarray(Image.open(SRT+ad).convert('RGBA'),float)/255;n=a.shape[0];return a[np.ix_((np.arange(H)+oy)%n,(np.arange(W)+ox)%n)]
 P=Image.open(IMG+'portre.webp').convert('RGBA');J=json.load(open(R+'/client/src/data/icons.json'))['portre'];PN=384;PC=P.size[0]//PN
 def portre(k): i=J[k];return P.crop((i%PC*PN,i//PC*PN,i%PC*PN+PN,i//PC*PN+PN))
 def kaydet(kareler,ad,ms,q): kareler[0].save(DOC+ad+'.webp',save_all=True,append_images=kareler[1:],duration=ms,loop=0,quality=q,method=6,kmin=0,kmax=0);print(ad,kareler[0].size,len(kareler),os.path.getsize(DOC+ad+'.webp')//1024,'KB')
@@ -53,11 +53,11 @@ def sahne(ad,metin,rk,W,H,N,ms,q,boy,tx,simge=None,kes=22,n=30,dolu=None,orta=Fa
         if med: dm,pa,halka,aci,dg,zm=med;o+=dg[...,None]*A*(.5+.22*math.sin(w*t));o=o*(1-dm[...,None])+dm[...,None]*(zm*(1-pa[...,3:])+pa[...,:3]*pa[...,3:]);hz=np.exp(-(((aci/w-t+.5)%1-.5)/.11)**2)+np.exp(-(((aci/w-t)%1-.5)/.11)**2);o=o*(1-halka[...,None])+halka[...,None]*np.clip(A*.85+hz[...,None]*.7,0,1)
         cikti.append(Image.fromarray((np.clip(np.dstack([o,m]),0,1)*255+.5).astype('uint8'),'RGBA'))
     kaydet(cikti,ad,ms,q)
-SERIT=[('diyar','Diyar','#7ddc5a','drake'),('kahramanlar','Altı Kahraman','#ff8a3a','c_sovalye'),('devler','Dokuz Kadim Dev','#ff4b3a','b_mordahan'),('gece','Dişli Ay','#ffb02e','b_ay_alev'),('afet','Doğal Afetler','#58b4ff','b_ay_firtina'),('zanaat','Zanaat ve Harita','#ffc64a','c_demirci'),('dostlar','Dostlarınla Oyna','#39d6b0','c_yaban'),('eglence','Eğlence Modu','#ff6ab8','b_oburgok'),('baslatici','Başlatıcı','#7fc4ff','c_okcu'),('tuslar','Tuşlar ve Ayarlar','#b6e34a','c_bilge'),('gelistirme','Geliştirme','#c0a27c','b_kozkabuk')]
+SERIT=[('diyar','Diyar','#7ddc5a','drake'),('kahramanlar','Altı Kahraman','#ff8a3a','c_sovalye'),('devler','On Kadim Dev','#ff4b3a','b_mordahan'),('gece','Dişli Ay','#ffb02e','b_ay_alev'),('raylar','Köyler ve Raylar','#e8a04a','drake'),('afet','Doğal Afetler','#58b4ff','b_ay_firtina'),('zanaat','Zanaat ve Harita','#ffc64a','c_demirci'),('dostlar','Dostlarınla Oyna','#39d6b0','c_yaban'),('eglence','Eğlence Modu','#ff6ab8','b_oburgok'),('baslatici','Başlatıcı','#7fc4ff','c_okcu'),('tuslar','Tuşlar ve Ayarlar','#b6e34a','c_bilge'),('gelistirme','Geliştirme','#c0a27c','b_kozkabuk')]
 SINIF=dict(sovalye='#ff6a36',golge='#b0508c',okcu='#35c97a',bilge='#4d9bff',yaban='#22c3a0',demirci='#ffb52e')
-DEV=dict(buzboynuz='#7fe3ff',akrepsah='#2ff0d8',kozkabuk='#ff7a2a',vorlun='#ff3b4e',oburgok='#3dffe0',volkarth='#a86bff',mordahan='#4fc8ff',ulukoru='#ffc23a',alazka='#ff6a1e',disliay='#ff5a6a',ay_buz='#8fe0ff',ay_alev='#ff8a2a',ay_kum='#f0c56a',ay_lav='#ff4a1e',ay_firtina='#7a9cff',ay_kuf='#8ae04a')
+DEV=dict(buzboynuz='#7fe3ff',akrepsah='#2ff0d8',kozkabuk='#ff7a2a',vorlun='#ff3b4e',oburgok='#3dffe0',volkarth='#a86bff',mordahan='#4fc8ff',ulukoru='#ffc23a',alazka='#ff6a1e',disliay='#ff5a6a',ay_buz='#8fe0ff',ay_alev='#ff8a2a',ay_kum='#f0c56a',ay_lav='#ff4a1e',ay_firtina='#7a9cff',ay_kuf='#8ae04a',zeval='#ffc04a',ay_goz='#c65cff',ay_ejder='#ff7a3a',ay_cark='#e0a34a',ay_gonca='#ff6aa8')
 def cerceve(k,rk,ad,n=256):
-    W=384;A=renk(rk);Y,X=np.mgrid[0:W,0:W].astype(float);tas=np.asarray(Image.open(IMG+'zemin.webp').convert('RGB').crop((40,60,40+W,60+W)),float)/255;kor=np.asarray(Image.open(IMG+'kor.webp').convert('RGBA').crop((90,120,90+W,120+W)),float)/255;L=kor[...,:3].max(2)*kor[...,3]
+    W=384;A=renk(rk);Y,X=np.mgrid[0:W,0:W].astype(float);tas=np.asarray(Image.open(SRT+'zemin.webp').convert('RGB').crop((40,60,40+W,60+W)),float)/255;kor=np.asarray(Image.open(SRT+'kor.webp').convert('RGBA').crop((90,120,90+W,120+W)),float)/255;L=kor[...,:3].max(2)*kor[...,3]
     d=np.hypot(X-W/2,Y-W*.44)/(W*.62);o=tas*1.3+A*(np.clip(1-d,0,1)**1.25*.85)[...,None]+L[...,None]*A*.7;p=np.asarray(portre(k),float)/255;g=parilti(p[...,3],16);o+=g[...,None]*A*.28;o=o*(1-p[...,3:])+p[...,:3]*p[...,3:]
     m=Image.new('L',(W*2,W*2),0);ImageDraw.Draw(m).rounded_rectangle((0,0,W*2-1,W*2-1),104,fill=255);m=np.asarray(m.resize((W,W),Image.LANCZOS),float)/255;i=Image.new('L',(W*2,W*2),0);ImageDraw.Draw(i).rounded_rectangle((16,16,W*2-17,W*2-17),90,fill=255);i=np.asarray(i.resize((W,W),Image.LANCZOS),float)/255
     kn=np.clip(m-i,0,1);o+=parilti(kn,12)[...,None]*A*.8;isik=np.clip(1.25-(X+Y)/W*.62,.35,1.25)[...,None];o=o*(1-kn[...,None])+kn[...,None]*np.clip(A*isik+np.clip(isik-.85,0,1)*.8,0,1)
@@ -78,7 +78,7 @@ if __name__=='__main__':
     if a and a[0]=='klip': klip(*a[1:]);sys.exit()
     is_=a or ['serit','dugme','portre']
     for k,m,r,s in SERIT:
-        if 'serit' in is_ or k in is_: sahne('b-'+k,m,r,1120,116,20,100,76,58,142,s)
+        if 'serit' in is_ or 'b-'+k in is_: sahne('b-'+k,m,r,1120,116,20,100,76,58,142,s)
     if 'dugme' in is_:
         sahne('d-web','Tarayıcıda Oyna','#ff8a2a',720,150,20,80,80,58,0,None,20,16,'#b5260e',True,'kurulum yok, hemen başla');sahne('d-apk',"Android'e İndir",'#4fd06a',720,150,20,80,80,58,0,None,20,16,'#0d6b4c',True,'imzalı APK, kendini günceller')
     if 'portre' in is_:
