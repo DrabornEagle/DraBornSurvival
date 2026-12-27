@@ -2,4 +2,4 @@
 import fs from 'node:fs'; import { createHash } from 'node:crypto'; import { kod, surum } from './sonraki.mjs'; const K = 'deneme-apk/', S = 'a'.repeat(40), v = JSON.parse(fs.readFileSync('dist/version.json', 'utf8')), eski = fs.readFileSync('dist/app.js', 'utf8'), yeni = eski.replaceAll(v.build, 'karisiksurum');
 const y = structuredClone(v); y.build = 'karisiksurum'; y.files['app.js'] = { h: createHash('sha256').update(yeni).digest('hex'), s: Buffer.byteLength(yeni) }; fs.mkdirSync(K + S + '/dist', { recursive: true }); fs.mkdirSync(K + 'HEAD/dist', { recursive: true }); fs.writeFileSync(K + 'sha', S);
 fs.writeFileSync(K + 'HEAD/dist/version.json', JSON.stringify(y)); fs.writeFileSync(K + 'HEAD/dist/app.js', eski); fs.writeFileSync(K + S + '/dist/version.json', JSON.stringify(y)); fs.writeFileSync(K + S + '/dist/app.js', yeni);
-fs.writeFileSync(K + 'yeniapk.json', JSON.stringify({ ...y, code: kod, version: surum, build: 'yeniapk' }));
+fs.writeFileSync(K + 'yeniapk.json', JSON.stringify({ ...y, code: kod, version: surum, build: 'yeniapk', kabuk: { ...y.kabuk, apk: { kod, surum } } })); fs.copyFileSync(K + 'HEAD/dist/version.json', K + 'icerik.json');

@@ -1,0 +1,12 @@
+// Full HD paketi gerçek düğmelerle iner, Full HD sürüme geçilir, dünyada çizim sürer; sonra HD'ye dönülür. android-oyna.mjs'nin ardından aynı uygulamada çalışır.
+import { sh, sl, P, cek, ev, bekle, bas, kopar, HAZIR } from './android-ortak.mjs';
+const betik = `[...document.scripts].map(s=>s.src.split('/').pop()).join()`, tus = t => `[...document.querySelectorAll('button')].some(b=>b.offsetParent&&b.textContent.trim()===${JSON.stringify(t)})`;
+const ac = async ad => { sh(`adb shell am force-stop ${P}`); sh(`adb shell am start -W -n ${P}/.Oyun`); kopar(); await bekle(HAZIR, 120, ad); };
+const ayar = async () => { await bas('Oyna'); if (await ev(`[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/Misafir/.test(b.textContent))`)) await bas('Misafir'); await bekle(`!!document.querySelector('.mn')`, 180, 'ana menü'); await sl(1500); await bas('Ayarlar'); };
+try {
+  await ac('yeniden açıldı'); await ayar(); await bas('Paketi indir'); await bekle(tus('Full HD sürüme geç'), 150, 'Full HD paketi indi'); console.log('paket:', await ev(`Yerel.paketVar('fhd')`)); await bas('Full HD sürüme geç'); kopar(); await sl(2500);
+  await bekle(HAZIR, 180, 'Full HD ile açıldı'); let b = await ev(betik); console.log('betikler:', b); if (!/app-fhd\.js/.test(b)) throw new Error('Full HD betiği yüklenmedi');
+  await ac('Full HD soğuk açılışta da seçili'); b = await ev(betik); if (!/app-fhd\.js/.test(b)) throw new Error('seçim korunmadı'); await bas('Oyna'); await sl(500); if (await ev(`[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/Misafir/.test(b.textContent))`)) await bas('Misafir'); await bekle(`!!document.querySelector('.mn')`, 240, 'ana menü (Full HD)'); await sl(3000); cek('3-fhd');
+  const r = JSON.parse(await ev(`(async()=>{const c=document.querySelector('#c'),g=c.getContext('webgl2');let n=0;const Q=WebGL2RenderingContext.prototype,f=Q.drawElements;Q.drawElements=function(...a){n++;return f.apply(this,a);};await new Promise(r=>setTimeout(r,8000));Q.drawElements=f;return JSON.stringify({cizim:n,kayip:g.isContextLost(),hata:g.getError()});})()`)); console.log('Full HD çizim:', JSON.stringify(r)); if (r.kayip || r.cizim < 5) throw new Error('Full HD çizilmiyor');
+  await bas('Ayarlar'); await bas('HD sürüme geç'); kopar(); await sl(2500); await bekle(HAZIR, 180, 'HD ile açıldı'); b = await ev(betik); if (/app-fhd\.js/.test(b)) throw new Error('HD\'ye dönülmedi'); console.log('✓ Full HD ve HD arasında geçiliyor'); process.exit(0);
+} catch (e) { console.log('HATA', e.message); process.exit(1); }
