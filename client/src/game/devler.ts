@@ -1,7 +1,7 @@
 // 0.7.0 devleri. Mordahan: tacı kırık hükümdar, ruh kılıcıyla dövüşür. Ulukoru: yürüyen kadim ağaç, yarı canında tutuşur. Alazka: alev kuşu, ölünce kor yumurtasına döner; yumurta kırılmazsa küllerinden doğar.
-import * as THREE from 'three'; import type { BossE } from './bosses'; import { V, Tgt, angD } from './mobs'; import { creature, itemModel } from '../voxel/paket'; import { Rig } from '../voxel/sculpt'; import { clamp, lerp, smooth } from '../core/noise'; import { hex } from './fx'; import { kemir } from './ay'; import { zemin, ez } from './volkarth'; import { SEA } from '../data/blocks'; import { Aura } from '../voxel/aura';
+import * as THREE from 'three'; import type { BossE } from './bosses'; import { V, Tgt, angD } from './mobs'; import { creature, itemModel } from '../voxel/paket'; import { Rig } from '../voxel/sculpt'; import { clamp, lerp, smooth } from '../core/noise'; import { hex } from './fx'; import { kemir } from './ay'; import { zemin, ez } from './volkarth'; import { ZEVK } from './zeval'; import { SEA } from '../data/blocks'; import { Aura } from '../voxel/aura';
 const R = Math.random, { sin, cos, PI, max, min, floor, hypot, abs, atan2 } = Math; type Q = [number, () => void]; type Act = { k: string; t: number; d: number; a: any };
-export interface DevK { think(b: BossE, dt: number, t: Tgt | null, D: number): void; start(b: BossE, k: string, a: any): boolean; pose(b: BossE, dt: number, ent: number): void; parts(b: BossE): any[]; /** alınan hasar çarpanı */ al(b: BossE, part?: string): number; tepe(b: BossE): THREE.Vector3; /** kükreme */ ses: string; giris: number; olum: number }
+export interface DevK { think(b: BossE, dt: number, t: Tgt | null, D: number): void; start(b: BossE, k: string, a: any): boolean; pose(b: BossE, dt: number, ent: number): void; parts(b: BossE): any[]; /** alınan hasar çarpanı */ al(b: BossE, part?: string): number; tepe(b: BossE): THREE.Vector3; /** kükreme */ ses: string; giris: number; olum: number; /** görünmese de her karede */ her?(b: BossE, dt: number): void; /** verilen hasarı izler */ vur?(b: BossE, d: number, part?: string): void }
 const RUH = '#3fc4ff', RAK = '#d8f6ff', KEH = '#ffb02e', YAP = '#7cc04a', ALV = '#ff7a1c', SAR = '#ffd05a';
 // ───── duruşlar arası akış ─────
 type Poz = Record<string, number[]>;
@@ -180,4 +180,4 @@ function hortumla(b: BossE, a: any) {
   }
 }
 const st2 = (b: BossE) => b.stunT > 0 && !b.dead;
-export const DEVK: Record<string, DevK> = { mordahan, ulukoru, alazka };
+export const DEVK: Record<string, DevK> = { mordahan, ulukoru, alazka, zeval: ZEVK };
