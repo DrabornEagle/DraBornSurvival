@@ -53,7 +53,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - name: APK'nın içine girecek istemciyi bu sürümden derle (dist/ henüz güncellenmemiş olabilir)
-        run: npm ci && npm run build
+        run: npm ci && npm run build && mkdir -p deneme-apk/SON && cp -r dist deneme-apk/SON/dist # oynama bölümü bu kaydın oyununu yerel sunucudan alır, yayındakini değil
       - name: Eski sürüm taklidi (başlatıcı bunu GitHub'daki güncel sürüme yükseltmeli)
         run: node tools/test/eskit.mjs
       - name: Deneme APK'sı
@@ -64,7 +64,8 @@ jobs:
           gradle -p android assembleDebug $K -PdbsKod=$KOD -PdbsSurum=$SURUM --console=plain; cp $O/debug/app-debug.apk deneme-apk/HEAD/apk/DraBornSurvival-v$SURUM.apk
           gradle -p android assembleDebug $K --console=plain; cp $O/debug/app-debug.apk deneme-apk/eski.apk
           node tools/test/karisik.mjs
-          gradle -p android assembleRelease assembleDebug lintRelease --console=plain
+          gradle -p android assembleDebug -PdbsKok=http://10.0.2.2:8790/SON/ --console=plain; cp $O/debug/app-debug.apk deneme-apk/oyna.apk
+          gradle -p android assembleRelease lintRelease --console=plain
       - name: Taklitçi için KVM izni
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
