@@ -1,5 +1,5 @@
 // Altı kadim dev: koyu fantastik, katmanlı ve ağır biçimler. Kemik adları bosses.ts ve ay.ts canlandırmasıyla ortaktır.
-import { E, C, T, B, G, D, Hk, U, SU, O, I, X, A2, Mv, levha, form, Pz, F, smax, bicak, kristal, plak, kat } from './form'; import { R, rnd } from './kahraman'; import { vn3 } from './gurultu'; import { volkarth } from './volkarth'; import { Bn, Pr, Md, uc, damar, ki, kes9, HB, iki, kaya, ton, post, catlak } from './ortak';
+import { E, C, T, B, G, D, Hk, U, SU, O, I, X, A2, Mv, levha, form, Pz, F, smax, bicak, kristal, plak, kat } from './form'; import { R, rnd } from './kahraman'; import { vn3 } from './gurultu'; import { volkarth } from './volkarth'; import { YENI, YENI_N } from './yeni'; import { Bn, Pr, Md, uc, damar, ki, kes9, HB, iki, kaya, ton, post, catlak } from './ortak';
 const { abs, hypot, max, min, sin, cos, PI, atan2, exp, pow } = Math, dz = <Q>(n: number, f: (i: number, t: number) => Q) => Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : 0)), hal = <Q>(n: number, f: (a: number, i: number) => Q) => Array.from({ length: n }, (_, i) => f(i / n * 2 * PI, i));
 const disR = R('#e4d9bd', { r: .38 }), disK = R('#a8977a', { r: .5 }), kara = R('#08080c', { r: .5 });
 /** yarım çene boyunca diş dizisi: p(t) kök, uz(t) boy, yön aşağı (-1) ya da yukarı (1) */
@@ -58,7 +58,7 @@ function vorlun(): Md {
   return { b: [['hips', null, [0, 15, 0]], ['torso', 'hips', [0, 0, 0]], ['head', 'torso', [0, 14, 3.4]], ['jaw', 'head', [0, -.4, 1.8]], ['armR', 'torso', [-7.4, 11.4, 0]], ['foreR', 'armR', [0, -9.2, 0]], ['handR', 'foreR', [0, -12, 0]], ['armL', 'torso', [7.4, 11.4, 0]], ['foreL', 'armL', [0, -9.2, 0]], ['handL', 'foreL', [0, -12, 0]], ['legR', 'hips', [-3.5, 0, 0]], ['shinR', 'legR', [0, -7, 1.5]], ['legL', 'hips', [3.5, 0, 0]], ['shinL', 'legL', [0, -7, 1.5]]], p: [...iki(b, h, u, f, l, n), ['jaw', j]] as Pr[], s: .15 };
 }
 import { oburgok, FIR_N } from './firtina'; import { AYLAR, AY_N } from './aylar';
-export const DEV: Record<string, () => Md> = { volkarth, buzboynuz, akrepsah, kozkabuk, vorlun, oburgok, ...AYLAR };
+export const DEV: Record<string, () => Md> = { volkarth, buzboynuz, akrepsah, kozkabuk, vorlun, oburgok, ...AYLAR, ...YENI };
 /** üçgen bütçesi: [yakın, uzak] */
-export const DEV_N: Record<string, number[]> = { volkarth: [36000, 7000], buzboynuz: [21000, 3400], akrepsah: [19000, 3200], kozkabuk: [19000, 3200], vorlun: [20000, 3200], ...FIR_N, ...AY_N };
+export const DEV_N: Record<string, number[]> = { volkarth: [36000, 7000], buzboynuz: [21000, 3400], akrepsah: [19000, 3200], kozkabuk: [19000, 3200], vorlun: [20000, 3200], ...FIR_N, ...AY_N, ...YENI_N };
 void B; void D; void HB; void exp; void kara; void form;

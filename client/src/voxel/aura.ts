@@ -1,15 +1,35 @@
 // Öğe örtüsü: canavarın çevresinde akan alev dilleri, ayaz sisi, kum, duman, bulut, gaz. Her katman tek çizim çağrısıdır; şeritler köşe gölgelendiricisinde kıvrılır.
 import * as THREE from 'three'; import type { Rig } from './sculpt'; import { seritMat } from '../render/materials';
-const { sin, cos, PI, sqrt, max, min, abs } = Math;
+const { sin, cos, PI, sqrt, max, min, abs, pow } = Math;
 let sd = 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
 /** şerit: konum ve yön (model birimi, küre yarıçapı 1), boy, en, güç, dönüş çarpanı */
 export interface Sr { p: number[]; d: number[]; l: number; w: number; a?: number; s?: number }
-interface Kat { isik: boolean; L: () => Sr[]; ak: number[]; c: number[][]; pr: number[]; ek: number; a: number; hiz?: number; flas?: boolean; don?: number; cene?: boolean }
+interface Kat { isik: boolean; L: () => Sr[]; ak: number[]; c: number[][]; pr: number[]; ek: number; a: number; hiz?: number; flas?: boolean; don?: number; cene?: boolean; /** bağlı olduğu kemik; yoksa kök */ b?: string }
 const V = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map(q => q / l); }, yon = (en: number, by: number) => { const a = en * PI / 180, b = by * PI / 180; return [sin(b) * cos(a), sin(a), cos(b) * cos(a)]; };
 const ser = (n: number, f: (i: number, t: number) => Sr) => () => { sd = 7 + n * 31; return Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : 0)); }, m = (v: number[], k: number) => v.map(q => q * k);
+const RUH = [[.01, .05, .5], [.2, 1.05, 2.6], [1.7, 2.9, 3.4]];
 const ATES = [[.5, .03, .0], [2.1, .4, .03], [3.8, 1.75, .36]];
+/** kanat ucundan ve tüy diplerinden geriye akan alev */
+const kanat = (b: string, s: number, u: number, z0: number, z1: number, n: number): Kat => ({ isik: true, b, ak: [.8, .35, 0, .13], c: ATES, pr: [.75, 1.3, 1.5, .2], ek: .7, a: .9, L: ser(n, i => { const t = (i + r()) / n; return { p: [s * u * t, .1 + (r() - .5) * .3, -(z0 + (z1 - z0) * t) * (.55 + r() * .45)], d: [s * (.2 + t * .5), .15, -1], l: 1.1 + r() * 1.2 + t * .5, w: .2 + r() * .18 }; }) });
 /** öğe → katmanlar */
 export const AURA: Record<string, Kat[]> = {
+  mordahan: [
+    { isik: true, b: 'kilic', ak: [.45, .8, 0, .12], c: RUH, pr: [.8, 1.3, 1.5, .2], ek: .55, a: .9, L: ser(26, i => { const s = i & 1 ? 1 : -1; return { p: [(r() - .5) * .12, s * (.1 + r() * .42), 2.6 + (i + r()) / 26 * 9], d: [(r() - .5) * .5, s, .5], l: .8 + r() * .9, w: .2 + r() * .16 }; }) },
+    { isik: true, b: 'h0', ak: [.3, 1, 0, .14], c: RUH, pr: [.8, 1.15, 1.5, .2], ek: .5, a: .75, L: ser(16, i => { const a = i / 16 * 2 * PI; return { p: [cos(a) * 1.15, .1 + r() * .5, sin(a) * 1.15], d: [cos(a), .6, sin(a)], l: .7 + r() * .8, w: .14 + r() * .1 }; }) },
+    { isik: false, b: 'p2', ak: [.35, -.2, 0, .2], c: [[.008, .01, .016], [.07, .08, .13], [.8, .08, 0]], pr: [.9, .45, 1.35, .15], ek: 1, a: .55, L: ser(14, i => { const t = (i + .5) / 14 - .5; return { p: [t * 4.6, -1.4 - r() * .8, -.2 + r() * .3], d: [t, -.5, -1], l: 1.6 + r() * 1.3, w: .45 + r() * .3, a: .5 + r() * .5 }; }) }],
+  ulukoru: [
+    { isik: true, b: 'torso', ak: [.3, 1, 0, .15], c: ATES, pr: [.75, 1.1, 1.55, .18], ek: .8, a: .95, L: ser(40, () => { const a = r() * 2 * PI, q = sqrt(r()); return { p: [cos(a) * q * 4.4, 4.4 + r() * 1.6 - q * .8, -1.6 + sin(a) * q * 2.4], d: [cos(a) * q, 1, sin(a) * q - .2], l: 1.9 + r() * 2.2, w: .42 + r() * .34 }; }) },
+    { isik: true, b: 'head', ak: [.25, 1, 0, .14], c: ATES, pr: [.8, 1.2, 1.5, .2], ek: .7, a: .95, L: ser(22, i => { const s = i & 1 ? 1 : -1, t = r(); return { p: [s * (.7 + t * 2.3), 1.5 + t * 2.3 + (r() - .5) * .6, (r() - .6) * 1.1], d: [s * .4, 1, -.2], l: .9 + r() * 1.1, w: .2 + r() * .16 }; }) },
+    { isik: false, b: 'torso', ak: [.12, 1, .2, .2], c: [[.012, .01, .01], [.12, .09, .08], [.7, 1, .08]], pr: [.9, .45, 1.3, .15], ek: 1, a: .6, L: ser(12, () => { const a = r() * 2 * PI, q = r(); return { p: [cos(a) * q * 3.4, 6.6 + r() * 1.4, -2 + sin(a) * q * 2], d: [cos(a) * .4, 1, sin(a) * .4], l: 5 + r() * 3.4, w: 1 + r() * .7, a: .5 + r() * .5 }; }) }],
+  alazka: [kanat('w0L', 1, 4.4, 2.2, 4.2, 14), kanat('w0R', -1, 4.4, 2.2, 4.2, 14), kanat('w1L', 1, 5.2, 4.2, 3, 18), kanat('w1R', -1, 5.2, 4.2, 3, 18),
+    ...['v0', 'v1', 'v2'].map((b): Kat => ({ isik: true, b, ak: [.9, .3, 0, .16], c: ATES, pr: [.7, 1.25, 1.45, .2], ek: .7, a: .95, L: ser(9, () => ({ p: [(r() - .5) * .9, r() * .2, -2 - r() * 2.6], d: [(r() - .5) * .7, .2, -1], l: 1.3 + r() * 1.3, w: .24 + r() * .18 })) })),
+    { isik: true, b: 'head', ak: [.7, .7, 0, .14], c: ATES, pr: [.8, 1.3, 1.5, .2], ek: .7, a: .9, L: ser(11, () => ({ p: [(r() - .5) * .4, .5 + r() * .5, -.3 - r() * .5], d: [(r() - .5) * .5, .6, -1], l: .9 + r() * .8, w: .15 + r() * .12 })) },
+    { isik: true, b: 'hips', ak: [.5, .8, 0, .15], c: ATES, pr: [.75, 1.15, 1.5, .18], ek: .7, a: .85, L: ser(14, () => { const a = r() * PI; return { p: [cos(a) * 1.1, sin(a) * .9, (r() - .7) * 2.4], d: [cos(a), sin(a) + .3, -.9], l: 1 + r() * 1, w: .22 + r() * .16 }; }) }],
+  /** alev hortumu: yerden göğe burularak çıkan ateş sütunu, tepesinde duman */
+  alev_hortum: [
+    { isik: true, ak: [.06, 1, 2.1, .03], c: ATES, pr: [1, 1.4, 1.5, .22], ek: .85, a: .95, don: -2.4, L: ser(44, i => { const h = pow(r(), 1.25) * 10, a = i * 2.4, q = .55 + h * .2 + (r() - .5) * .3; return { p: [cos(a) * q, h, sin(a) * q], d: [cos(a), .4, sin(a)], l: 3 + r() * 2.4, w: .42 + r() * .34 + h * .03, s: .8 + r() * .5 }; }) },
+    { isik: true, ak: [.3, .5, 1.6, .06], c: ATES, pr: [.9, 1.5, 1.6, .25], ek: .8, a: .85, don: -3, L: ser(14, i => { const a = i / 14 * 2 * PI; return { p: [cos(a) * 1.5, .1 + r() * .3, sin(a) * 1.5], d: [cos(a), .3, sin(a)], l: 1.4 + r(), w: .3 + r() * .2, s: 1 }; }) },
+    { isik: false, ak: [.25, 1, 1.3, .06], c: [[.012, .01, .01], [.13, .1, .085], [.75, 1.2, .1]], pr: [1, .5, 1.4, .14], ek: 1, a: .75, don: -1.2, L: ser(16, i => { const a = i / 16 * 2 * PI, q = 2 + r() * .8; return { p: [cos(a) * q, 9 + r() * 2.6, sin(a) * q], d: [cos(a), .5, sin(a)], l: 5 + r() * 2.6, w: 1.1 + r() * .7, a: .5 + r() * .5 }; }) }],
   ay_alev: [
     { isik: true, ak: [.34, 1, 0, .15], c: ATES, pr: [.8, 1.15, 1.6, .17], ek: .8, a: .95, L: ser(46, i => { const by = 40 + r() * 280, en = -8 + r() * 88, d = yon(en, by), k = max(0, d[1]); return { p: m(d, .88), d, l: .62 + r() * .5 + k * .85, w: .15 + r() * .12 + k * .06 }; }) },
     { isik: true, ak: [.1, 1, 0, .17], c: ATES, pr: [.75, 1.2, 1.5, .2], ek: .8, a: .9, L: ser(15, () => { const a = r() * 2 * PI, q = sqrt(r()) * .56; return { p: [cos(a) * q, .62, sin(a) * q - .12], d: [cos(a) * .5, 1, sin(a) * .5 - .2], l: 1.5 + r() * 1.1, w: .26 + r() * .14 }; }) },
@@ -36,17 +56,18 @@ export const AURA: Record<string, Kat[]> = {
 };
 const sg = (() => { let g: THREE.BufferGeometry | null = null; return () => { if (g) return g; const N = 9, p: number[] = [], ix: number[] = []; for (let i = 0; i <= N; i++) p.push(-1, i / N, 0, 1, i / N, 0); for (let i = 0; i < N; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setIndex(ix); return g; }; })();
 export class Aura {
-  grp = new THREE.Group(); L: { m: THREE.Mesh; u: any; k: Kat; g: THREE.InstancedBufferGeometry }[] = []; guc = 1; hiz = new THREE.Vector3(); private e = new THREE.Vector3(); private ilk = true; private fl = 0; private flT = 1; private tm = 0;
-  constructor(public rig: Rig, key: string, sc: THREE.Object3D, pay = 1, sira = 58) {
-    for (const k of AURA[key] || []) { const S = k.L(), n = Math.max(4, Math.round(S.length * min(1, pay))), P = new Float32Array(n * 4), N = new Float32Array(n * 4), Q = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const s = S[Math.floor(i * S.length / n)], d = V(s.d); P.set([...s.p, r()], i * 4); N.set([...d, r()], i * 4); Q.set([s.l, s.w * (pay < 1 ? 1 + (1 - pay) * .5 : 1), s.a ?? 1, s.s ?? .7 + r() * .6], i * 4); }
-      const b = sg(), g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', b.attributes.position); g.setIndex(b.index); g.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute('aN', new THREE.InstancedBufferAttribute(N, 4)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Q, 4)); g.instanceCount = n; const mt: any = seritMat({}, k.isik), ms = new THREE.Mesh(g, mt); ms.frustumCulled = false; ms.matrixAutoUpdate = false; ms.renderOrder = sira + (k.isik ? 1 : 0); const u = mt.uniforms; u.uAk.value.fromArray(k.ak); u.uC0.value.fromArray(k.c[0]); u.uC1.value.fromArray(k.c[1]); u.uC2.value.fromArray(k.c[2]); u.uPr.value.fromArray(k.pr); u.uEk.value = k.ek; this.grp.add(ms); this.L.push({ m: ms, u, k, g }); }
+  grp = new THREE.Group(); L: { m: THREE.Mesh; u: any; k: Kat; g: THREE.InstancedBufferGeometry; i: number; e: THREE.Vector3; h: THREE.Vector3; n: number }[] = []; guc = 1; /** katman başına güç */ kat: number[] = []; private ilk = true; private fl = 0; private flT = 1; private tm = 0;
+  constructor(public rig: Pick<Rig, 'm' | 'scale'> & { grp: { visible: boolean }; md: { idx: Record<string, number> } }, key: string, sc: THREE.Object3D, pay = 1, sira = 58) {
+    for (const [no, k] of (AURA[key] || []).entries()) { const bi = k.b ? rig.md.idx[k.b] : 0; if (bi === undefined) continue; const S = k.L(), n = Math.max(4, Math.round(S.length * min(1, pay))), P = new Float32Array(n * 4), N = new Float32Array(n * 4), Q = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const s = S[Math.floor(i * S.length / n)], d = V(s.d); P.set([...s.p, r()], i * 4); N.set([...d, r()], i * 4); Q.set([s.l, s.w * (pay < 1 ? 1 + (1 - pay) * .5 : 1), s.a ?? 1, s.s ?? .7 + r() * .6], i * 4); }
+      const b = sg(), g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', b.attributes.position); g.setIndex(b.index); g.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute('aN', new THREE.InstancedBufferAttribute(N, 4)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(Q, 4)); g.instanceCount = n; const mt: any = seritMat({}, k.isik), ms = new THREE.Mesh(g, mt); ms.frustumCulled = false; ms.matrixAutoUpdate = false; ms.renderOrder = sira + (k.isik ? 1 : 0); const u = mt.uniforms; u.uAk.value.fromArray(k.ak); u.uC0.value.fromArray(k.c[0]); u.uC1.value.fromArray(k.c[1]); u.uC2.value.fromArray(k.c[2]); u.uPr.value.fromArray(k.pr); u.uEk.value = k.ek; this.grp.add(ms); this.L.push({ m: ms, u, k, g, i: bi, e: new THREE.Vector3(), h: new THREE.Vector3(), n: no }); }
     this.grp.matrixAutoUpdate = false; sc.add(this.grp);
   }
   update(dt: number) {
-    const R = this.rig, M = R.m[0], s = R.scale; this.grp.visible = R.grp.visible && this.guc > .02; if (!this.grp.visible) { this.ilk = true; return; } this.tm += dt; const e = M.elements; if (this.ilk) { this.ilk = false; this.e.set(e[12], e[13], e[14]); this.hiz.set(0, 0, 0); } const q = 1 - Math.exp(-dt * 4), id = dt > 0 ? 1 / dt / s : 0; for (const [i, c] of (['x', 'y', 'z'] as const).entries()) { this.hiz[c] += (max(-5, min(5, (e[12 + i] - this.e[c]) * id)) - this.hiz[c]) * q; this.e[c] = e[12 + i]; }
+    const R = this.rig, s = R.scale; this.grp.visible = R.grp.visible && this.guc > .02; if (!this.grp.visible) { this.ilk = true; return; } this.tm += dt; const q = 1 - Math.exp(-dt * 4), id = dt > 0 ? 1 / dt / s : 0;
     if ((this.flT -= dt) < 0) { this.flT = .25 + Math.random() * 1.6; this.fl = .5 + Math.random(); } this.fl *= Math.exp(-dt * 9);
-    for (const { u, k } of this.L) { const v = u.uM.value as THREE.Matrix4; v.copy(M); if (k.don) { const a = this.tm * k.don; v.multiply(DN.makeRotationY(-a)); } u.uR.value = s; u.uTm.value = this.tm; u.uVel.value.copy(this.hiz); u.uA.value = k.a * this.guc; u.uFl.value = k.flas ? this.fl : 0; }
+    for (const { m, u, k, i, e: E, h, n } of this.L) { const M = R.m[i], e = M.elements, al = k.a * this.guc * (this.kat[n] ?? 1), v = u.uM.value as THREE.Matrix4, sn = k.b ? 9 : 5; if (this.ilk) { E.set(e[12], e[13], e[14]); h.set(0, 0, 0); } for (const [j, c] of EK.entries()) { h[c] += (max(-sn, min(sn, (e[12 + j] - E[c]) * id)) - h[c]) * q; E[c] = e[12 + j]; } m.visible = al > .01; if (!m.visible) continue; v.copy(M); if (k.don) v.multiply(DN.makeRotationY(-this.tm * k.don)); u.uR.value = s; u.uTm.value = this.tm; u.uVel.value.copy(h); u.uA.value = al; u.uFl.value = k.flas ? this.fl : 0; }
+    this.ilk = false;
   }
   dispose() { this.grp.removeFromParent(); for (const q of this.L) { q.g.dispose(); (q.m.material as any).dispose(); } }
 }
-const DN = new THREE.Matrix4();
+const DN = new THREE.Matrix4(), EK = ['x', 'y', 'z'] as const;

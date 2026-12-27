@@ -7,9 +7,9 @@ export const basYerde = (b: BossE) => b.act?.k === 'isir' && b.act.t > ISR && b.
 /** model birimiyle kemik üstündeki nokta */
 const km = (b: BossE, n: string, o: number[]) => b.rig.bone(n, V(), o.map(v => v * .56) as [number, number, number]);
 /** ayak basılan yer: arazi yüzeyi; denizde beline dek yürür */
-const zemin = (b: BossE, x: number, z: number) => { const t = (i: number, j: number) => max(b.g.w.gen.top(floor(x + i), floor(z + j)) + 1, SEA - 5); return max(t(0, 0), (t(3, 0) + t(-3, 0) + t(0, 3) + t(0, -3)) / 4); };
+export const zemin = (b: BossE, x: number, z: number) => { const t = (i: number, j: number) => max(b.g.w.gen.top(floor(x + i), floor(z + j)) + 1, SEA - 5); return max(t(0, 0), (t(3, 0) + t(-3, 0) + t(0, 3) + t(0, -3)) / 4); };
 /** gövdesine değen ağaç, yapı ve kaya kırılır */
-function ez(b: BossE, x: number, z: number, r: number, n: number) {
+export function ez(b: BossE, x: number, z: number, r: number, n: number) {
   const g = b.g, w = g.w, out: number[][] = []; if (w.rips.length > 5200) return; for (let i = 0; i < 40 && out.length < n; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * r, X = floor(x + cos(a) * q), Z = floor(z + sin(a) * q); if (g.safe(X, Z) || !w.loaded(X, Z)) continue; const alt = max(w.gen.top(X, Z), floor(b.p.y)); for (let y = min(w.topAt(X, Z), alt + 26); y > alt && out.length < n; y--) { const v = w.get(X, y, Z); if ((v & 255) && !w.liquid(X, y, Z) && !out.some(o => o[0] === X && o[1] === y && o[2] === Z)) out.push([X, y, Z, v]); } }
   if (out.length) { g.rip(out); g.ev('rip', out); }
 }

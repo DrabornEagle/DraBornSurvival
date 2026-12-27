@@ -35,18 +35,19 @@ class Calgi:
 def oran(y, r, n):
     """kübik ara değerle perde kaydırma; n çıktı örneği"""
     t = np.arange(n) * r; t = t[t < len(y) - 3]; i = t.astype(np.int64); f = (t - i).astype(np.float32)[:, None]; a = y[np.maximum(i - 1, 0)]; b = y[i]; c = y[i + 1]; d = y[i + 2]; return b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)))
+GM = {'KoroAh': (52, 36, 85, 7), 'KoroOh': (53, 36, 85, 7), 'Gitar': (24, 40, 86, 5), 'Kaval': (75, 55, 92, 6), 'Ney': (77, 50, 86, 6)}
 class Koro(Calgi):
-    """MuseScore General korosunun perde perde kaydı"""
+    """MuseScore General (MIT) çalgısının perde perde kaydı: koro, klasik gitar, kaval, ney"""
     def kur(s, ad, uzun):
-        s.ad = ad; s.uzun = True; s.o = []; prog = {'KoroAh': 52, 'KoroOh': 53}[ad]; import mido
-        ps = list(range(36, 85, 3)); yol = f'{VSCO}/_{ad}.wav'
+        s.ad = ad; s.uzun = uzun; s.o = []; prog, p0, p1, sn = GM[ad]; import mido
+        ps = list(range(p0, p1, 3)); yol = f'{VSCO}/_{ad}.wav'; ar = sn + 1.5
         if not os.path.exists(yol):
             with tempfile.TemporaryDirectory() as d:
                 m = mido.MidiFile(ticks_per_beat=1000); t = mido.MidiTrack(); m.tracks.append(t); t.append(mido.MetaMessage('set_tempo', tempo=1000000)); t.append(mido.Message('program_change', program=prog))
-                for p in ps: t.append(mido.Message('note_on', note=p, velocity=100)); t.append(mido.Message('note_off', note=p, time=7000)); t.append(mido.Message('note_off', note=p, time=1500))
+                for p in ps: t.append(mido.Message('note_on', note=p, velocity=100)); t.append(mido.Message('note_off', note=p, time=sn * 1000)); t.append(mido.Message('note_off', note=p, time=1500))
                 m.save(d + '/a.mid'); subprocess.run(['fluidsynth', '-ni', '-r', str(SR), '-g', '.5', '-R', '0', '-C', '0', '-O', 'float', '-T', 'wav', '-F', yol, SF, d + '/a.mid'], check=True, capture_output=True)
         x = _oku(yol)
-        for i, p in enumerate(ps): o = Ornek(); o.taban = p; o.v0 = 0; o.v1 = 127; o.alt = o.ust = p; o.kes = None; o.y = x[int(i * 8.5 * SR):int((i * 8.5 + 7) * SR)]; s.o.append(o)
+        for i, p in enumerate(ps): o = Ornek(); o.taban = p; o.v0 = 0; o.v1 = 127; o.alt = o.ust = p; o.kes = None; o.y = x[int(i * ar * SR):int((i * ar + sn) * SR)]; s.o.append(o)
 _ir = {}
 def salon(s):
     """konser salonu: erken yansımalar + tizleri erken sönen kuyruk"""
@@ -70,9 +71,9 @@ def akor(s, o): m = re.match(r'([A-G][#b]?)(.*)', s); r = nt(m[1] + str(o)); ret
 def kok(s, o): return akor(s, o)[0]
 # çalgı adı: (örnek kümesi, uzun mu, bırakma süresi)
 CAL = {'kem': ('ViolinEnsSusVib', 1, .22), 'kemp': ('ViolinEnsSusVib-Quiet', 1, .3), 'kemk': ('ViolinEnsSpic', 0, .12), 'kemt': ('ViolinEnsTrem', 1, .25), 'kemz': ('ViolinEnsPizz', 0, .3), 'viy': ('ViolaEnsSusVib', 1, .22), 'viyp': ('ViolaEnsSusVib-Quiet', 1, .3), 'viyk': ('ViolaEnsSpic', 0, .12), 'viyt': ('ViolaEnsTrem', 1, .25), 'viyz': ('ViolaEnsPizz', 0, .3),
-    'cel': ('CelloEnsSusVib', 1, .22), 'celp': ('CelloEnsSusVib-Quiet', 1, .3), 'celk': ('CelloEnsSpic', 0, .14), 'celz': ('CelloEnsPizz', 0, .35), 'celt': ('CelloEnsTrem', 1, .25), 'kon': ('ContrabassSusVB', 1, .22), 'konk': ('ContrabassSpic', 0, .16), 'konz': ('ContrabassPizz', 0, .4), 'solo': ('SViolinVib', 1, .16),
+    'cel': ('CelloEnsSusVib', 1, .22), 'celp': ('CelloEnsSusVib-Quiet', 1, .3), 'celk': ('CelloEnsSpic', 0, .14), 'celz': ('CelloEnsPizz', 0, .35), 'celt': ('CelloEnsTrem', 1, .25), 'kon': ('ContrabassSusVB', 1, .22), 'konk': ('ContrabassSpic', 0, .16), 'kont': ('ContrabassTrem', 1, .3), 'solo2': ('SViolinVib', 1, .16), 'insan2': ('KoroAh', 1, .3), 'konz': ('ContrabassPizz', 0, .4), 'solo': ('SViolinVib', 1, .16),
     'kor': ('FHornSus', 1, .18), 'kork': ('FHornStac', 0, .2), 'trp': ('TrumpetSusVib', 1, .12), 'trpk': ('TrumpetStac', 0, .14), 'trb': ('TromboneSus', 1, .14), 'trbk': ('TromboneStac', 0, .16), 'tub': ('TubaSus', 1, .14), 'tubk': ('TubaStac', 0, .18), 'flt': ('FluteSusVib', 1, .12), 'fltk': ('FluteStac', 0, .12), 'obo': ('OboeSusVib', 1, .12), 'kla': ('ClarinetSus', 1, .12), 'klak': ('ClarinetStac', 0, .12), 'fag': ('BassoonVib', 1, .12), 'fagk': ('BassoonStac', 0, .14), 'pik': ('PiccoloSus', 1, .1),
-    'arp': ('Harp', 0, 1.6), 'cln': ('Glockenspiel', 0, 1.5), 'can': ('TubularBells', 0, 4), 'mar': ('Marimba', 0, .5), 'pno': ('UprightPiano', 0, .5), 'org': ('OrganLoud', 1, .3), 'orgp': ('OrganLoudPedal', 1, .3), 'tim': ('Timpani', 0, 1.6), 'timr': ('TimpaniRolls', 1, .5), 'per': ('GM-StylePerc', 0, 3), 'per2': ('GM-StylePerc', 0, 3), 'insan': ('KoroAh', 1, .3), 'insano': ('KoroOh', 1, .35)}
+    'arp': ('Harp', 0, 1.6), 'cln': ('Glockenspiel', 0, 1.5), 'can': ('TubularBells', 0, 4), 'mar': ('Marimba', 0, .5), 'pno': ('UprightPiano', 0, .5), 'org': ('OrganLoud', 1, .3), 'orgp': ('OrganLoudPedal', 1, .3), 'tim': ('Timpani', 0, 1.6), 'timr': ('TimpaniRolls', 1, .5), 'per': ('GM-StylePerc', 0, 3), 'per2': ('GM-StylePerc', 0, 3), 'git': ('Gitar', 0, .7), 'kav': ('Kaval', 1, .16), 'ney': ('Ney', 1, .2), 'insan': ('KoroAh', 1, .3), 'insano': ('KoroOh', 1, .35)}
 class Eser:
     """Notaları toplar, gerçek örneklerle çalar, salon ekler; kuyruk başa sarıldığı için döngü dikişsizdir."""
     def __init__(s, bpm, olcu, vurus=4): s.b = 60 / bpm; s.v = vurus; s.L = int(round(olcu * vurus * s.b * SR)); s.n = s.L + int(6.5 * SR); s.k = {}; s.oto = {}
@@ -112,7 +113,7 @@ class Eser:
             y = np.zeros((s.n, 2), np.float32)
             for t, p, d, v in s.k[c]: i = int(max(0, t) * SR); w = sentez.cal(c, p, d, v)[:s.n - i]; y[i:i + len(w)] += w
             return y
-        ad, uz, brk = CAL.get(c, CAL['per']); k = (Koro if ad.startswith('Koro') else Calgi)(ad, bool(uz)); y = np.zeros((s.n, 2), np.float32); rng = np.random.default_rng(zlib.crc32(c.encode()))
+        ad, uz, brk = CAL.get(c, CAL['per']); k = (Koro if ad in GM else Calgi)(ad, bool(uz)); y = np.zeros((s.n, 2), np.float32); rng = np.random.default_rng(zlib.crc32(c.encode()))
         for t, p, d, v in sorted(s.k[c]):
             t = max(0, t + rng.normal(0, .006 if uz else .004)); v = float(np.clip(v + rng.normal(0, 3), 8, 127)); q = p + rng.normal(0, .025); o = k.sec(round(p), v, rng); r = 2 ** ((q - o.taban) / 12); g = (v / 100) ** 1.7; bi = brk; i = int(t * SR)
             if uz:
@@ -125,7 +126,8 @@ class Eser:
             else: w = oran(o.y, r, int((max(d, .05) + bi) * SR)).copy()
             m = min(len(w), int(bi * SR)); w[-m:] *= (np.cos(np.linspace(0, np.pi, m)) * .5 + .5)[:, None]; w = w[:s.n - i]; y[i:i + len(w)] += w * g
         return y
-    def cal(s, ad, kanal, seda=2.6, lufs=-16.5, oda=.55, hiz='144k'):
+    def cal(s, ad, kanal, seda=2.6, lufs=-16.5, oda=.55, hiz='144k', bit=0):
+        """bit: saniye. Verilirse parça ortasından başa sarılmaz; son akor bu süre içinde salonda söner ve döngü sessizlikten başlar (telefonlarda döngü yerindeki kesinti duyulmaz)."""
         from concurrent.futures import ThreadPoolExecutor
         out = np.zeros((s.n, 2)); isl = np.zeros((s.n, 2)); eks = set(s.k) - set(kanal); assert not eks, eks
         for c, a in kanal.items():
@@ -137,10 +139,11 @@ class Eser:
             if 'bas' in a: x = x + flt(x, 'low', 110, 1) * (10 ** (a['bas'] / 20) - 1)
             o = x.mean(1, keepdims=True); x = o + (x - o) * a.get('gen', 1); p = a.get('pan', 0); x = x * np.array([1 - max(0, p), 1 + min(0, p)]); out += x; isl += x * a.get('sal', .5)
         ir = salon(seda); w = np.stack([fftconvolve(flt(isl[:, i], 'high', 130), ir[:, i])[:s.n] for i in (0, 1)], 1); y = out + w * oda
-        y = np.concatenate([y[s.L:] , np.zeros((max(0, 2 * s.L - s.n), 2))])[:s.L] + y[:s.L]  # kuyruk başa sarılır
+        if bit: m = min(s.n, s.L + int(bit * SR)); y = y[:m].copy(); w = min(m, int(bit * .8 * SR)); y[-w:] *= (np.cos(np.linspace(0, np.pi, w)) * .5 + .5)[:, None]
+        else: y = np.concatenate([y[s.L:] , np.zeros((max(0, 2 * s.L - s.n), 2))])[:s.L] + y[:s.L]  # kuyruk başa sarılır
         y = flt(np.concatenate([y[-SR:], y]), 'high', 38, 3)[SR:]; y -= flt(y, 'band', [220, 420], 1) * .14; y = raf(y, 5200, 1.2)
         # hafif, yavaş düzey eşitleme (parça içi uçurumları azaltır, pompalamaz)
-        en = np.sqrt(uniform_filter1d((y ** 2).mean(1), SR, mode='wrap')) + 1e-6; hed = np.percentile(en, 80); y *= np.clip((hed / en) ** .28, .75, 1.35)[:, None]
+        en = np.sqrt(uniform_filter1d((y ** 2).mean(1), SR, mode='wrap')) + 1e-6; hed = np.percentile(en, 80); y *= np.clip((hed / en) ** .28, .75, 1.0 if bit else 1.35)[:, None]
         for _ in range(3): y *= 10 ** ((lufs - gurluk(y)) / 20); y = sinir(y, 10 ** (-1.5 / 20))
         return yaz(y, ad, hiz)
 def yaz(y, ad, hiz='144k', OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'public', 'audio')):
