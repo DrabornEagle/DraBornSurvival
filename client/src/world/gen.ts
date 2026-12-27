@@ -1,6 +1,6 @@
 // Dünya üretici: 2048×2048 kıta. Aynı tohum → her cihazda birebir aynı dünya.
 import { Simplex, RNG, hash2, hash3, clamp, lerp, smooth } from '../core/noise';
-import { B, BLOCKS, IDK, K, H, SEA, bi } from '../data/blocks'; import { Hat } from './hat';
+import { B, BLOCKS, IDK, K, H, SEA, bi } from '../data/blocks'; import { Hat } from './hat'; import { koyYerleri, koyKur, KR } from './koy';
 export interface Site { key: string; name: string; x: number; z: number; y: number; r: number; type: 'village' | 'arena' | 'camp' | 'ruin' | 'bones' | 'rampa'; boss?: string; biome: number; rot: number }
 const TEMPLATE = [[4, 3, 3, 3, 4], [9, 4, 4, 1, 8], [9, 2, 0, 1, 8], [6, 6, 10, 7, 7], [6, 5, 5, 5, 7]];
 const STEP = 380;
@@ -28,6 +28,8 @@ export class Gen {
     // eskiden kurulmuş dünyalar değişmesin diye en sonda: önce demiryolu, sonra ona ve bütün yerlere uzak bir fırlatma rampası
     this.hat = new Hat(this); let rx = 220, rz = 0, rc = 1e9; for (let i = 0; i < 64; i++) { const an = i / 32 * Math.PI + .1, d = i < 32 ? 205 : 265, x = Math.cos(an) * d, z = Math.sin(an) * d, q = this.raw(x, z); let c = Math.abs(q.h - SEA - 9) * 2 + (q.h < SEA + 1 ? 200 : 0) + (i > 31 ? 14 : 0); for (const s of this.sites) if (s.r) c += Math.max(0, s.r + 62 - Math.hypot(x - s.x, z - s.z)) * 4; for (let k = 0; k < this.hat.n; k += 6) { const e = Math.hypot(x - this.hat.X[k], z - this.hat.Z[k]); if (e < 62) c += (62 - e) * 2; } if (Math.hypot(x - vol.x, z - vol.z) < 210) c += 300; if (c < rc) { rc = c; rx = x; rz = z; } }
     site('rampa', 'Şafak Rampası', 'rampa', rx, rz, 24);
+    // güvenli köyler: beş iklimde birer tane, en yakın istasyona birer patika
+    for (const q of koyYerleri(this)) { const s = site(q.k.key, q.k.name, 'village', q.x, q.z, KR); s.y = q.y; let d = this.hat.duraklar[0], m = 1e9; for (const t of this.hat.duraklar) { const e = Math.hypot(t.px - q.x, t.pz - q.z); if (e < m) { m = e; d = t; } } if (m < 260) this.roads.push([q.x, q.z, d.px, d.pz]); }
   }
   hb(b: number, x: number, z: number, cx: number, cz: number): number {
     const { a, b: q, c } = this;
@@ -59,7 +61,7 @@ export class Gen {
   }
   col(x: number, z: number): Col {
     const c = this.raw(x, z);
-    for (const s of this.sites) { if (!s.r) continue; const dx = x - s.x, dz = z - s.z, R = s.r + 30; if (dx > R || dx < -R || dz > R || dz < -R) continue; const k = smooth(R, s.r, Math.hypot(dx, dz)); if (k > 0) { c.h = lerp(c.h, s.y + .5, k); c.amp *= 1 - k; if (s.type === 'village' && k > .3) c.b = 0; } }
+    for (const s of this.sites) { if (!s.r) continue; const dx = x - s.x, dz = z - s.z, R = s.r + 30; if (dx > R || dx < -R || dz > R || dz < -R) continue; const k = smooth(R, s.r, Math.hypot(dx, dz)); if (k > 0) { c.h = lerp(c.h, s.y + .5, k); c.amp *= 1 - k; if (s.key === 'home' && k > .3) c.b = 0; } }
     const wob = this.c.n2(x * .02, z * .02) * 5;
     for (const [x0, z0, x1, z1] of this.roads) { const dx = x1 - x0, dz = z1 - z0, L = dx * dx + dz * dz, t = clamp(((x - x0) * dx + (z - z0) * dz) / L); if (t <= 0.02 || t >= .985) continue; const l = Math.sqrt(L), side = ((x - x0) * dz - (z - z0) * dx) / l + Math.sin(t * l * .021) * 16 * smooth(0, .12, t) * smooth(1, .88, t) + wob * smooth(0, .1, t); if (Math.abs(side) < 2.6) { c.road = Math.abs(side) < 1.7 ? 2 : 1; c.amp *= .15; } }
     return c;
@@ -159,6 +161,7 @@ export class Gen {
     put(x + 1, y, z + 1, B.bed); put(x + w - 2, y, z + d - 2, B.barrel); put(x + (w >> 1), y + h - 1, z + (d >> 1), B.lamp);
   }
   b_village(s: Site, put: any) {
+    if (s.key !== 'home') { koyKur(this, s, put); return; }
     const { x, z } = s, y = s.y + 1;
     for (let dz = -50; dz <= 50; dz++) for (let dx = -50; dx <= 50; dx++) { const d = Math.hypot(dx, dz), px = x + dx, pz = z + dz, rnd = hash2(px, pz, 12);
       if (d < 50) for (let k = 0; k < 12; k++) if (d < 45) put(px, y + k, pz, 0);

@@ -1,7 +1,7 @@
 // Karakter durumu: envanter, seviye, türetilmiş değerler (saf mantık, test edilir)
-import { ITEMS, RECIPES, Recipe, upCost, upRate } from '../data/items'; import { cls, QUESTS, Quest, xpFor, MAXLV } from '../data/defs'; import { BLOCKS } from '../data/blocks';
+import { ITEMS, RECIPES, Recipe, upCost, upRate } from '../data/items'; import { cls, QUESTS, KOYU, Quest, xpFor, MAXLV } from '../data/defs'; import { BLOCKS } from '../data/blocks';
 export interface Slot { k: string; n: number; u?: number }
-export interface QS { p: number[]; s: 0 | 1 | 2 }
+export interface QS { p: number[]; s: 0 | 1 | 2; /** bulunan nesnelerin bit haritası */ b?: number }
 export interface Char { v: number; name: string; look: { cls: string; skin: number; hair: number; accent: number; style: number; face?: number }; lv: number; xp: number; sp: number; stats: Record<string, number>; hp: number; mp: number; st: number; food: number; warm: number; coin: number; inv: (Slot | null)[]; eq: Record<string, Slot | null>; hot: number; wid: string; pos: number[] | null; spawn: number[] | null; quests: Record<string, QS>; seen: string[]; kills: Record<string, number>; bosses: Record<string, number>; drake: number; nights: number; time: number; track: string; done: number }
 export const INV = 40, HOT = 8, EQ = ['helm', 'chest', 'legs', 'boots', 'off'];
 export function newChar(name: string, look: Char['look'], fun = false): Char {
@@ -26,9 +26,10 @@ export const recipeFor = (k: string) => RECIPES.filter(r => r.out === k);
 export function upgrade(c: Char, s: Slot, rnd = Math.random(), fun = false): 'ok' | 'fail' | 'cost' | 'max' { const u = s.u || 0, it = ITEMS[s.k]; if (u >= 10 || !it || !(it.dmg || it.def)) return 'max'; const cost = upCost(u, it.tier); if (!fun) { for (const k in cost) if (count(c, k) < cost[k]) return 'cost'; for (const k in cost) take(c, k, cost[k]); } if (fun || rnd < upRate(u)) { s.u = u + 1; return 'ok'; } return 'fail'; }
 // ── görevler ──
 export const quest = (id: string) => QUESTS.find(q => q.id === id)!;
-export const available = (c: Char, npc?: string) => QUESTS.filter(q => (!npc || q.npc === npc) && !c.quests[q.id] && (!q.req || c.quests[q.req]?.s === 2) && c.lv >= (q.lv || 1));
+/** uzak köylerin görevleri, köy bulunana dek genel listede görünmez */
+export const available = (c: Char, npc?: string) => QUESTS.filter(q => (npc ? q.npc === npc : !KOYU[q.npc] || c.seen.includes(KOYU[q.npc])) && !c.quests[q.id] && (!q.req || c.quests[q.req]?.s === 2) && c.lv >= (q.lv || 1));
 export const active = (c: Char) => QUESTS.filter(q => c.quests[q.id] && c.quests[q.id].s < 2);
-export function accept(c: Char, q: Quest) { c.quests[q.id] = { p: q.goal.map(() => 0), s: 0 }; c.track = q.id; q.goal.forEach((g, i) => { if (g.t === 'visit' && c.seen.some(s => s === g.k || s.startsWith(g.k!))) c.quests[q.id].p[i] = 1; if (g.t === 'boss' && c.bosses[g.k!]) c.quests[q.id].p[i] = 1; }); refresh(c); }
+export function accept(c: Char, q: Quest) { c.quests[q.id] = { p: q.goal.map(() => 0), s: 0 }; c.track = q.id; q.goal.forEach((g, i) => { if (g.t === 'visit') c.quests[q.id].p[i] = Math.min(g.n, c.seen.filter(s => s === g.k || s.startsWith(g.k!)).length); if (g.t === 'boss' && c.bosses[g.k!]) c.quests[q.id].p[i] = 1; }); refresh(c); }
 /** 'have' hedeflerini envantere göre yeniler; yeni biten görevleri döndürür */
 export function refresh(c: Char): Quest[] { const out: Quest[] = []; for (const q of active(c)) { const s = c.quests[q.id]; q.goal.forEach((g, i) => { if (g.t === 'have') s.p[i] = Math.min(g.n, count(c, g.k!)); }); const ok = q.goal.every((g, i) => s.p[i] >= g.n); if (ok && s.s === 0) { s.s = 1; out.push(q); } else if (!ok && s.s === 1) s.s = 0; } return out; }
 export function progress(c: Char, t: string, k = '', n = 1): boolean { let ch = false; for (const q of active(c)) { const s = c.quests[q.id]; q.goal.forEach((g, i) => { if (g.t === t && s.p[i] < g.n && (!g.k || match(k, g.k) || (t === 'visit' && k.startsWith(g.k)) || (t === 'kill' && variant(k, g.k)))) { s.p[i] = Math.min(g.n, s.p[i] + n); ch = true; } }); } return ch; }

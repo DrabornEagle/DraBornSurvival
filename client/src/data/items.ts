@@ -40,3 +40,8 @@ R('efsane', 'cauldron', 'call_ice', { gem: 4, frostlily: 4, silk: 4 }, 1, 5); R(
 R('efsane', 'anvil', 'buzkiran', { icehorn: 2, skybar: 6, stick: 2 }, 1, 8); R('efsane', 'anvil', 'akrepkuyruk', { stinger: 2, goldbar: 6, stick: 3 }, 1, 9); R('efsane', 'anvil', 'kozdisi', { moltencore: 2, dragonbar: 3, stick: 2 }, 1, 10); R('efsane', 'anvil', 'aypence', { moonfang: 2, skybar: 6, ectoplasm: 4 }, 1, 12); R('efsane', 'anvil', 'dunyayutan', { voidheart: 1, dragonbar: 8, scale: 6 }, 1, 14);
 export const upCost = (u: number, tier: number): Record<string, number> => ({ coin: (u + 1) * 20 * (tier + 1), [u < 3 ? 'ironbar' : u < 6 ? 'skybar' : 'dragonbar']: 1 + (u % 3), ...(u >= 5 ? { gem: u - 3 } : {}), ...(u >= 8 ? { scale: u - 7 } : {}) }); export const upRate = (u: number) => [1, 1, .95, .85, .75, .65, .55, .45, .35, .25][u] ?? 0;
 export const SHOP: [string, number][] = [['p_heal', 25], ['bread', 9], ['arrow', 1], ['torch', 3], ['scroll', 18], ['bomb', 18], ['wool', 6], ['leather', 8], ['ironbar', 20], ['gem', 18], ['skybar', 65], ['p_might', 50], ['egg', 260], ['clothred', 6], ['clothblue', 6], ['glass', 4], ['lantern', 14]];
+/** köy tüccarlarının kendi tezgâhları */
+export const TEZGAH: Record<string, [string, number][]> = {
+  zuhre: [['p_heal', 24], ['p_stam', 20], ['p_fire', 45], ['p_moon', 60], ['p_might', 48], ['scroll', 17], ['goldbar', 38], ['gem', 17], ['silk', 7], ['clothgold', 7], ['clothred', 5], ['clothblue', 5], ['bomb', 17], ['lantern', 13]],
+  basak: [['bread', 7], ['cookedmeat', 10], ['berries', 3], ['hay', 3], ['torch', 3], ['wool', 5], ['leather', 7], ['coal', 4], ['arrow', 1], ['p_heal', 25]],
+};
