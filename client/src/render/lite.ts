@@ -48,6 +48,8 @@ ${pul ? ` else if(me>=.1&&me<.12){highp vec3 q=p*1.9,f0=floor(q-.5);float d1=9.,
 /** çevre yansıması: parlak ufuk kuşağı, koyu zemin; metal bu karşıtlıkla metal görünür */
 vec3 cevre(float ry,float gok,vec3 yer){vec3 s=ry>0.?mix(uHor*1.3+uGlow*.22,uZen*1.35+uAmbS*.3,smoothstep(0.,.6,ry)):mix(uHor*.85,uAmbG*.55,smoothstep(0.,-.22,ry));return s*gok+yer*.3;}
 `;
+/** korun akışı: parlayan yüzeylerde soğuyan kabuk ve altından kayan sıcak damarlar */
+export const KOR = /*glsl*/`vec3 korC(vec3 c,highp vec3 p,float e,float kl){if(e<.14||kl>14.5)return c;float a=texture(uNoise,vec2(p.x*.13+p.z*.09,p.y*.13-p.z*.06-uTime*.018)).r,b=texture(uNoise,vec2(p.z*.31-p.y*.12+uTime*.024,p.x*.31+p.y*.22-uTime*.05)).g;float n=a*.6+b*.4,k=smoothstep(.36,.62,n),h=smoothstep(.56,.74,n);return mix(c,c*mix(.07,1.25,k)+c.r*vec3(.35,.3,.16)*h*step(c.b,c.r),uKor);}`;
 export const FS = COM('mediump') + OUT + /*glsl*/`
 /** yakın harita dört örnekle yumuşatılır, uzak harita tek örnek */
 float shF(highp vec4 a,highp vec4 b){if(uShOn<.5)return 1.;float n=1.,f=1.;highp float r=uShR;if(a.w<1.){n=(texture(uSh0,a.xyz+vec3(-.4,.9,0.)*r)+texture(uSh0,a.xyz+vec3(.9,.4,0.)*r)+texture(uSh0,a.xyz+vec3(.4,-.9,0.)*r)+texture(uSh0,a.xyz+vec3(-.9,-.4,0.)*r))*.25;if(a.w<=0.)return n;}if(uShOn>1.5&&b.w<1.)f=mix(texture(uSh1,b.xyz),1.,b.w);return mix(n,f,a.w);}
@@ -134,13 +136,13 @@ in vec3 position,normal; in vec4 aC,aM; ${inst ? 'in mat4 aI; in vec4 aP;' : `un
 out mediump vec3 vN,vC,vA,vNo; out mediump vec4 vM,vF,vV; out highp vec4 vS,vS2; out highp vec3 vO; ${inst ? '' : 'out highp vec3 vD;'}
 void main(){mat4 m=${inst ? 'modelMatrix*aI' : 'uB[int(aM.w*255.+.5)]'};vec3 w=(m*vec4(position,1.)).xyz;vec3 N=normalize(mat3(m)*normal);vec2 lit=${inst ? 'aP.xy' : 'uLit.xy'};float ao=mix(.3,1.,aC.a);vN=N;vNo=normal;vC=aC.rgb*aC.rgb;vM=vec4(aM.x,yuzS(aM.y),aM.z,ao);vO=position*length(m[0].xyz)*uYz;
  vA=ambL(N,lit.x,lit.y,1.,w);vV=vec4(normalize(uEye-w),smoothstep(.12,.7,lit.x));shP(w,N,vS,vS2);vF=fogL(w);${inst ? 'vM.x*=1.+aP.z;' : 'vD=w-uEye;vM.x*=uLit.z;'}gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-export const entF = (inst: boolean, pul = false) => FS + 'uniform mediump sampler2DArray uDet;flat in mediump vec4 vYs;flat in mediump float vYk;' + YUZ(pul) + /*glsl*/`in mediump vec3 vN,vC,vA,vNo;in mediump vec4 vM,vF,vV;in highp vec4 vS,vS2;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis;uniform highp vec3 uRim,uDisC;'}
+export const entF = (inst: boolean, pul = false) => FS + 'uniform mediump sampler2DArray uDet;flat in mediump vec4 vYs;flat in mediump float vYk;' + YUZ(pul) + /*glsl*/`in mediump vec3 vN,vC,vA,vNo;in mediump vec4 vM,vF,vV;in highp vec4 vS,vS2;in highp vec3 vO;out vec4 o;${inst ? '' : 'in highp vec3 vD;uniform highp vec4 uLit,uFlash;uniform highp float uDis,uKor;uniform highp vec3 uRim,uDisC;' + KOR}
 void main(){${inst ? '' : 'float dn=1.;if(uDis>0.){dn=h13(floor(vO*18.));if(dn<uDis)discard;}'}
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV.xyz),N0=N;float ro=vM.y,me=vM.z,ao=vM.w;vec3 c=vC;yuzD(c,N,ro,me,vM.x,ao,vO,vNo,vYs,vYk);float nl=dot(N,uSunDir),sh=vV.w>.01&&nl>-.2?shF(vS,vS2)*vV.w:0.,nv=max(dot(N,V),0.),fr=1.-nv,f3=fr*fr*fr;
  vec3 su=uSunCol*sh;float mt=smoothstep(.2,.6,me);vec3 r=c*(1.-mt*.85)*(vA*ao*(.82+.36*N.y)+su*max(nl*.92+.08,0.));
  vec3 F0=mix(vec3(.05),c,mt);if(uIs>.5){vec3 H=normalize(V+uSunDir);float lh=max(dot(uSunDir,H),0.);r+=su*F0*(par(N,H,lh,max(ro,.12))*max(nl,0.)*3.);
  float ry=2.*nv*N.y-V.y;r+=cevre(ry,vV.w,vA)*(F0*(1.-ro*.62)*mix(.4,1.3,mt)+f3*(1.-ro*.85)*.22)*ao;r+=(uAmbS*.16+uSunCol*.16*sh*max(dot(-V,uSunDir),0.))*f3*ao*vV.w;}else r+=c*mt*vA*.8;
- r+=c*vM.x*2.6;${inst ? '' : 'r+=uRim*f3;r=mix(r,uFlash.rgb*2.2,uFlash.a);if(uDis>0.)r+=uDisC*smoothstep(.12,0.,dn-uDis)*6.;'}
+ ${inst ? '' : 'if(uKor>0.)c=korC(c,vO,vM.x,vYk);'}r+=c*vM.x*2.6;${inst ? '' : 'r+=uRim*f3;r=mix(r,uFlash.rgb*2.2,uFlash.a);if(uDis>0.)r+=uDisC*smoothstep(.12,0.,dn-uDis)*6.;'}
  ${inst ? 'vec3 q=mix(r,vF.rgb,vF.a);' : 'vec3 q=mix(r,vF.rgb,vF.a);if(uLit.w>0.){vec3 d=normalize(vD);float h=max(d.y,0.);q=mix(q,r+mix(uHor,uZen,1.-exp(-h*3.4))*(.35+.65*(1.-uLit.w)),uLit.w);}'}
  o=cik(q);}`;
 // ───── gökyüzü ─────

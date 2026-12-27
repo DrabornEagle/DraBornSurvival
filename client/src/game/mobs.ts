@@ -1,5 +1,5 @@
 // Canavarlar: sahip istemci düşünür, diğerleri izler; hasarı her oyuncu kendi ekranında denetler
-import * as THREE from 'three'; import { MOBS, Mob as MD } from '../data/defs'; import { Rig } from '../voxel/sculpt'; import { creature } from '../voxel/paket'; import { weapon, itemModel } from '../voxel/paket'; import { hex } from './fx'; import type { Game } from './game'; import { clamp, lerp } from '../core/noise';
+import { Aura } from '../voxel/aura'; import * as THREE from 'three'; import { MOBS, Mob as MD } from '../data/defs'; import { Rig } from '../voxel/sculpt'; import { creature } from '../voxel/paket'; import { weapon, itemModel } from '../voxel/paket'; import { hex } from './fx'; import type { Game } from './game'; import { clamp, lerp } from '../core/noise';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const R = Math.random;
 export interface Tgt { id: string; p: THREE.Vector3; h: number; dead: boolean; hid: boolean; me: boolean }
 export interface Act { k: string; t: number; d: number; q: [number, () => void][]; a: any }
@@ -38,7 +38,7 @@ export abstract class Ent {
     const dx = x - this.p.x, dz = w - this.p.z; if (Math.hypot(dx, dz) > 16) { this.p.set(x, y, w); return; } const k = Math.min(1, dt * 16); this.p.x += dx * k; this.p.y += (y - this.p.y) * k; this.p.z += dz * k; this.yaw += angD(h, this.yaw) * Math.min(1, dt * 12);
   }
   dieT = .5; disT = .9;
-  dispose() { this.rig.dispose(); }
+  dispose() { this.rig.dispose(); this.aura?.dispose(); } aura?: Aura;
   pack(): any[] { const f = (v: number) => Math.round(v * 20) / 20; return [this.id, this.key, this.lv, f(this.p.x), f(this.p.y), f(this.p.z), +this.yaw.toFixed(2), Math.max(0, Math.round(this.hp / this.max * 1000)), this.stunT > 0 ? 1 : 0]; }
   recv(a: any[]) { const n = this.net, x = a[3], y = a[4], z = a[5]; if (n.has && n.t > .02) n.v.set((x - n.p.x) / Math.max(.08, n.t), 0, (z - n.p.z) / Math.max(.08, n.t)); if (!n.has) { this.p.set(x, y, z); this.yaw = a[6]; this.lp.copy(this.p); } n.p.set(x, y, z); n.yaw = a[6]; n.t = 0; n.has = true; const T = performance.now() / 1000, z0 = this.iz, L = z0[z0.length - 1]; /* ağ gecikmesi oynasa da zaman çizgisi düzgün kalır */ let s = T; if (L) { this.izA += (clamp(T - this.izT, .03, .5) - this.izA) * .12; const e = L[0] + this.izA; if (Math.abs(T - e) < .45) s = e + (T - e) * .2; } this.izT = T; z0.push([s, x, y, z, a[6]]); if (z0.length > 12) z0.shift(); this.hp = a[7] / 1000 * this.max; if (a[8]) this.stunT = Math.max(this.stunT, .3); }
 }
