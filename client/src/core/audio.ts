@@ -11,14 +11,16 @@ export class Audio3 {
   set(sfx: number, mus: number) { this.vol = { sfx, mus }; if (this.g) this.g.gain.value = sfx; }
   /** Rüzgâr ve yağmur: uzun saha kaydı ilk gerektiğinde yüklenir. Farklı hız ve konumda iki kopya, her biri kendi yavaş dalgasıyla çalar; tekrar duyulmaz. Durgun havada tamamen susar. */
   ambient(wind: number, rain: number, kas = 0, tipi = 0) { this.kat('ruzgar', Math.min(.46, Math.max(0, wind - .42) * .3), 500 + Math.min(2.4, wind) * 700); this.kat('yagmur', Math.min(.42, rain * .3), 6500 + rain * 1500); /* hortum: uzaktan boğuk bir gümbürtü, yaklaştıkça açılan kükreme */ this.kat('kasirga', Math.min(.95, Math.pow(kas, 1.35) * .95), 240 + kas * kas * 5200); this.kat('tipi', Math.min(.55, tipi * .5), 900 + tipi * 3200); }
-  private kat(n: string, to: number, fr: number) {
+  /** konuma bağlı sürekli ses: tren gürültüsü, roket ateşi */
+  dongu(n: string, v: number, fr: number) { this.kat(n, v, fr, .25); }
+  private kat(n: string, to: number, fr: number, hz = 1.4) {
     const c = this.c; if (!c || c.state !== 'running') return; const a = this.amb[n]; if (a === 'yok') return;
     if (!a) { if (to < .004) return; this.amb[n] = 'yok'; fetch(this.base + 'audio/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => c.decodeAudioData(b)).then(b => {
       // dikişsiz döngü: kaydın sonu başına eşit güçlü geçişle bindirilir
       const d = b.getChannelData(0), sr = b.sampleRate, k = Math.floor(.1 * sr), m = Math.floor(4 * sr), L = d.length - 2 * k - m, o = c.createBuffer(1, L, sr), y = o.getChannelData(0); for (let i = 0; i < L; i++) y[i] = d[k + i]; for (let i = 0; i < m; i++) { const u = i / m * Math.PI / 2; y[i] = y[i] * Math.sin(u) + d[k + L + i] * Math.cos(u); }
       const g = c.createGain(); g.gain.value = 0; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fr; f.Q.value = .3; f.connect(g); g.connect(this.g); const tel = [.88, 1.07].map((h, i) => { const s = c.createBufferSource(); s.buffer = o; s.loop = true; s.playbackRate.value = h; const q = c.createGain(); q.gain.value = .6; s.connect(q); q.connect(f); s.start(0, (i * .43 + Math.random() * .3) * o.duration); return { s, g: q, t: 0 }; }); this.amb[n] = { g, f, to: -1, tel };
     }).catch(() => { setTimeout(() => { delete this.amb[n]; }, 20000); }); return; }
-    const t = c.currentTime; if (Math.abs(a.to - to) > .004 || (to === 0 && a.to !== 0)) { a.to = to; a.g.gain.setTargetAtTime(to, t, 1.4); a.f.frequency.setTargetAtTime(fr, t, 2); }
+    const t = c.currentTime; if (Math.abs(a.to - to) > .004 || (to === 0 && a.to !== 0)) { a.to = to; a.g.gain.setTargetAtTime(to, t, hz); a.f.frequency.setTargetAtTime(fr, t, hz * 1.4); }
     if (to > 0) for (const l of a.tel) if (t > l.t) { const s = 2.5 + Math.random() * 5; l.t = t + s; l.g.gain.setTargetAtTime(.35 + Math.random() * .5, t, s * .45); }
   }
   play(n: string, v = 1, rate = 1, at?: { x: number; y: number; z: number }, range = 34) {

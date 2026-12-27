@@ -1,12 +1,12 @@
 // Dünya üretici: 2048×2048 kıta. Aynı tohum → her cihazda birebir aynı dünya.
 import { Simplex, RNG, hash2, hash3, clamp, lerp, smooth } from '../core/noise';
-import { B, BLOCKS, IDK, K, H, SEA, bi } from '../data/blocks';
-export interface Site { key: string; name: string; x: number; z: number; y: number; r: number; type: 'village' | 'arena' | 'camp' | 'ruin' | 'bones'; boss?: string; biome: number; rot: number }
+import { B, BLOCKS, IDK, K, H, SEA, bi } from '../data/blocks'; import { Hat } from './hat';
+export interface Site { key: string; name: string; x: number; z: number; y: number; r: number; type: 'village' | 'arena' | 'camp' | 'ruin' | 'bones' | 'rampa'; boss?: string; biome: number; rot: number }
 const TEMPLATE = [[4, 3, 3, 3, 4], [9, 4, 4, 1, 8], [9, 2, 0, 1, 8], [6, 6, 10, 7, 7], [6, 5, 5, 5, 7]];
 const STEP = 380;
 export interface Col { h: number; b: number; amp: number; road: number }
 export class Gen {
-  a: Simplex; b: Simplex; c: Simplex; d: Simplex; cells: { x: number; z: number; b: number }[] = []; sites: Site[] = []; roads: number[][] = []; isles: { x: number; y: number; z: number; r: number }[] = []; volcano = { x: 0, z: 0 }; lat = new Map<number, number>();
+  a: Simplex; b: Simplex; c: Simplex; d: Simplex; cells: { x: number; z: number; b: number }[] = []; sites: Site[] = []; roads: number[][] = []; isles: { x: number; y: number; z: number; r: number }[] = []; volcano = { x: 0, z: 0 }; /** tren yolu */ hat: Hat; lat = new Map<number, number>();
   constructor(public seed: number) {
     this.a = new Simplex(seed); this.b = new Simplex(seed + 101); this.c = new Simplex(seed + 202); this.d = new Simplex(seed + 303);
     const r = new RNG(seed ^ 0x5bd1e995), rot = r.int(0, 3), mir = r.int(0, 1);
@@ -25,6 +25,9 @@ export class Gen {
     [[150, 90, 'Yıkık Bekçi Kulesi'], [-170, -60, 'Sessiz Kule'], [au.x - 90, au.z + 80, 'Kehribar Kulesi'], [ju.x + 70, ju.z - 90, 'Sarmaşık Kulesi'], [sh.x - 80, sh.z + 70, 'Işıl Kule']].forEach(([x, z, n]: any, i) => site('ruin' + i, n, 'ruin', x, z, 7));
     for (const s of this.sites) if (s.type !== 'village' && s.type !== 'bones') this.roads.push([0, 0, s.x, s.z]);
     for (let i = 0; i < 11; i++) { const an = i / 11 * Math.PI * 2 + r.range(-.2, .2), d = i ? r.range(44, 120) : 0; this.isles.push({ x: Math.round(is.x + Math.cos(an) * d), z: Math.round(is.z + Math.sin(an) * d), y: i ? r.int(92, 122) : 104, r: i ? r.int(11, 22) : 31 }); }
+    // eskiden kurulmuş dünyalar değişmesin diye en sonda: önce demiryolu, sonra ona ve bütün yerlere uzak bir fırlatma rampası
+    this.hat = new Hat(this); let rx = 220, rz = 0, rc = 1e9; for (let i = 0; i < 64; i++) { const an = i / 32 * Math.PI + .1, d = i < 32 ? 205 : 265, x = Math.cos(an) * d, z = Math.sin(an) * d, q = this.raw(x, z); let c = Math.abs(q.h - SEA - 9) * 2 + (q.h < SEA + 1 ? 200 : 0) + (i > 31 ? 14 : 0); for (const s of this.sites) if (s.r) c += Math.max(0, s.r + 62 - Math.hypot(x - s.x, z - s.z)) * 4; for (let k = 0; k < this.hat.n; k += 6) { const e = Math.hypot(x - this.hat.X[k], z - this.hat.Z[k]); if (e < 62) c += (62 - e) * 2; } if (Math.hypot(x - vol.x, z - vol.z) < 210) c += 300; if (c < rc) { rc = c; rx = x; rz = z; } }
+    site('rampa', 'Şafak Rampası', 'rampa', rx, rz, 24);
   }
   hb(b: number, x: number, z: number, cx: number, cz: number): number {
     const { a, b: q, c } = this;
@@ -97,7 +100,7 @@ export class Gen {
     // mağara süsleri
     for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) { const t = tops[z * 16 + x], wx = X0 + x, wz = Z0 + z; const zone = this.b.n2(wx * .012 + 9, wz * .012); for (let y = 6; y < t - 8; y++) { const i = bi(x, y, z); if (V[i] || !V[i - 256]) continue; const f = V[i - 256]; if (IDK[f] !== K.SOLID) continue; const h = hash3(wx, y, wz, this.seed); if (zone > .25) { if (h < .35) V[i - 256] = B.glowmoss; if (h < .1) V[i] = B.glowcap; } else if (zone < -.3) { if (h < .05) V[i] = B.gemcluster; else if (h < .1) { V[i - 256] = B.crystal; if (h < .075) V[i] = B.crystal; } } else if (h < .012) V[i] = B.glowcap; } }
     const put = (wx: number, y: number, wz: number, id: number, soft = 0) => { const x = wx - X0, z = wz - Z0; if (x < 0 || z < 0 || x > 15 || z > 15 || y < 1 || y >= H) return; const i = bi(x, y, z); if (soft) { const k = IDK[V[i] & 255]; if (k !== K.AIR && k !== K.PLANT && !(soft === 2 && k === K.LEAF)) return; } V[i] = id; };
-    this.isleFill(X0, Z0, put); this.features(X0, Z0, V, cols, tops, put); this.structures(X0, Z0, V, put); return V;
+    this.isleFill(X0, Z0, put); this.features(X0, Z0, V, cols, tops, put); this.structures(X0, Z0, V, put); this.hat.kur(X0, Z0, V, tops, put); return V;
   }
   isleFill(X0: number, Z0: number, put: any) {
     for (const s of this.isles) { if (X0 > s.x + s.r + 4 || X0 + 16 < s.x - s.r - 4 || Z0 > s.z + s.r + 4 || Z0 + 16 < s.z - s.r - 4) continue;
@@ -113,7 +116,7 @@ export class Gen {
     for (let gz = Math.floor((Z0 - 8) / G); gz <= Math.floor((Z0 + 23) / G); gz++) for (let gx = Math.floor((X0 - 8) / G); gx <= Math.floor((X0 + 23) / G); gx++) {
       const h1 = hash2(gx, gz, this.seed + 1), x = gx * G + Math.floor(hash2(gx, gz, 2) * G), z = gz * G + Math.floor(hash2(gx, gz, 3) * G); if (Math.hypot(x, z) > 1015) continue;
       const patch = this.b.n2(x * .014, z * .014); const c = this.raw(x, z), p = [.09, .3, .27, .1, .42, .035, .05, .42, .3, .07, .14, 0][c.b] * (1 + patch * .8); if (h1 > p) continue;
-      if (this.inSite(x, z)) continue; const cc = this.col(x, z); if (cc.road) continue; const t = this.top(x, z, cc); if (t <= SEA + 1 || (this.entrance(x, z) && t > SEA + 3)) continue; if (cc.b === 3 && t > SEA + 48) continue; if (cc.b === 9 && Math.hypot(x - this.volcano.x, z - this.volcano.z) < 100) continue;
+      if (this.inSite(x, z) || this.hat.dolu(x, z, 6.5)) continue; const cc = this.col(x, z); if (cc.road) continue; const t = this.top(x, z, cc); if (t <= SEA + 1 || (this.entrance(x, z) && t > SEA + 3)) continue; if (cc.b === 3 && t > SEA + 48) continue; if (cc.b === 9 && Math.hypot(x - this.volcano.x, z - this.volcano.z) < 100) continue;
       this.tree(cc.b, x, t + 1, z, h1 / p, new RNG(hash2(x, z, this.seed + 5) * 4e9), put);
     }
     for (const s of this.isles) if (Math.abs(s.x - X0 - 8) < s.r + 16 && Math.abs(s.z - Z0 - 8) < s.r + 16) { const r = new RNG(s.x * 31 + s.z); for (let i = 0; i < s.r / 4; i++) { const x = s.x + r.int(-s.r * .7, s.r * .7), z = s.z + r.int(-s.r * .7, s.r * .7), t = this.isleTop(s, x, z); if (t > 0) this.tree(10, x, t + 1, z, r.next(), new RNG(x * 7 + z), put); } }
@@ -172,6 +175,14 @@ export class Gen {
     [[-9, 6, B.clothred], [7, 7, B.clothblue], [-10, -8, B.clothgold]].forEach(([ax, az, c]) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { put(x + ax + i, y + 3, z + az + j, (i & 1) ? c : B.cloth); if ((i === 0 || i === 3) && (j === 0 || j === 2)) for (let k = 0; k < 3; k++) put(x + ax + i, y + k, z + az + j, B.fence); else if (j === 1) put(x + ax + i, y, z + az + j, i & 1 ? B.barrel : B.hay); } });
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + .26, px = Math.round(x + Math.cos(a) * 21), pz = Math.round(z + Math.sin(a) * 21); for (let k = 0; k < 3; k++) put(px, y + k, pz, B.fence); put(px, y + 3, pz, B.lantern); }
     [[-30, -28], [28, -30], [30, 27], [-29, 27], [-16, 26], [17, -27]].forEach(([a, b], i) => this.tree(i % 2 ? 0 : 10, x + a, y, z + b, i % 2 ? .1 : .2, new RNG(i + 3), put));
+  }
+  /** dev roketin kalktığı yer: ateş kuyusu, servis kulesi, ışık direkleri, gözlem sığınağı */
+  b_rampa(s: Site, put: any) {
+    const { x, z } = s, y = s.y + 1; for (let dz = -24; dz <= 24; dz++) for (let dx = -24; dx <= 24; dx++) { const d = Math.hypot(dx, dz), px = x + dx, pz = z + dz, m = Math.max(Math.abs(dx), Math.abs(dz)); if (d > 24) continue; for (let k = 0; k < 9; k++) put(px, y + k, pz, 0); const cz = d > 21.4 && d < 22.8, ok = Math.abs(d - 13) < .6; put(px, y - 1, pz, cz ? B.clothgold : ok ? B.whitebrick : m === 8 || Math.abs(dx) < 1 && dz > 8 ? B.clothred : hash2(px, pz, 5) < .2 ? B.cobble : B.stonebrick); for (let k = -7; k < -1; k++) put(px, y + k, pz, B.stonebrick); if (m < 7) { for (let k = -9; k < 0; k++) put(px, y + k, pz, k === -9 ? B.blackglass : k === -8 && m === 6 ? B.lamp : 0); if (Math.abs(dx) === Math.abs(dz) && m > 3) { put(px, y - 1, pz, B.ironblock); if (m > 4) put(px, y - 2, pz, B.ironblock); } } else if (m === 7) { for (let k = -9; k < 0; k++) put(px, y + k, pz, B.darkbrick); put(px, y, pz, Math.abs(dx) < 3 || Math.abs(dz) < 3 ? 0 : B.ironblock); } }
+    const kule = (cx: number, cz: number, h: number) => { for (let k = 0; k < h; k++) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const a = Math.abs(i), b = Math.abs(j), ko = a === 2 && b === 2, yz = a === 2 || b === 2, ca = yz && !ko && ((k + (a === 2 ? j : i)) & 7) === 2 || yz && !ko && ((k - (a === 2 ? j : i)) & 7) === 6, kat = k % 12 === 11; if (ko) put(cx + i, y + k, cz + j, B.ironblock); else if (kat) put(cx + i, y + k, cz + j, a === 0 && b === 0 ? B.lamp : B.planksdark); else if (ca) put(cx + i, y + k, cz + j, B.redrock); } for (let k = 0; k < 6; k++) put(cx, y + h + k, cz, B.fence); put(cx, y + h + 6, cz, B.lantern); };
+    kule(x + 11, z, 50); for (const h of [15, 27, 39]) for (let i = h > 30 ? 4 : 8; i < 9; i++) for (const j of [-1, 0, 1]) { put(x + i, y + h, z + j, B.planksdark); if (j && i === (h > 30 ? 4 : 8)) put(x + i, y + h + 1, z + j, B.lantern); }
+    for (const [i, j] of [[-15, -15], [-15, 15], [15, 15], [15, -15]]) { for (let k = 0; k < 13; k++) put(x + i, y + k, z + j, k ? B.fence : B.stonebrick); for (const q of [-1, 0, 1]) put(x + i + q, y + 13, z + j, q ? B.ironblock : B.lamp); put(x + i, y + 13, z + j, B.lamp); }
+    for (let i = -4; i <= 4; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) { const e = Math.abs(i) === 4 || j === 0 || j === 4; put(x + i, y + k, z + 17 + j, k === 4 ? B.roofblue : e ? (k === 2 && j === 0 && Math.abs(i) < 4 ? B.glass : B.stonebrick) : 0); } for (let k = 0; k < 2; k++) put(x, y + k, z + 21, 0); put(x - 3, y, z + 20, B.chest); put(x + 3, y, z + 20, B.workbench); put(x, y + 3, z + 19, B.lamp);
   }
   b_arena(s: Site, put: any) {
     const th: Record<string, number[]> = { buzboynuz: [B.deepice, B.snow, B.ice], akrepsah: [B.sandstone, B.goldblock, B.sandstone], kozkabuk: [B.basalt, B.darkbrick, B.blackglass], vorlun: [B.moonrock, B.darkbrick, B.moonrock], oburgok: [B.voidrock, B.redrock, B.voidrock] }, [p, q, f] = th[s.boss!], R = s.r - 2, y = s.y;

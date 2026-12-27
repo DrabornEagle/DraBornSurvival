@@ -57,8 +57,8 @@ function vorlun(): Md {
   const lg = SU(.8, E([0, -.6, 0], [2.8, 3.6, 3.2]), C([0, -1, .2], [0, -7, 1.5], 2.4, 1.6)), l: Pz[] = [{ m: ku, g: post(lg, 32, 3, .78, { sd: 9, ak: [0, -1, -.3] }), c: .3, e: .08, to: tk }], ng = SU(.6, C([0, .2, 0], [0, -4.4, -2.6], 1.7, 1), C([0, -4.4, -2.6], [0, -7, -.8], 1.05, .95), E([0, -7.3, 1], [1.8, 1, 2.8])), n: Pz[] = [{ m: k2, g: kes9(post(ng, 16, 2, .5, { sd: 2, kos: (_x, y) => y > -6 }), -8), c: .25, e: .06, to: tk }, { m: ay, g: bicak([[0, .8, 1.2], [0, 1.8, 2.6], [0, 4, 3]], 1, .5, [1, 0, 0], t => 1.05 - t), c: .2, e: .055, uz: 0 }, { m: disR, g: U(...[-1.2, 0, 1.2].map(x => T([[x, -7.1, 3], [x * 1.15, -6.9, 4.6], [x * 1.2, -7.9, 5.8]], .5, .06))), c: .16, e: .045 }];
   return { b: [['hips', null, [0, 15, 0]], ['torso', 'hips', [0, 0, 0]], ['head', 'torso', [0, 14, 3.4]], ['jaw', 'head', [0, -.4, 1.8]], ['armR', 'torso', [-7.4, 11.4, 0]], ['foreR', 'armR', [0, -9.2, 0]], ['handR', 'foreR', [0, -12, 0]], ['armL', 'torso', [7.4, 11.4, 0]], ['foreL', 'armL', [0, -9.2, 0]], ['handL', 'foreL', [0, -12, 0]], ['legR', 'hips', [-3.5, 0, 0]], ['shinR', 'legR', [0, -7, 1.5]], ['legL', 'hips', [3.5, 0, 0]], ['shinL', 'legL', [0, -7, 1.5]]], p: [...iki(b, h, u, f, l, n), ['jaw', j]] as Pr[], s: .15 };
 }
-import { oburgok, FIR_N } from './firtina'; import { AYLAR, AY_N } from './aylar';
-export const DEV: Record<string, () => Md> = { volkarth, buzboynuz, akrepsah, kozkabuk, vorlun, oburgok, ...AYLAR, ...YENI };
+import { oburgok, FIR_N } from './firtina'; import { YOL, YOL_N } from './demiryolu'; import { AYLAR, AY_N } from './aylar';
+export const DEV: Record<string, () => Md> = { volkarth, buzboynuz, akrepsah, kozkabuk, vorlun, oburgok, ...AYLAR, ...YENI, ...YOL };
 /** üçgen bütçesi: [yakın, uzak] */
-export const DEV_N: Record<string, number[]> = { volkarth: [36000, 7000], buzboynuz: [21000, 3400], akrepsah: [19000, 3200], kozkabuk: [19000, 3200], vorlun: [20000, 3200], ...FIR_N, ...AY_N, ...YENI_N };
+export const DEV_N: Record<string, number[]> = { volkarth: [36000, 7000], buzboynuz: [21000, 3400], akrepsah: [19000, 3200], kozkabuk: [19000, 3200], vorlun: [20000, 3200], ...FIR_N, ...AY_N, ...YENI_N, ...YOL_N };
 void B; void D; void HB; void exp; void kara; void form;
