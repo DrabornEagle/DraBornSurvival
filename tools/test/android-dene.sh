@@ -28,7 +28,7 @@ for tur in 1 2 3 4; do gecersiz=0
 done
 ag enable; echo 'internet açıldı'
 for i in $(seq 1 60); do canli; a logcat -d -s chromium > deneme/kayit1.txt; grep -E 'DraBornSurvival .* hazır|Uncaught' deneme/kayit1.txt | grep -qv eskisurum && break; [ $((i % 10)) = 0 ] && cek "0-bekleme$i"; sleep 2; done
-cek 1-baslatici; a logcat -d > deneme/tum1.txt; grep -iE 'chromium|AndroidRuntime|libc  |DEBUG' deneme/tum1.txt | tail -200 > deneme/kayit1.txt
+cek 1-baslatici; a logcat -d > deneme/tum1.txt; grep -iE 'chromium|AndroidRuntime|libc  |DEBUG|DraBornSurvival:' deneme/tum1.txt | tail -200 > deneme/kayit1.txt
 grep -oE 'DraBornSurvival [0-9.]+ [a-z0-9]+ (açıldı|hazır)' deneme/tum1.txt | tee deneme/surumler.txt; rm deneme/tum1.txt
 grep -q 'eskisurum hazır' deneme/surumler.txt || { echo 'İNTERNETSİZ AÇILMADI'; s=1; }
 tail -1 deneme/surumler.txt | grep -q 'hazır' || { echo 'HAZIR OLMADI'; s=1; }

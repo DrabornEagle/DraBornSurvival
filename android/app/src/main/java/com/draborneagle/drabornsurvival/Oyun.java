@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -205,7 +206,7 @@ public final class Oyun extends Activity {
                         if (eksik || !once.equals(depo.yapi())) { bildir("{\"k\":\"yeni\"}"); return; }
                     }
                     bildir("{\"k\":\"tamam\"}");
-                } catch (Exception e) { bildir("{\"k\":\"tamam\",\"cevrimdisi\":1}"); }
+                } catch (Exception e) { Log.i("DraBornSurvival", "güncelleme denetlenemedi: " + e); bildir("{\"k\":\"tamam\",\"cevrimdisi\":1}"); }
             });
         }
 

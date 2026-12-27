@@ -2,6 +2,7 @@ package com.draborneagle.drabornsurvival;
 
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.net.ConnectivityManager;
 
 import org.json.JSONObject;
 
@@ -21,6 +22,12 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Oyun dosyaları içerik özetine göre saklanır. APK içindeki dosya aynıysa oradan okunur,
@@ -30,6 +37,10 @@ import java.util.Set;
 final class Depo {
     private String kaynak = BuildConfig.KOK + "dist/";
     private static final int ENFAZLA = 64 << 20;
+    /** Bağlantı kurma işleri: takılan biri öbürlerini bekletmesin diye her biri kendi iş parçacığında */
+    private static final ExecutorService AG = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "dbs-ag"); t.setDaemon(true); return t; });
+    private static final int SURE = 18;
+    private final ConnectivityManager baglanti;
 
     interface Ilerleme { void ol(long done, long total); }
 
@@ -46,7 +57,7 @@ final class Depo {
     private volatile Set<String> istek = new HashSet<>();
 
     Depo(Context c) throws Exception {
-        varlik = c.getAssets();
+        varlik = c.getAssets(); baglanti = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
         depo = new File(c.getFilesDir(), "depo");
         aktifDosya = new File(c.getFilesDir(), "aktif.json"); istekDosya = new File(c.getFilesDir(), "paketler.txt");
         if (!depo.isDirectory() && !depo.mkdirs()) throw new IOException("depo açılamadı");
@@ -138,6 +149,7 @@ final class Depo {
 
     /** Sunucudaki son sürümün bilgisi */
     JSONObject uzak() throws Exception {
+        if (baglanti != null && baglanti.getActiveNetwork() == null) throw new IOException("ağ yok");
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         indir(kaynak + "version.json", b, 4 << 20, null);
         JSONObject u = new JSONObject(b.toString("UTF-8"));
@@ -204,11 +216,22 @@ final class Depo {
 
     interface Adim { void ol(int n); }
 
+    /**
+     * Ağ tam bu sırada kesilir ya da el değiştirirse ad çözümlemesi ve bağlantı, kendi süre sınırlarına uymadan dakikalarca dönmeyebilir.
+     * Süre dolunca vazgeçilir; sonraki deneme yeni ağla baştan başlar.
+     */
+    private static int yanit(HttpURLConnection c) throws IOException {
+        Future<Integer> f = AG.submit(c::getResponseCode);
+        try { return f.get(SURE, TimeUnit.SECONDS); }
+        catch (ExecutionException e) { Throwable n = e.getCause(); throw n instanceof IOException ? (IOException) n : new IOException(n); }
+        catch (TimeoutException | InterruptedException e) { f.cancel(true); throw new IOException("bağlantı süresi doldu"); }
+    }
+
     static void indir(String url, java.io.OutputStream o, long sinir, Adim adim) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(8000); c.setReadTimeout(20000); c.setUseCaches(false); c.setRequestProperty("Cache-Control", "no-cache"); if (url.equals(BuildConfig.SONKAYIT)) c.setRequestProperty("Accept", "application/vnd.github.sha");
         try {
-            if (c.getResponseCode() != 200) throw new IOException("indirme yanıtı " + c.getResponseCode());
+            int kod = yanit(c); if (kod != 200) throw new IOException("indirme yanıtı " + kod);
             long t = 0; byte[] b = new byte[65536]; int n;
             try (InputStream in = c.getInputStream()) {
                 while ((n = in.read(b)) > 0) { t += n; if (t > sinir) throw new IOException("dosya çok büyük"); o.write(b, 0, n); if (adim != null) adim.ol(n); }
@@ -220,7 +243,7 @@ final class Depo {
     static boolean varMi(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(8000); c.setReadTimeout(20000); c.setRequestMethod("HEAD");
-        try { return c.getResponseCode() == 200; } finally { c.disconnect(); }
+        try { return yanit(c) == 200; } finally { c.disconnect(); }
     }
 
     static String onalti(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x)); return s.toString(); }

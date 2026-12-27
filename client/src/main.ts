@@ -29,7 +29,7 @@ export class App {
       }; window.Yerel.denetle();
     });
   }
-  ping() { return fetch(API + '/api/ping', { signal: AbortSignal.timeout?.(9000) }).then(r => r.ok, () => false); }
+  ping() { /* AbortSignal.timeout eski WebView'larda yok */ const d = new AbortController(), t = setTimeout(() => d.abort(), 9000); return fetch(API + '/api/ping', { signal: d.signal }).then(r => r.ok, () => false).finally(() => clearTimeout(t)); }
   /** Açılışta internet yoksa vazgeçmez: bağlantı gelince sunucuyu, oturumu ve güncellemeyi yeniden dener; sonra 15 dakikada bir bakar */
   takip(srv: boolean, gun: boolean) {
     const W = [3, 5, 8, 15, 30, 60]; let i = 0, to: any = 0, on = false; const plan = () => { clearTimeout(to); to = setTimeout(dene, srv && gun ? 15 * 6e4 : W[Math.min(i++, W.length - 1)] * 1e3); };
