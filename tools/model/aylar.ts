@@ -2,16 +2,16 @@
 // Kabuk Voronoi levhalardan oluşur: yüzün önündeki levhalar düşmüş, alttakiler çeneyle birlikte açılır, aralarından öz (kan, buz, kor, fırtına) görünür.
 import { E, C, T, B, Hk, U, SU, O, I, X, A2, Mv, levha, Pz, F, smax, bicak, kristal } from './form'; import { Mt } from './vox'; import { R, rnd } from './kahraman'; import { vn3 } from './gurultu'; import { Md, kirik, ton, catlak } from './ortak';
 const { abs, hypot, max, min, sin, cos, PI, atan2, sqrt, pow, floor } = Math, S = 25, dz = <Q>(n: number, f: (i: number, t: number) => Q) => Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : 0));
-const yon = (en: number, by: number) => { const a = en * PI / 180, b = by * PI / 180; return [sin(b) * cos(a), sin(a), cos(b) * cos(a)]; }, at = (d: number[], r: number) => d.map(v => v * r);
+export const yon = (en: number, by: number) => { const a = en * PI / 180, b = by * PI / 180; return [sin(b) * cos(a), sin(a), cos(b) * cos(a)]; }, at = (d: number[], r: number) => d.map(v => v * r);
 /** iki yön arasında yüzeyde yürüyen yol */
 const yay = (a: number[], b: number[], r: number, n = 5, sap = 0, sd = 1) => dz(n + 1, (i, t) => { const v = a.map((q, k) => q + (b[k] - q) * t + (rnd(i * 7 + k + sd) - .5) * sap * (i && i < n ? 1 : 0)), l = hypot(v[0], v[1], v[2]); return v.map(q => q / l * r); });
 type V3 = (x: number, y: number, z: number) => number;
 // ───── kabuk ─────
-interface Hc { d: number[]; on: number; e: number[] }
-const hucre = (n: number, sd: number, kab: number): Hc[] => dz(n, i => { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + sd, w = sqrt(1 - y * y), v = [w * cos(a) + (rnd(i + sd) - .5) * .2, y + (rnd(i + sd + 200) - .5) * .2, w * sin(a) + (rnd(i + sd + 400) - .5) * .2], l = hypot(v[0], v[1], v[2]); return { d: v.map(q => q / l), on: (rnd(i + sd + 600) - .35) * kab, e: [0, 1, 2].map(k => (rnd(i * 3 + k + sd + 800) - .5) * .13 * kab) }; });
+export interface Hc { d: number[]; on: number; e: number[] }
+export const hucre = (n: number, sd: number, kab: number): Hc[] => dz(n, i => { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + sd, w = sqrt(1 - y * y), v = [w * cos(a) + (rnd(i + sd) - .5) * .2, y + (rnd(i + sd + 200) - .5) * .2, w * sin(a) + (rnd(i + sd + 400) - .5) * .2], l = hypot(v[0], v[1], v[2]); return { d: v.map(q => q / l), on: (rnd(i + sd + 600) - .35) * kab, e: [0, 1, 2].map(k => (rnd(i * 3 + k + sd + 800) - .5) * .13 * kab) }; });
 const YUZDE = (d: number[]) => d[2] > .3 && abs(d[0]) < .64 && d[1] > -.36 && d[1] < .52, CENEDE = (d: number[]) => d[1] <= -.36 && d[2] > -.12;
 /** seçili levhalardan kabuk. r: dış yarıçap, th: kalınlık, ar: levha arası, duz: levha yüzü düzlem (buz, kaya), rel: yüzey kabartısı */
-const kabuk = (H: Hc[], sec: (d: number[]) => boolean, r: number, th: number, ar: number, rel: V3, duz = 0): F => {
+export const kabuk = (H: Hc[], sec: (d: number[]) => boolean, r: number, th: number, ar: number, rel: V3, duz = 0): F => {
   const n = H.length, var_ = H.map(h => sec(h.d) ? 1 : 0), D = new Float64Array(n * 3); H.forEach((h, i) => D.set(h.d, i * 3)); return { f: (x, y, z) => { const l = sqrt(x * x + y * y + z * z) || 1; if (l > r + 7) return l - r - 5; if (l < r - th - 5) return r - th - 3 - l; const a = x / l, b = y / l, c = z / l; let i1 = -1, m1 = -2, m2 = -2, m3 = -2; for (let i = 0, k = 0; i < n; i++, k += 3) { const t = a * D[k] + b * D[k + 1] + c * D[k + 2]; if (var_[i]) { if (t > m1) { m2 = m1; m1 = t; i1 = i; } else if (t > m2) m2 = t; } else if (t > m3) m3 = t; } const m0 = max(m2, m3);
     const q = H[i1], sn = (sqrt(max(0, 2 - 2 * m1)) - sqrt(max(0, 2 - 2 * m0))) * r * .5 + ar, eg = q.on + (q.e[0] * x + q.e[1] * y + q.e[2] * z), ust = duz ? (l - r) * (1 - duz) + (l * m1 - r * .972) * duz : l - r; return smax(smax(ust - eg - rel(x, y, z), r - th + eg * .5 - l, .5), sn, 1.1) * .72; }, b: [0, 1, 2].flatMap(() => [-r - 4.5, r + 4.5]) }; };
 // ───── yüz ─────
@@ -36,7 +36,7 @@ function yap(q: Ay): Md {
   return { b: [['hips', null, [0, 0, 0]], ['jaw', 'hips', [0, 0, 0]], ['h0', 'hips', [0, 0, 0]], ...(q.ek || []).map(([n, p, o]) => [n, p, o] as [string, string, number[]])], p: [['hips', h], ['jaw', j], ['h0', hl], ...(q.ek || []).map(([n, , , P]) => [n, P] as [string, Pz[]])], s: 1 / 25 } as Md;
 }
 /** boğumlu boynuz */
-const boynuz = (p: number[][], r: number, bg: number, u = .1): F => T(p, r, r * u, t => (1 - .12 * t) * (1 + .1 * abs(sin(t * bg)) * (1 - t * .6)), 6);
+export const boynuz = (p: number[][], r: number, bg: number, u = .1): F => T(p, r, r * u, t => (1 - .12 * t) * (1 + .1 * abs(sin(t * bg)) * (1 - t * .6)), 6);
 const uclu = (p: number[][], r: number, bg: number, t0: number): F => { const g = boynuz(p, r, bg), e = p[p.length - 1], k = p[p.length - 2]; const u = e.map((v, i) => v - k[i]), l = hypot(u[0], u[1], u[2]), R0 = l * (1 - t0) + 1; return I({ f: O(g, .12).f, b: [0, 1, 2].flatMap(i => [min(e[i], k[i]) - 2, max(e[i], k[i]) + 2]) }, (x, y, z) => max(t0 * l - ((x - k[0]) * u[0] + (y - k[1]) * u[1] + (z - k[2]) * u[2]) / l, hypot(x - e[0], y - e[1], z - e[2]) - R0), .4); };
 // ── Dişli Ay: yaralı ay; kabuğunu içeriden pençeleriyle ayıran şey ──
 const ay = () => { const cr: number[][] = []; for (let i = 0; i < 90; i++) { const u = rnd(i + 3) * 2 - 1, f = rnd(i + 40) * 2 * PI, q = sqrt(1 - u * u); cr.push([cos(f) * q, u, sin(f) * q, 1.2 + pow(rnd(i + 80), 2.2) * 6]); }
@@ -89,5 +89,6 @@ const kuf = () => { const ys = R('#4f6d28', { r: .95, d: 2 }), y2 = R('#86a03a',
       { m: kk, g: A2(U(kok([[8, 15, 19.4], [14, 23, 20], [22, 27, 16], [25, 36, 13], [31, 41, 14]], 2.9, 1), kok([[14, 23, 20], [13, 30.6, 22], [17.6, 36.6, 21], [15.4, 43, 23]], 1.8, 3), kok([[22, 27, 16], [30, 27, 13], [34.4, 32, 11]], 1.6, 5), kok([[25, 36, 13], [21.6, 42.4, 11], [24, 49, 9]], 1.4, 7), kok([[13.4, 12, 17], [21, 13.4, 16], [27, 9, 14], [32, 11, 11]], 2, 9), ...dz(4, i => kok(yay(yon(10 - i * 12, 60 + i * 6), yon(-14 - i * 8, 130 + i * 14), S + .8, 5, .2, i * 9), 1.4, i)))), c: .42, e: .06, to: ton(.8, .66, 1.3) }, { m: ir, g: U(...[[-8.6, 2.4, 26.2, 6], [8.2, 2, 26.4, 8], [-2.4, -4.4, 30.6, 4], [3.4, -4.6, 30.2, 5.4], [12.6, -.4, 23.6, 6], [-13, .4, 23, 7.4]].map(([x, y, z, l]) => dam(x, y, z, l))), c: .32, e: .05 }],
     cene: k => [{ m: ys, g: levha(k, .75, (x, y, z) => 4 + 16 * (vn3(x * .13, y * .13, z * .13, 6) - .5) * 2 + max(0, z) * .2, .8), c: .62, e: .1, to: ton(.7, .66, 1.3) }, { m: kk, g: U(...dz(13, i => { const a = (i - 6) * 13 * PI / 180, r = 22, x = r * sin(a), z = 5 + r * cos(a), l = 17 - abs(i - 6) * 1.3 + rnd(i) * 5; return kok([[x * .9, -14, z * .96], [x + (rnd(i) - .5) * 3, -16 - l * .4, z + 1.4], [x * .96 + (rnd(i + 5) - .5) * 5, -16 - l * .75, z - .6], [x * .9 + (rnd(i + 9) - .5) * 7, -16 - l, z + 1.6]], 1.5, i); })), c: .42, e: .06, to: ton(.8, .66, 1.3) }, { m: ir, g: U(...[-9, -4, 2, 7.4].map((x, i) => dam(x, -12.6, sqrt(840 - x * x * 2) - .6, 7 + (i % 2) * 3))), c: .32, e: .05 }] }); };
 void B;
-export const AYLAR: Record<string, () => Md> = { ay, ay_buz: buz, ay_alev: alev, ay_kum: kum, ay_lav: lav, ay_firtina: firtina, ay_kuf: kuf };
-export const AY_N: Record<string, [number, number]> = { ay: [19000, 4200], ay_buz: [17000, 4000], ay_alev: [18000, 4000], ay_kum: [19000, 4200], ay_lav: [19000, 4200], ay_firtina: [18500, 4000], ay_kuf: [20000, 4400] };
+import { AY2, AY2_N } from './ay2';
+export const AYLAR: Record<string, () => Md> = { ...AY2, ay, ay_buz: buz, ay_alev: alev, ay_kum: kum, ay_lav: lav, ay_firtina: firtina, ay_kuf: kuf };
+export const AY_N: Record<string, [number, number]> = { ...AY2_N, ay: [19000, 4200], ay_buz: [17000, 4000], ay_alev: [18000, 4000], ay_kum: [19000, 4200], ay_lav: [19000, 4200], ay_firtina: [18500, 4000], ay_kuf: [20000, 4400] };

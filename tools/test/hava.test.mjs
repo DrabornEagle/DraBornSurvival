@@ -4,12 +4,12 @@ const src = `export { AYLAR, ayTuru, ayDef, ayYuz } from './client/src/game/ayla
 const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, write: false, format: 'esm', define: { FHD: 'false' }, loader: { '.json': 'json' }, logLevel: 'error' });
 const M = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')); const { AYLAR, ayTuru, ayDef, ayYuz, Sky, DILIM, SECENEK, OLAY, ITEMS, MOBS, BOSSES } = M;
 
-test('her yedi gecede bütün aylar birer kez çıkar, aynı ay iki gece üst üste gelmez', () => {
-  const ilk = new Set(); for (const s of [1, 77, 4242, 987654321, 2 ** 31 + 5]) { const L = Array.from({ length: 70 }, (_, i) => ayTuru(s, i + 1)); assert.deepEqual(L, Array.from({ length: 70 }, (_, i) => ayTuru(s, i + 1))); for (let i = 1; i < 70; i++) assert.notEqual(L[i], L[i - 1], `tohum ${s}, gece ${i + 1}`); for (let i = 0; i < 70; i += 7) assert.equal(new Set(L.slice(i, i + 7)).size, AYLAR.length); ilk.add(L.slice(0, 7).join()); } assert.ok(ilk.size > 3, 'her dünyada sıra farklı');
+test('her destede bütün aylar birer kez çıkar, aynı ay iki gece üst üste gelmez', () => {
+  const N = AYLAR.length, G = N * 10, ilk = new Set(); assert.equal(N, 11); for (const s of [1, 77, 4242, 987654321, 2 ** 31 + 5]) { const L = Array.from({ length: G }, (_, i) => ayTuru(s, i + 1)); assert.deepEqual(L, Array.from({ length: G }, (_, i) => ayTuru(s, i + 1))); for (let i = 1; i < G; i++) assert.notEqual(L[i], L[i - 1], `tohum ${s}, gece ${i + 1}`); for (let i = 0; i < G; i += N) assert.equal(new Set(L.slice(i, i + N)).size, AYLAR.length); ilk.add(L.slice(0, N).join()); } assert.ok(ilk.size > 3, 'her dünyada sıra farklı');
 });
 
 test('ay türlerinin ganimeti, yardımcıları ve mermileri oyunda vardır', () => {
-  AYLAR.forEach((t, i) => { const d = ayDef(i); assert.equal(d.key, 'disliay'); assert.ok(d.name && d.title && d.tip && d.intro); for (const [k] of d.loot) assert.ok(ITEMS[k], `${t.ad}: ${k}`); assert.ok(MOBS[t.mini], `${t.ad}: ${t.mini}`); assert.ok(ayYuz(i)); assert.ok(t.ilan); }); assert.equal(new Set(AYLAR.map(t => t.ad)).size, 7); assert.equal(ayDef(0).name, BOSSES.disliay.name);
+  AYLAR.forEach((t, i) => { const d = ayDef(i); assert.equal(d.key, 'disliay'); assert.ok(d.name && d.title && d.tip && d.intro); for (const [k] of d.loot) assert.ok(ITEMS[k], `${t.ad}: ${k}`); assert.ok(MOBS[t.mini], `${t.ad}: ${t.mini}`); assert.ok(ayYuz(i)); assert.ok(t.ilan); }); assert.equal(new Set(AYLAR.map(t => t.ad)).size, AYLAR.length); assert.equal(ayDef(0).name, BOSSES.disliay.name);
 });
 
 test('hava saatten türetilir: aynı anda aynı yerde herkes aynı olayı görür', () => {

@@ -7,6 +7,9 @@ export interface Sr { p: number[]; d: number[]; l: number; w: number; a?: number
 interface Kat { isik: boolean; L: () => Sr[]; ak: number[]; c: number[][]; pr: number[]; ek: number; a: number; hiz?: number; flas?: boolean; don?: number; cene?: boolean; /** bağlı olduğu kemik; yoksa kök */ b?: string }
 const V = (v: number[]) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map(q => q / l); }, yon = (en: number, by: number) => { const a = en * PI / 180, b = by * PI / 180; return [sin(b) * cos(a), sin(a), cos(b) * cos(a)]; };
 const ser = (n: number, f: (i: number, t: number) => Sr) => () => { sd = 7 + n * 31; return Array.from({ length: n }, (_, i) => f(i, n > 1 ? i / (n - 1) : 0)); }, m = (v: number[], k: number) => v.map(q => q * k);
+const MOR = [[.1, .01, .26], [.8, .1, 1.7], [1.5, .5, 2.2]], YES = [[.0, .22, .12], [.12, 1.9, .95], [2.9, 3.1, 1.3]], SARI = [[.26, .1, .01], [1.7, .85, .12], [2.5, 1.8, .6]], PEM = [[.26, .02, .12], [1.4, .16, .66], [2, .7, 1.4]];
+/** kanat tüylerinden geriye akan yıldız ateşi */
+const tuyalev = (b: string, s: number, u: number, n: number): Kat => ({ isik: true, b, ak: [.7, .2, 0, .14], c: YES, pr: [.75, 1.2, 1.5, .2], ek: .7, a: .8, L: ser(n, i => { const t = (i + r()) / n; return { p: [s * u * t, .1 - r() * .9, -.1], d: [s * .4, -.7, -.7], l: .5 + r() * .5, w: .09 + r() * .07 }; }) });
 const RUH = [[.01, .05, .5], [.2, 1.05, 2.6], [1.7, 2.9, 3.4]];
 const ATES = [[.5, .03, .0], [2.1, .4, .03], [3.8, 1.75, .36]];
 /** kanat ucundan ve tüy diplerinden geriye akan alev */
@@ -50,6 +53,19 @@ export const AURA: Record<string, Kat[]> = {
   ay_kuf: [
     { isik: false, ak: [.4, .3, .6, .22], c: [[.05, .1, .012], [.42, .72, .1], [.4, 0, 0]], pr: [.8, .24, 1.35, .15], ek: .9, a: .42, L: ser(26, () => { const d = yon(-50 + r() * 110, 30 + r() * 300); return { p: m(d, 1.02), d, l: 1 + r() * .9, w: .34 + r() * .2, a: .5 + r() * .5 }; }) },
     { isik: true, ak: [.55, .6, 0, .12], c: [[.05, .18, .0], [.5, 1.5, .1], [1.9, 2.8, .7]], pr: [.7, .9, 1.4, .2], ek: .55, a: .6, L: ser(10, i => { const s = i & 1 ? 1 : -1; return i < 5 ? { p: [(r() - .5) * .5, -.4, .9], d: [(r() - .5) * .8, .2, 1], l: .55 + r() * .3, w: .13 } : { p: [s * .32, .2, .92], d: [s * .8, .45, .1], l: .36 + r() * .25, w: .07 }; }) }],
+  ay_goz: [
+    { isik: false, ak: [.5, .35, .7, .18], c: [[.02, .006, .04], [.2, .05, .32], [.3, .35, .03]], pr: [.8, .32, 1.4, .15], ek: 1, a: .6, L: ser(26, () => { const d = yon(-40 + r() * 110, 70 + r() * 220); return { p: m(d, 1), d, l: 1.3 + r() * 1.1, w: .32 + r() * .2, a: .5 + r() * .5 }; }) },
+    { isik: true, b: 'goz', ak: [1, .15, .5, .1], c: MOR, pr: [.7, 1, 1.4, .2], ek: .6, a: .75, L: ser(20, i => { const a = i / 20 * 2 * PI + r() * .2, q = .46; return { p: [cos(a) * q, sin(a) * q, .64], d: [cos(a) * .9, sin(a) * .9, .8], l: .32 + r() * .34, w: .07 + r() * .05 }; }) }],
+  ay_ejder: [tuyalev('w0L', 1, .88, 7), tuyalev('w0R', -1, .88, 7), tuyalev('w1L', 1, .95, 11), tuyalev('w1R', -1, .95, 11), tuyalev('w2L', 1, .8, 11), tuyalev('w2R', -1, .8, 11),
+    { isik: true, b: 'head', ak: [.6, .55, 0, .14], c: YES, pr: [.8, 1.2, 1.5, .2], ek: .7, a: .85, L: ser(14, () => ({ p: [(r() - .5) * .4, .1 + r() * .2, -.15 - r() * .2], d: [(r() - .5) * .8, .5, -1], l: .6 + r() * .6, w: .1 + r() * .08 })) },
+    { isik: true, ak: [.2, 1, .2, .14], c: YES, pr: [.75, 1, 1.5, .18], ek: .8, a: .7, L: ser(18, () => { const a = r() * 2 * PI, q = .72 + r() * .18; return { p: [cos(a) * q, 0, sin(a) * q], d: [cos(a) * .4, 1, sin(a) * .4], l: .5 + r() * .5, w: .13 + r() * .08 }; }) }],
+  ay_cark: [
+    { isik: false, ak: [.16, 1, .3, .16], c: [[.016, .013, .012], [.17, .14, .12], [.8, 2, .1]], pr: [1, .5, 1.4, .13], ek: 1, a: .8, L: ser(22, i => { const q = [[-.35, 1.2, -.44], [.09, 1.42, -.53], [.44, 1.08, -.4], [-.04, 1.15, -.79]][i % 4]; return { p: q.map(v => v + (r() - .5) * .08), d: [(r() - .5) * .3, 1, -.2], l: 1.2 + r() * .9, w: .17 + r() * .12, a: .6 + r() * .4 }; }) },
+    { isik: true, b: 'goz', ak: [1, .1, .8, .06], c: SARI, pr: [.7, 1.4, 1.4, .2], ek: .5, a: .7, L: ser(14, i => { const a = i / 14 * 2 * PI; return { p: [cos(a) * .3, sin(a) * .3, .2], d: [cos(a), sin(a), .7], l: .26 + r() * .26, w: .05 + r() * .03 }; }) },
+    { isik: true, ak: [.4, .5, 1.6, .05], c: SARI, pr: [.8, 1.4, 1.5, .25], ek: .6, a: .5, don: 1.1, L: ser(14, i => { const a = i / 14 * 2 * PI; return { p: [cos(a) * 1.5, (r() - .5) * .2, sin(a) * 1.5], d: [cos(a), .1, sin(a)], l: .7 + r() * .5, w: .05 + r() * .04 }; }) }],
+  ay_gonca: [
+    { isik: false, ak: [.35, .35, .9, .2], c: [[.12, .03, .07], [.8, .3, .5], [.45, 0, 0]], pr: [.8, .26, 1.35, .15], ek: .85, a: .36, don: .25, L: ser(22, () => { const d = yon(-50 + r() * 110, r() * 360); return { p: m(d, 1.2), d, l: 1.1 + r() * .9, w: .34 + r() * .2, a: .5 + r() * .5 }; }) },
+    { isik: true, ak: [1, .2, .7, .1], c: PEM, pr: [.7, 1, 1.4, .2], ek: .6, a: .75, L: ser(18, i => { const a = i / 18 * 2 * PI + r() * .3; return { p: [cos(a) * .3, sin(a) * .3, .3], d: [cos(a) * .5, sin(a) * .5, 1], l: .5 + r() * .5, w: .09 + r() * .06 }; }) }],
   ay: [
     { isik: false, ak: [.45, .55, .5, .16], c: [[.03, .004, .008], [.3, .03, .05], [.2, .25, .02]], pr: [.8, .34, 1.4, .15], ek: 1, a: .55, L: ser(24, () => { const d = yon(-20 + r() * 90, 50 + r() * 260); return { p: m(d, .98), d, l: 1.1 + r() * .9, w: .3 + r() * .18, a: .5 + r() * .5 }; }) },
     { isik: true, ak: [.4, .8, 0, .14], c: [[.3, .0, .02], [1.5, .05, .1], [2.8, .55, .4]], pr: [.75, 1, 1.5, .18], ek: .7, a: .8, L: ser(22, i => { const s = i & 1 ? 1 : -1; if (i < 8) return { p: [s * .32, .2, .92], d: [s * .8, .5, .05], l: .5 + r() * .35, w: .09 }; const d = yon(-20 + r() * 95, 60 + r() * 240); return { p: m(d, .9), d, l: .7 + r() * .5, w: .13 + r() * .08 }; }) }],
