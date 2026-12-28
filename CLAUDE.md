@@ -33,7 +33,7 @@ Ekran görüntüleri `/tmp/dbs` içine yazılır. Sanal telefon gerçek telefonu
 | Ne | Düzen |
 |---|---|
 | Paket adı | `com.draborneagle.drabornsurvival` (değişmez) |
-| Sürüm | `surum.json` tek kaynaktır: `version`, `code` (APK), `play` (Google Play), `kabuk`, `notes`, `gecmis` |
+| Sürüm | `surum.json` tek kaynaktır: `version`, `code` (APK) ve `play` (Google Play) **her zaman eşit**, `icerik` (10'un altına inmez), `kabuk`, `notes`, `gecmis` |
 | APK | `apk/DraBornSurvival-v<sürüm>.apk` |
 | Play paketi | `DraBornSurvival-v<sürüm>-play-kod<play>.aab` (depoya konmaz) |
 | GitHub sürümü | etiket `v<sürüm>`, başlık `DraBornSurvival v<sürüm>` |
@@ -47,7 +47,8 @@ Ekran görüntüleri `/tmp/dbs` içine yazılır. Sanal telefon gerçek telefonu
   `CD:8D:26:DA:41:4D:97:48:15:70:A8:0D:91:8B:82:A6:AA:21:55:89:C9:39:52:F6:72:88:CB:0B:D7:9A:52:89`
 - **APK'yı GitHub Actions imzalar** (`android.yml`; secret adları `DBS_KEYSTORE_BASE64`, `DBS_KEYSTORE_PASSWORD`). Denemeler geçince APK'yı `apk/` klasörüne ve Releases'a koyar.
 - **AAB yerelde imzalanır:** `npm run build`, sonra `gradle -p android bundlePlayRelease`. İmza bilgisi `android/anahtar.properties` dosyasından okunur (`dosya`, `parola`, `takma`).
-- Yüklenen sürüm kodu yeniden kullanılmaz; APK için `code`, Play için `play` artar.
+- **APK ve AAB sürüm kodları eşit ilerler:** `code` ve `play` birlikte artar (sıradaki 2). Yayımlanmış kod düşürülmez, yeniden kullanılmaz.
+- `icerik` uygulama kodu değildir. Play'deki ilk paketin içinde 10 yazar; küçültülürse testçilerde inen güncelleme her açılışta silinir.
 - **Keystore, parolalar, `anahtar.properties`, yönetim anahtarı ve inceleme hesabı depoya asla girmez.** Depo herkese açıktır.
 
 ## Yayın

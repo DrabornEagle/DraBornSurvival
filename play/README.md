@@ -108,7 +108,7 @@ Elindeki anahtar dosyası bu pakette yükleme anahtarıdır. Kaybetme, kimseye v
 
 **Oyun içeriği güncellemesi:** Play'e hiçbir şey yüklemezsin. `surum.json` içinde yalnız `version` ve `notes` değişir; başlatıcı yeni dosyaları açılışta indirir. Bilinmeyen kaynak izni istenmez.
 
-**Zorunlu uygulama güncellemesi:** Android tarafı değiştiyse `play` ve `kabuk.play.kod` değerlerini bir artır, yeni AAB'yi yükle. Google onaylayıp yayımladıktan **sonra** depoya gönder; başlatıcı eski sürümdekileri Google Play sayfasına yönlendirir. Önce gönderirsen oyuncular henüz var olmayan bir güncellemeye yönlendirilir.
+**Zorunlu uygulama güncellemesi:** Android tarafı değiştiyse `play` ve `kabuk.play.kod` (APK ile eşit kalsın diye `code` ve `kabuk.apk.kod`) değerlerini bir artır, yeni AAB'yi yükle. Google onaylayıp yayımladıktan **sonra** depoya gönder; başlatıcı eski sürümdekileri Google Play sayfasına yönlendirir. Önce gönderirsen oyuncular henüz var olmayan bir güncellemeye yönlendirilir.
 
 **İçerik kuralı:** Başlatıcıdan inen güncelleme oyunu tanınmaz hâle getirmemeli; mağaza açıklaması, yaş derecesi ve veri formu her zaman gerçeği anlatmalı. Reklam, satın alma ya da yeni bir veri toplama eklenirse önce bu formları değiştir.
 

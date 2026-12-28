@@ -52,3 +52,8 @@ test('köy görevleri kabul edilir, ilerler ve biter', () => {
   accept(c, quest('k1')); assert.equal(c.quests.k1.s, 0); c.seen.push('koy_col'); progress(c, 'visit', 'koy_col'); refresh(c); assert.equal(c.quests.k1.s, 1); assert.ok(turnIn(c, quest('k1'))); accept(c, quest('k2')); assert.equal(c.quests.k2.p[0], 1, 'görülen köyler sayılmalı'); for (const k of ['koy_kar', 'koy_orman', 'koy_mantar', 'koy_guz']) { c.seen.push(k); progress(c, 'visit', k); } refresh(c); assert.equal(c.quests.k2.s, 1);
   for (const q of QUESTS.filter(q => KOYU[q.npc] || q.id === 'k3')) { accept(c, q); q.goal.forEach((g, i) => { if (g.t === 'have') return; assert.ok(['bul', 'savun', 'yaris', 'tren', 'roket', 'ay', 'talk', 'visit'].includes(g.t), q.id + ' türü ' + g.t); if (g.t === 'savun') assert.ok(KOYLER.some(k => k.key === g.k), q.id); if (g.t === 'talk') assert.ok(NPCS.some(n => n.key === g.k), q.id); for (let j = 0; j < g.n; j++) progress(c, g.t, g.k || ''); assert.equal(c.quests[q.id].p[i], g.n, q.id); }); }
 });
+
+test('APK ve Google Play sürüm kodları eşit, içerik numarası küçülmez', () => {
+  const s = JSON.parse(fs.readFileSync(new URL('../../surum.json', import.meta.url), 'utf8'));
+  assert.equal(s.code, s.play); assert.equal(s.kabuk.apk.kod, s.code); assert.ok(s.kabuk.play.kod <= s.play); assert.ok(s.icerik >= 10);
+});

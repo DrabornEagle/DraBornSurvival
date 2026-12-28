@@ -8,7 +8,7 @@ Son güncelleme: 28 Aralık 2026
 |---|---|
 | Sürüm | 0.7.3, yapı `e746173c` |
 | Web | https://www.draborneagle.com/DraBornSurvival/ |
-| APK | [DraBornSurvival-v0.7.3.apk](https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.7.3.apk), sürüm kodu 10 |
+| APK | [DraBornSurvival-v0.7.3.apk](https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.7.3.apk), sürüm kodu 1 |
 | Google Play | **Kapalı testte yayında** (28 Aralık 2026), sürüm kodu 1. Üretime geçmek için 14 günlük test gerekiyor. |
 | Paket adı | `com.draborneagle.drabornsurvival` |
 | Android | En düşük 8.0 (API 26), hedef API 36 |
@@ -37,7 +37,7 @@ Son güncelleme: 28 Aralık 2026
 ## Alınan kararlar
 
 - **Grafik:** 0.7.1 optimizasyonu beğenilmedi. Varsayılan HD görüntü 0.4.0 / 0.7.2 ayarlarıdır; 0.7.0 görüntüsü isteğe bağlı Full HD Texture paketidir. Zayıf telefonlar (Redmi Note 15) HD'yi kullanır.
-- **İki dağıtım kanalı:** `apk` (GitHub) ve `play` (Google Play). Sürüm kodları ayrı sayılır: 10 ve 1.
+- **İki dağıtım kanalı:** `apk` (GitHub) ve `play` (Google Play). Sürüm kodları eşit ilerler: ikisi de 1, sıradaki 2. (APK 28 Aralık 2026'da 10'dan 1'e indirildi.)
 - **Güncelleme:** Oyun içeriğini iki kanalda da launcher indirir. Yalnız uygulamanın kendisi değişince Play sürümü mağazaya, APK sürümü yeni APK'ya yönlendirilir.
 - **Launcher ve ana menü düzeni** değiştirilmez.
 - **Sis** kaldırıldı.
@@ -53,6 +53,7 @@ Son güncelleme: 28 Aralık 2026
 ## Bilinen hatalar ve sınırlar
 
 - Bilinen açık bir hata yok; depoda açık issue da yok.
+- Kod 10 ya da daha eski GitHub APK'sı yüklü telefona yeni APK kurulmaz; bir kez kaldırılıp kurulmalı.
 - Play sürümü, telefondaki GitHub APK'sının üstüne kurulmaz. Önce eskisi kaldırılır; misafir kahramanlar kaldırınca silinir.
 - 0.7.3'ten önce kurulmuş dünyalarda köylerin geldiği yerlerde arazi değişmiş görünebilir.
 
@@ -63,7 +64,7 @@ Testçi sayısını 12'nin üstünde tutup 14 günü tamamlamak. Bu sırada yeni
 ## Yeni sürüm çıkarırken
 
 - **Yalnız oyun içeriği değiştiyse:** `surum.json` içinde `version` ve `notes` değişir. Launcher günceller, Play'e yükleme gerekmez.
-- **Android tarafı değiştiyse:** APK için `code` ve `kabuk.apk`, Play için `play` ve `kabuk.play` artar. Play sürümü mağazada yayımlandıktan sonra gönderilir.
+- **Android tarafı değiştiyse:** `code` ve `play` birlikte artar; `kabuk.apk` ve `kabuk.play` de aynı sayıya gelir. Play sürümü mağazada yayımlandıktan sonra gönderilir.
 - `dist/` elle değiştirilmez; GitHub Actions derler. Bu dala giden derleme doğrudan oyunculara ulaşır, yarım iş `[skip ci]` ile gönderilir.
 - Kalıcı kurallar: [CLAUDE.md](CLAUDE.md).
 

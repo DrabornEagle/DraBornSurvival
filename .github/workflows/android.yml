@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       yalniz_dene: { description: 'Yalnız dene, yayınlama', type: boolean, default: false }
+      yeniden: { description: 'Bu sürüm zaten yayındaysa APK dosyasını yenisiyle değiştir', type: boolean, default: false }
       kapat: { description: 'Çökme ararken cihaz başına boşa alınacak WebGL çağrıları (android12=a+b;android14=c)', type: string, default: '' }
 permissions:
   contents: write
@@ -117,6 +118,7 @@ jobs:
     timeout-minutes: 20
     env:
       ANAHTAR: ${{ secrets.DBS_KEYSTORE_BASE64 }}
+      YENIDEN: ${{ inputs.yeniden }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -124,7 +126,7 @@ jobs:
         run: |
           V=$(node -p "require('./surum.json').version"); echo "v=$V" >> "$GITHUB_OUTPUT"
           if [ -z "$ANAHTAR" ]; then echo 'İmza anahtarı tanımlı değil, yayın atlandı'; echo 'yap=0' >> "$GITHUB_OUTPUT"
-          elif gh release view "v$V" >/dev/null 2>&1; then echo "v$V zaten yayında"; echo 'yap=0' >> "$GITHUB_OUTPUT"
+          elif [ "$YENIDEN" != true ] && gh release view "v$V" >/dev/null 2>&1; then echo "v$V zaten yayında"; echo 'yap=0' >> "$GITHUB_OUTPUT"
           else echo 'yap=1' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-java@v5
         if: steps.bak.outputs.yap == '1'
@@ -157,5 +159,6 @@ jobs:
           git checkout -q -- dist; git clean -fdq dist; mkdir -p apk; cp "DraBornSurvival-v$V.apk" apk/; git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add apk; git diff --cached --quiet || { git commit -m "APK v$V"; D=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch); git pull -q --rebase origin "$D"; git push origin "HEAD:$D"; }
           node tools/surum-notu.mjs > notlar.md
-          gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"
+          if gh release view "v$V" >/dev/null 2>&1; then gh release upload "v$V" "DraBornSurvival-v$V.apk" --clobber
+          else gh release create "v$V" "DraBornSurvival-v$V.apk" --title "DraBornSurvival v$V" --notes-file notlar.md --target "$GITHUB_SHA"; fi
           rm -f "$DBS_KEYSTORE"

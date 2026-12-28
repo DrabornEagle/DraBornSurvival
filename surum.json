@@ -1,10 +1,11 @@
 {
   "version": "0.7.3",
-  "code": 10,
+  "code": 1,
   "play": 1,
+  "icerik": 10,
   "kabuk": {
     "apk": {
-      "kod": 10,
+      "kod": 1,
       "surum": "0.7.3"
     },
     "play": {
