@@ -11,6 +11,23 @@
 - Geliştiriciye Türkçe yaz. Oyun arayüzü ve commit mesajları da Türkçedir.
 - Oyun özgün kalmalı: başka oyunların adı, modeli, dokusu ya da müziği kullanılmaz.
 
+## Yeni oturumda başlarken
+
+1. DURUM.md'yi oku, `git fetch` yap, `claude/DraBornSurvival` dalında çalış.
+2. `npm ci`, sonra `npm run check` ve `npm test`.
+3. `node tools/canli.mjs` yayındaki sürümü denetler.
+
+Önceki oturumun geçici dosyaları yeni oturuma gelmez. **Keystore, parolalar, yönetim anahtarı ve inceleme hesabı yalnız geliştiricidedir** (`DraBornSurvival-v0.7.3-hepsi.zip`; inceleme hesabı sohbette verildi). APK için gerekmez, GitHub secret'ları yeter. Yeni AAB gerekirse zip'i geliştiriciden iste.
+
+| Araç | İş |
+|---|---|
+| `node tools/build.mjs` | Oyunu `dist/` içine derler; deneme sonrası `git checkout dist && git clean -fd dist` |
+| `node tools/play.mjs <senaryo.js> [en] [boy]` | Oyun içi deneme ve ekran görüntüsü (`FHD=1` Full HD) |
+| `node tools/ui.mjs <senaryo.js> [en] [boy]` | Arayüz denemesi, `dist/` ister |
+| `node tools/canli.mjs` | Canlı dosyalar, yasal sayfalar, sunucu ve sitede oyuna giriş |
+
+Ekran görüntüleri `/tmp/dbs` içine yazılır. Sanal telefon gerçek telefonun FPS'ini göstermez.
+
 ## Adlandırma
 
 | Ne | Düzen |
@@ -42,9 +59,9 @@
 3. Aynı akışı `yalniz_dene=false` ile çalıştır: imzalı APK yayınlanır.
 4. README'deki APK bağlantısını güncelle (`[skip ci]`), sonra `derle.yml` akışını çalıştır.
 5. `DrabornEagle_Web` deposunda `drabornsurvival-web-sync.yml` akışını çalıştır.
-6. Canlı siteyi ve sürümü doğrula, DURUM.md'yi güncelle.
+6. `node tools/canli.mjs` ile canlı sürümü doğrula, DURUM.md'yi güncelle.
 
-- Sunucu değiştiyse önce sunucu yayınlanır.
+- Sunucu değiştiyse önce sunucu yayınlanır: Cloudflare Worker `drabornsurvival`. `SECRET` ve `YONETIM` değerleri korunur, `SECRET` asla yenilenmez (bütün oturumlar düşer); tablolar yalnız eklenerek değişir. Hesaptaki öteki worker'lara dokunma.
 - Zorunlu Play güncellemesinde `kabuk.play`, yeni sürüm mağazada yayımlandıktan **sonra** gönderilir.
 - Google Play adımları: [play/README.md](play/README.md).
 - Yeni veri toplama, reklam ya da satın alma eklenirse önce gizlilik politikası ve Play formları güncellenir.

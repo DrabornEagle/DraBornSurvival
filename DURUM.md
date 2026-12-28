@@ -9,7 +9,7 @@ Son güncelleme: 28 Aralık 2026
 | Sürüm | 0.7.3, yapı `e746173c` |
 | Web | https://www.draborneagle.com/DraBornSurvival/ |
 | APK | [DraBornSurvival-v0.7.3.apk](https://github.com/DrabornEagle/DraBornSurvival/raw/HEAD/apk/DraBornSurvival-v0.7.3.apk), sürüm kodu 10 |
-| Google Play | Sürüm kodu 1. Geliştirici Play Console'a yüklediğini bildirdi (28 Aralık 2026). Kanal ve inceleme durumu: **bilinmiyor, sorulacak.** |
+| Google Play | **Kapalı testte yayında** (28 Aralık 2026), sürüm kodu 1. Üretime geçmek için 14 günlük test gerekiyor. |
 | Paket adı | `com.draborneagle.drabornsurvival` |
 | Android | En düşük 8.0 (API 26), hedef API 36 |
 | Dal | `claude/DraBornSurvival` |
@@ -32,7 +32,7 @@ Son güncelleme: 28 Aralık 2026
 - Android 12, 14 ve 15 sanal telefonlarında internetsiz açılış, güncelleme, Full HD geçişi, APK kurulumu ve Google Play'e yönlendirme geçti.
 - Canlı dosyaların özetleri doğrulandı; canlı sitede dünyaya kadar girildi, hata çıkmadı.
 
-**Denenmeyenler:** Gerçek telefonda FPS ölçülmedi (hedef cihaz Redmi Note 15). Müzikler kulakla dinlenmedi.
+**Geliştirici bildirimi (28 Aralık 2026):** Oyunda hata ya da sorun yok. Redmi Note 15 için FPS değeri kaydedilmedi.
 
 ## Alınan kararlar
 
@@ -46,9 +46,8 @@ Son güncelleme: 28 Aralık 2026
 
 ## Yarım kalan işler
 
-- [ ] Play Console: hangi kanala yüklendi, formların hepsi tamam mı? (geliştiriciden öğrenilecek)
-- [ ] Redmi Note 15'te FPS ölçümü ve müziklerin kulakla kontrolü
-- [ ] Hesap kişisel ve 13 Kasım 2023'ten sonra açıldıysa en az 12 kişiyle 14 gün kesintisiz kapalı test (hesap türü bilinmiyor)
+- [ ] Kapalı test: en az 12 kişi teste katılıp 14 gün kesintisiz kalmalı. 15-18 kişi önerilir. Süre, 12. kişi katılınca işler; o tarih henüz bilinmiyor.
+- [ ] 14 gün dolunca Play Console'dan üretim erişimi iste (testçi geri bildirimleri sorulur, not al)
 - [ ] Android geliştirici doğrulaması: paket adını ve GitHub sürümünün imza anahtarını kaydet
 
 ## Bilinen hatalar ve sınırlar
@@ -59,7 +58,7 @@ Son güncelleme: 28 Aralık 2026
 
 ## Sıradaki adım
 
-Google Play'deki sürümü telefona kurup açılışı, girişi, FPS'i ve müzikleri dene. Sonra kanala göre kapalı test ya da üretim erişimi.
+Testçi sayısını 12'nin üstünde tutup 14 günü tamamlamak. Bu sırada yeni istek gelirse 0.7.4 olarak devam edilir. Yalnız oyun içeriği değişirse launcher günceller, yeni AAB gerekmez.
 
 ## Yeni sürüm çıkarırken
 
